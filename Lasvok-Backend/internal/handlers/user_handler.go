@@ -1,7 +1,9 @@
 package handlers
 
 import (
-	"github.com/gofiber/fiber/v2"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
 )
 
 // UserHandler holds dependencies for user management
@@ -13,41 +15,42 @@ func NewUserHandler() *UserHandler {
 }
 
 // CompleteProfile handles student completing their profile details
-func (h *UserHandler) CompleteProfile(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{"message": "Complete profile placeholder"})
+func (h *UserHandler) CompleteProfile(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"message": "Complete profile placeholder"})
 }
 
 // ForceResetPassword handles mandatory password change on first login
-func (h *UserHandler) ForceResetPassword(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{"message": "Force reset password placeholder"})
+func (h *UserHandler) ForceResetPassword(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"message": "Force reset password placeholder"})
 }
 
 // CreateUser handles single user creation (Admin only)
-func (h *UserHandler) CreateUser(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{"message": "Create user placeholder"})
+func (h *UserHandler) CreateUser(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"message": "Create user placeholder"})
 }
 
 // GetUsers retrieves list of users with pagination/filtering (Admin only)
-func (h *UserHandler) GetUsers(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{"message": "Get users placeholder"})
+func (h *UserHandler) GetUsers(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"message": "Get users placeholder"})
 }
 
 // UpdateUser handles updating user records (Admin only)
-func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{"message": "Update user placeholder"})
+func (h *UserHandler) UpdateUser(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"message": "Update user placeholder"})
 }
 
 // DeleteUser handles user soft deletion (Admin only)
-func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{"message": "Delete user placeholder"})
+func (h *UserHandler) DeleteUser(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"message": "Delete user placeholder"})
 }
 
 // BulkImport handles bulk user provisioning via Excel upload (Admin only)
-func (h *UserHandler) BulkImport(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{"message": "Bulk import users placeholder"})
+func (h *UserHandler) BulkImport(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"message": "Bulk import users placeholder"})
 }
 
 // ExportCredentials handles exporting newly created user credentials for panitia (Admin only)
-func (h *UserHandler) ExportCredentials(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{"message": "Export credentials placeholder"})
+func (h *UserHandler) ExportCredentials(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"message": "Export credentials placeholder"})
 }
+

@@ -4,9 +4,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/logger"
-	"github.com/gofiber/fiber/v2/middleware/recover"
+	"github.com/gin-gonic/gin"
 	"simo/database"
 	"simo/internal/config"
 	"simo/internal/jobs"
@@ -57,22 +55,21 @@ func main() {
 		log.Println("S3 Object Storage client initialized successfully.")
 	}
 
-	// 6. Instantiate Fiber application
-	app := fiber.New(fiber.Config{
-		AppName: "SIMO Ospek API",
-	})
+	// 6. Instantiate Gin application
+	r := gin.New()
 
 	// Inject global utility middlewares
-	app.Use(logger.New())
-	app.Use(recover.New())
+	r.Use(gin.Logger())
+	r.Use(gin.Recovery())
 
 	// 7. Configure routing and inject RBAC guards
-	routes.SetupRoutes(app)
+	routes.SetupRoutes(r)
 
-	// 8. Bind and start Fiber listener
+	// 8. Bind and start Gin listener
 	addr := fmt.Sprintf(":%d", cfg.Port)
 	log.Printf("Server starting on HTTP %s", addr)
-	if err := app.Listen(addr); err != nil {
-		log.Fatalf("Fiber server failed to start: %v", err)
+	if err := r.Run(addr); err != nil {
+		log.Fatalf("Gin server failed to start: %v", err)
 	}
 }
+

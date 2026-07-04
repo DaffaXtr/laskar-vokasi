@@ -1,13 +1,13 @@
 package routes
 
 import (
-	"github.com/gofiber/fiber/v2"
+	"github.com/gin-gonic/gin"
 	"simo/internal/handlers"
 	"simo/internal/middleware"
 )
 
 // SetupRoutes registers all app routes under matching prefix groups and middleware
-func SetupRoutes(app *fiber.App) {
+func SetupRoutes(r *gin.Engine) {
 	// Instantiate handler components
 	authHandler := handlers.NewAuthHandler()
 	userHandler := handlers.NewUserHandler()
@@ -16,47 +16,65 @@ func SetupRoutes(app *fiber.App) {
 	announcementHandler := handlers.NewAnnouncementHandler()
 
 	// Global /api/v1 Group
-	api := app.Group("/api/v1")
+	api := r.Group("/api/v1")
 
 	// 1. PUBLIC AUTH ROUTE
 	auth := api.Group("/auth")
-	auth.Post("/login", authHandler.Login)
+	{
+		auth.POST("/login", authHandler.Login)
+	}
 
 	// 2. JWT PROTECTED SHARED ROUTES
-	protected := api.Group("", middleware.JWTMiddleware())
-	protected.Post("/auth/logout", authHandler.Logout)
-	protected.Get("/announcements", announcementHandler.GetAnnouncements)
+	protected := api.Group("")
+	protected.Use(middleware.JWTMiddleware())
+	{
+		protected.POST("/auth/logout", authHandler.Logout)
+		protected.GET("/announcements", announcementHandler.GetAnnouncements)
+	}
 
 	// 3. MAHASISWA (STUDENT) SPECIFIC ENDPOINTS
-	mhs := protected.Group("/mhs", middleware.RequireRole("Mahasiswa"))
-	mhs.Post("/force-reset-password", userHandler.ForceResetPassword)
-	mhs.Post("/complete-profile", userHandler.CompleteProfile)
-	mhs.Get("/tasks", taskHandler.GetTasks)
-	mhs.Get("/tasks/:id", taskHandler.GetTaskByID)
-	mhs.Post("/submissions/upload-url", submissionHandler.RequestUploadURL)
-	mhs.Post("/submissions", submissionHandler.SubmitTask)
+	mhs := protected.Group("/mhs")
+	mhs.Use(middleware.RequireRole("Mahasiswa"))
+	{
+		mhs.POST("/force-reset-password", userHandler.ForceResetPassword)
+		mhs.POST("/complete-profile", userHandler.CompleteProfile)
+		mhs.GET("/tasks", taskHandler.GetTasks)
+		mhs.GET("/tasks/:id", taskHandler.GetTaskByID)
+		mhs.POST("/submissions/upload-url", submissionHandler.RequestUploadURL)
+		mhs.POST("/submissions", submissionHandler.SubmitTask)
+	}
 
 	// 4. ADMIN SPECIFIC ENDPOINTS
-	admin := protected.Group("/admin", middleware.RequireRole("Admin"))
-	admin.Post("/users", userHandler.CreateUser)
-	admin.Get("/users", userHandler.GetUsers)
-	admin.Put("/users/:id", userHandler.UpdateUser)
-	admin.Delete("/users/:id", userHandler.DeleteUser)
-	admin.Post("/users/bulk-import", userHandler.BulkImport)
-	admin.Get("/users/export-credentials", userHandler.ExportCredentials)
-	admin.Post("/tasks", taskHandler.CreateTask)
-	admin.Put("/tasks/:id", taskHandler.UpdateTask)
-	admin.Delete("/tasks/:id", taskHandler.DeleteTask)
-	admin.Post("/announcements", announcementHandler.CreateAnnouncement)
-	admin.Put("/announcements/:id", announcementHandler.UpdateAnnouncement)
-	admin.Delete("/announcements/:id", announcementHandler.DeleteAnnouncement)
+	admin := protected.Group("/admin")
+	admin.Use(middleware.RequireRole("Admin"))
+	{
+		admin.POST("/users", userHandler.CreateUser)
+		admin.GET("/users", userHandler.GetUsers)
+		admin.PUT("/users/:id", userHandler.UpdateUser)
+		admin.DELETE("/users/:id", userHandler.DeleteUser)
+		admin.POST("/users/bulk-import", userHandler.BulkImport)
+		admin.GET("/users/export-credentials", userHandler.ExportCredentials)
+		admin.POST("/tasks", taskHandler.CreateTask)
+		admin.PUT("/tasks/:id", taskHandler.UpdateTask)
+		admin.DELETE("/tasks/:id", taskHandler.DeleteTask)
+		admin.POST("/announcements", announcementHandler.CreateAnnouncement)
+		admin.PUT("/announcements/:id", announcementHandler.UpdateAnnouncement)
+		admin.DELETE("/announcements/:id", announcementHandler.DeleteAnnouncement)
+	}
 
 	// 5. SIBER SPECIFIC ENDPOINTS
-	siber := protected.Group("/siber", middleware.RequireRole("Siber"))
-	siber.Get("/submissions", submissionHandler.GetSubmissions)
-	siber.Post("/submissions/:id/grade", submissionHandler.GradeSubmission)
+	siber := protected.Group("/siber")
+	siber.Use(middleware.RequireRole("Siber"))
+	{
+		siber.GET("/submissions", submissionHandler.GetSubmissions)
+		siber.POST("/submissions/:id/grade", submissionHandler.GradeSubmission)
+	}
 
 	// 6. PK SPECIFIC ENDPOINTS
-	pk := protected.Group("/pk", middleware.RequireRole("PK"))
-	pk.Get("/progress", submissionHandler.GetGroupProgress)
+	pk := protected.Group("/pk")
+	pk.Use(middleware.RequireRole("PK"))
+	{
+		pk.GET("/progress", submissionHandler.GetGroupProgress)
+	}
 }
+

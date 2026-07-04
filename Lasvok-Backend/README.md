@@ -10,7 +10,7 @@ Aplikasi ini dibangun menggunakan spesifikasi berikut:
 
 * **Versi Go Minimum:** `Go 1.22.0` (Lokal menggunakan versi `1.26.4`)
 * **Dependensi Utama:**
-  * **Web Framework:** [Fiber v2](https://github.com/gofiber/fiber) (`v2.52.5`) - Framework web performa tinggi yang cepat dan minimalis.
+  * **Web Framework:** [Gin](https://github.com/gin-gonic/gin) (`v1.10.0`) - Framework web performa tinggi, minimalis, dan sangat populer di ekosistem Go.
   * **ORM (Database):** [GORM](https://gorm.io) (`v1.25.10`) dengan driver [PostgreSQL](https://github.com/go-gorm/postgres) (`v1.5.9`).
   * **Caching & Queue:** [go-redis v9](https://github.com/redis/go-redis) (`v9.5.3`) dan [Asynq](https://github.com/hibiken/asynq) (`v0.24.1`) untuk antrean pemrosesan tugas latar belakang (background worker).
   * **Autentikasi:** [golang-jwt v5](https://github.com/golang-jwt/jwt) (`v5.2.1`) untuk validasi JSON Web Token.
@@ -51,7 +51,7 @@ Pastikan Anda sudah menginstal perangkat lunak berikut:
    ```bash
    go run cmd/server/main.go
    ```
-   Server Fiber akan aktif dan mendengarkan permintaan pada port yang dikonfigurasi (default: `http://localhost:8080`).
+   Server Gin akan aktif dan mendengarkan permintaan pada port yang dikonfigurasi (default: `http://localhost:8080`).
 
 ---
 
@@ -87,7 +87,7 @@ Lasvok-Backend/
 
 ### 1. `cmd/`
 * Berisi *entry point* utama aplikasi.
-* Di dalam `cmd/server/main.go`, aplikasi memuat konfigurasi, menghubungkan database, klien Redis, server Asynq worker, mengonfigurasi middleware global (logger & recover), memetakan rute, dan menyalakan server web Fiber.
+* Di dalam `cmd/server/main.go`, aplikasi memuat konfigurasi, menghubungkan database, klien Redis, server Asynq worker, mengonfigurasi middleware global (logger & recover), memetakan rute, dan menyalakan server web Gin.
 
 ### 2. `database/`
 * Mengelola koneksi database PostgreSQL melalui GORM.

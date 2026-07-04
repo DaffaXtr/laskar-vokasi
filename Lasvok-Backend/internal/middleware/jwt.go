@@ -2,9 +2,10 @@ package middleware
 
 import (
 	"fmt"
+	"net/http"
 	"strings"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"simo/internal/config"
 )
@@ -20,20 +21,22 @@ type JWTClaims struct {
 }
 
 // JWTMiddleware parses and validates JWT tokens from the Authorization header
-func JWTMiddleware() fiber.Handler {
-	return func(c *fiber.Ctx) error {
-		authHeader := c.Get("Authorization")
+func JWTMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
-			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 				"message": "Missing Authorization header",
 			})
+			return
 		}
 
 		parts := strings.Split(authHeader, " ")
 		if len(parts) != 2 || strings.ToLower(parts[0]) != "bearer" {
-			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 				"message": "Invalid Authorization header format. Use 'Bearer <token>'",
 			})
+			return
 		}
 
 		tokenString := parts[1]
@@ -47,18 +50,20 @@ func JWTMiddleware() fiber.Handler {
 		})
 
 		if err != nil || !token.Valid {
-			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 				"message": "Invalid or expired token",
 			})
+			return
 		}
 
-		// Store key properties in context locals for subsequent handlers/middlewares
-		c.Locals("user_id", claims.UserID)
-		c.Locals("nim", claims.NIM)
-		c.Locals("role", claims.RoleName)
-		c.Locals("is_first_login", claims.IsFirstLogin)
-		c.Locals("is_profile_complete", claims.IsProfileComplete)
+		// Store key properties in context keys for subsequent handlers/middlewares
+		c.Set("user_id", claims.UserID)
+		c.Set("nim", claims.NIM)
+		c.Set("role", claims.RoleName)
+		c.Set("is_first_login", claims.IsFirstLogin)
+		c.Set("is_profile_complete", claims.IsProfileComplete)
 
-		return c.Next()
+		c.Next()
 	}
 }
+

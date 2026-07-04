@@ -1,18 +1,21 @@
 package middleware
 
 import (
-	"github.com/gofiber/fiber/v2"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
 )
 
 // RequireRole restricts access to routes based on allowed roles.
 // It also enforces strict onboarding constraints for "Mahasiswa" role.
-func RequireRole(allowedRoles ...string) fiber.Handler {
-	return func(c *fiber.Ctx) error {
-		roleVal := c.Locals("role")
-		if roleVal == nil {
-			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+func RequireRole(allowedRoles ...string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		roleVal, exists := c.Get("role")
+		if !exists || roleVal == nil {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 				"message": "Unauthorized: role not found in context",
 			})
+			return
 		}
 
 		userRole := roleVal.(string)
@@ -27,16 +30,21 @@ func RequireRole(allowedRoles ...string) fiber.Handler {
 		}
 
 		if !roleAllowed {
-			return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{
 				"message": "Forbidden: insufficient permissions",
 			})
+			return
 		}
 
 		// Enforce strict onboarding checks for "Mahasiswa" role
 		if userRole == "Mahasiswa" {
-			isFirstLogin, _ := c.Locals("is_first_login").(bool)
-			isProfileComplete, _ := c.Locals("is_profile_complete").(bool)
-			currentPath := c.Path()
+			isFirstLoginVal, _ := c.Get("is_first_login")
+			isFirstLogin, _ := isFirstLoginVal.(bool)
+
+			isProfileCompleteVal, _ := c.Get("is_profile_complete")
+			isProfileComplete, _ := isProfileCompleteVal.(bool)
+
+			currentPath := c.Request.URL.Path
 
 			// Define bypass endpoints for onboarding steps
 			isPasswordRoute := currentPath == "/api/v1/mhs/force-reset-password"
@@ -44,21 +52,24 @@ func RequireRole(allowedRoles ...string) fiber.Handler {
 
 			// If first login is true, student is forced to change password
 			if isFirstLogin && !isPasswordRoute {
-				return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
+				c.AbortWithStatusJSON(http.StatusForbidden, gin.H{
 					"code":    "FORCE_RESET_PASSWORD",
 					"message": "Forbidden: You must change your default password first",
 				})
+				return
 			}
 
 			// If first login is completed but profile is incomplete, force completion
 			if !isFirstLogin && !isProfileComplete && !isProfileRoute && !isPasswordRoute {
-				return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
+				c.AbortWithStatusJSON(http.StatusForbidden, gin.H{
 					"code":    "COMPLETE_PROFILE",
 					"message": "Forbidden: You must complete your profile first",
 				})
+				return
 			}
 		}
 
-		return c.Next()
+		c.Next()
 	}
 }
+
