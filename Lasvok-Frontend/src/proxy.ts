@@ -33,28 +33,6 @@ export function proxy(request: NextRequest) {
 
   // SEMENTARA: Bypass redirect proxy untuk mempermudah review UI Slicing secara langsung dari URL
   return NextResponse.next();
-
-  // Ambil token dari cookie (diatur saat login sukses di sisi client)
-  const token = request.cookies.get("access_token")?.value;
-  let user: User | null = null;
-
-  if (token) {
-    const decoded = decodeJwtPayload(token);
-    // Jika token valid dan belum kedaluwarsa
-    if (decoded && decoded.exp * 1000 > Date.now()) {
-      user = decoded.user as User;
-    }
-  }
-
-  // Evaluasi perizinan akses rute menggunakan guard terpusat
-  const decision = evaluateRoutePermission(user, pathname);
-
-  if (decision.action === "redirect" && decision.destination) {
-    const redirectUrl = new URL(decision.destination, request.url);
-    return NextResponse.redirect(redirectUrl);
-  }
-
-  return NextResponse.next();
 }
 
 // Konfigurasikan path mana saja yang akan diproses oleh proxy ini
