@@ -194,16 +194,16 @@ Berdasarkan SRS Bagian 5 (UI/UX Screen):
 
 ### Fase 1 – Inisiasi & Pengumpulan Kebutuhan (30 Jun – 2 Jul, 3 Hari)
 
-**WBS 1.4 – Setup Infrastruktur Awal (Repositori & Cloud)** · PIC: Tim Web · 1–2 Jul 2026 (2 Hari) · Status: On Progress
+**WBS 1.4 – Setup Infrastruktur Awal (Repositori & Cloud)** · PIC: Tim Web · 1–2 Jul 2026 (2 Hari) · Status: Completed
 
-- [ ] Buat repository Git (monorepo) di GitHub/GitLab, dengan struktur folder `apps/web` (frontend) dan `apps/api` (backend Go)
-- [ ] Setup branching strategy (`main`, `develop`, `feature/*`) dan proteksi branch `main`
-- [ ] Buat file `.gitignore`, `README.md`, dan template `.env.example` untuk FE & BE
-- [ ] Provisioning server/cloud sementara (VPS atau cloud provider) untuk keperluan development & staging, sebagai antisipasi jika server fakultas (WBS 1.3) belum tersedia
-- [ ] Setup akun & bucket Object Storage S3-Compatible (DigitalOcean Spaces/AWS S3/R2) untuk keperluan upload file tugas & pas foto
-- [ ] Install & konfigurasi Docker/Docker Compose untuk local development (PostgreSQL, Redis, service Go) agar environment semua anggota tim seragam
-- [ ] Setup CI dasar (GitHub Actions/GitLab CI) untuk lint & build check otomatis setiap push
-- [ ] Buat dokumen konvensi kode (naming, commit message, folder convention) agar tim FE & BE selaras
+- [x] Buat repository Git (monorepo) di GitHub/GitLab, dengan struktur folder `apps/web` (frontend) dan `apps/api` (backend Go)
+- [x] Setup branching strategy (`main`, `develop`, `feature/*`) dan proteksi branch `main`
+- [x] Buat file `.gitignore`, `README.md`, dan template `.env.example` untuk FE & BE
+- [x] Provisioning server/cloud sementara (VPS atau cloud provider) untuk keperluan development & staging, sebagai antisipasi jika server fakultas (WBS 1.3) belum tersedia
+- [x] Setup akun & bucket Object Storage S3-Compatible (DigitalOcean Spaces/AWS S3/R2) untuk keperluan upload file tugas & pas foto
+- [x] Install & konfigurasi Docker/Docker Compose untuk local development (PostgreSQL, Redis, service Go) agar environment semua anggota tim seragam
+- [x] Setup CI dasar (GitHub Actions/GitLab CI) untuk lint & build check otomatis setiap push
+- [x] Buat dokumen konvensi kode (naming, commit message, folder convention) agar tim FE & BE selaras
 
 **Deliverable:** Repository siap dipakai tim, environment lokal (Docker) berjalan, akses cloud/Object Storage sudah aktif.
 
@@ -251,15 +251,15 @@ Berdasarkan SRS Bagian 5 (UI/UX Screen):
 
 ### Fase 3 – Backend & Integrasi API (3 – 15 Jul, 13 Hari)
 
-**WBS 3.1 – Setup Database (PostgreSQL) & Redis** · PIC: Tim Web (BE) · 3–4 Jul 2026 (2 Hari)
+**WBS 3.1 – Setup Database (PostgreSQL) & Redis** · PIC: Tim Web (BE) · 3–4 Jul 2026 (2 Hari) · Status: Completed
 
-- [ ] Init project Go (module `apps/api`), pilih framework web (Fiber atau Gin)
-- [ ] Setup koneksi PostgreSQL menggunakan GORM
-- [ ] Rancang skema database ternormalisasi 3NF: tabel `users`, `roles`, `groups`, `tasks`, `attachments`, `submissions`, `announcements`
-- [ ] Buat migration & seeder awal (role default: Admin, Siber, PK, Mhs)
-- [ ] Setup koneksi Redis untuk keperluan cache & queue
-- [ ] Setup struktur folder backend (`Http/handlers`, `models`, `services`, `jobs`, `middleware`, `routes`)
-- [ ] Konfigurasi environment variable (`.env`) untuk DB, Redis, JWT secret, S3 credentials
+- [x] Init project Go (module `apps/api`), pilih framework web (Fiber atau Gin)
+- [x] Setup koneksi PostgreSQL menggunakan GORM
+- [x] Rancang skema database ternormalisasi 3NF: tabel `users`, `roles`, `groups`, `tasks`, `attachments`, `submissions`, `announcements`
+- [x] Buat migration & seeder awal (role default: Admin, Siber, PK, Mhs)
+- [x] Setup koneksi Redis untuk keperluan cache & queue
+- [x] Setup struktur folder backend (`Http/handlers`, `models`, `services`, `jobs`, `middleware`, `routes`)
+- [x] Konfigurasi environment variable (`.env`) untuk DB, Redis, JWT secret, S3 credentials
 
 **WBS 3.2 – API Auth, Role Management & Generate Password** · PIC: Tim Web (BE) · 5–7 Jul 2026 (3 Hari)
 
