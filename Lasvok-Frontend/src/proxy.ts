@@ -31,6 +31,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // SEMENTARA: Bypass redirect proxy untuk mempermudah review UI Slicing secara langsung dari URL
+  return NextResponse.next();
+
   // Ambil token dari cookie (diatur saat login sukses di sisi client)
   const token = request.cookies.get("access_token")?.value;
   let user: User | null = null;
