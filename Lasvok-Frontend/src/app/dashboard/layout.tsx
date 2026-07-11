@@ -45,14 +45,28 @@ export default function DashboardLayout({
   const { user, isAuthenticated } = useAuthStore();
   const router = useRouter();
 
-  // Client-side route protection
+  // Client-side route protection and onboarding flow checks
   useEffect(() => {
     if (!isAuthenticated) {
       router.push("/login");
+      return;
     }
-  }, [isAuthenticated, router]);
+
+    if (user && user.role === "Mhs") {
+      if (user.is_first_login) {
+        router.push("/auth/reset-password");
+      } else if (!user.is_profile_complete) {
+        router.push("/auth/complete-profile");
+      }
+    }
+  }, [isAuthenticated, user, router]);
 
   if (!isAuthenticated || !user) return null;
+
+  // Prevent rendering dashboard content if student onboarding is not finished
+  if (user.role === "Mhs" && (user.is_first_login || !user.is_profile_complete)) {
+    return null;
+  }
 
   return (
     <SidebarProvider>
