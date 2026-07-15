@@ -3,14 +3,16 @@ import { User, UserRole } from "@/lib/api/types";
 // Rute yang dapat diakses tanpa login sama sekali
 export const PUBLIC_ROUTES = [
   "/",
-  "/login",
+  "/signin",
+  "/change-password",
+  "/complete-profile",
   "/unauthorized"
 ];
 
 // Rute yang mewajibkan proses onboarding selesai
 export const ONBOARDING_ROUTES = {
-  RESET_PASSWORD: "/auth/reset-password",
-  COMPLETE_PROFILE: "/auth/complete-profile",
+  RESET_PASSWORD: "/change-password",
+  COMPLETE_PROFILE: "/complete-profile",
 };
 
 // Pemetaan Hak Akses Dashboard Berdasarkan Peran (Role-Based Access Control)
@@ -64,7 +66,7 @@ export function getOnboardingRedirectPath(user: User): string | null {
  */
 export function checkRoleRouteAccess(role: UserRole, currentPath: string): boolean {
   const allowedPrefixes = ROLE_ROUTE_PREFIXES[role] || [];
-  
+
   // Rute umum dashboard global yang diizinkan untuk semua pengguna login
   if (currentPath === "/dashboard" || currentPath.startsWith("/dashboard/settings")) {
     return true;
@@ -95,12 +97,12 @@ export function evaluateRoutePermission(
     if (isPublicRoute) {
       return { action: "allow" };
     }
-    // Jika rute privat tapi belum login, lempar ke login
-    return { action: "redirect", destination: "/login" };
+    // Jika rute privat tapi belum login, lempar ke signin
+    return { action: "redirect", destination: "/signin" };
   }
 
   // Jika sudah login tapi mengakses halaman login/landing, alihkan ke dashboard role masing-masing
-  if (currentPath === "/login") {
+  if (currentPath === "/signin") {
     const onboardingRedirect = getOnboardingRedirectPath(user);
     if (onboardingRedirect) {
       return { action: "redirect", destination: onboardingRedirect };

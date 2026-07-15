@@ -1,11 +1,11 @@
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axios";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
 // Helpers untuk token localStorage (client-side only)
 export const getAccessToken = (): string | null => {
   if (typeof window !== "undefined") {
-    return localStorage.getItem("access_token");
+    return localStorage.getItem("token");
   }
   return null;
 };
@@ -19,14 +19,14 @@ export const getRefreshToken = (): string | null => {
 
 export const setTokens = (accessToken: string, refreshToken: string): void => {
   if (typeof window !== "undefined") {
-    localStorage.setItem("access_token", accessToken);
+    localStorage.setItem("token", accessToken);
     localStorage.setItem("refresh_token", refreshToken);
   }
 };
 
 export const clearTokens = (): void => {
   if (typeof window !== "undefined") {
-    localStorage.removeItem("access_token");
+    localStorage.removeItem("token");
     localStorage.removeItem("refresh_token");
   }
 };
@@ -92,7 +92,7 @@ apiClient.interceptors.response.use(
       clearTokens();
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("auth-logout"));
-        window.location.href = "/login";
+        window.location.href = "/signin";
       }
       return Promise.reject(error);
     }
@@ -121,7 +121,7 @@ apiClient.interceptors.response.use(
       clearTokens();
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("auth-logout"));
-        window.location.href = "/login";
+        window.location.href = "/signin";
       }
       return Promise.reject(new Error("Refresh token tidak ditemukan. Sesi berakhir."));
     }
@@ -136,7 +136,7 @@ apiClient.interceptors.response.use(
 
       // Simpan token baru
       setTokens(newAccessToken, newRefreshToken);
-      
+
       // Kirim event agar state store (Zustand) diperbarui jika mendengarkan
       if (typeof window !== "undefined") {
         window.dispatchEvent(
@@ -160,7 +160,7 @@ apiClient.interceptors.response.use(
       clearTokens();
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("auth-logout"));
-        window.location.href = "/login";
+        window.location.href = "/signin";
       }
       return Promise.reject(refreshError);
     } finally {

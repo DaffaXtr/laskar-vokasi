@@ -1,0 +1,173 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/store/authStore";
+import InputField from "@/components/form/input/InputField";
+import Label from "@/components/form/Label";
+import Button from "@/components/ui/button/Button";
+import Checkbox from "@/components/form/input/Checkbox";
+import DevBypassPanel from "@/components/auth/DevBypassPanel";
+import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
+
+export default function SignInForm() {
+    const { isAuthenticated, user, login, isLoading, error: apiError, clearError } = useAuthStore();
+    const router = useRouter();
+
+    const [nim, setNim] = useState("");
+    const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [isChecked, setIsChecked] = useState(false);
+    const [validationError, setValidationError] = useState<string | null>(null);
+    const [isLocalLoading, setIsLocalLoading] = useState(false);
+
+    useEffect(() => {
+        if (isAuthenticated && user) {
+            let dest = "/dashboard/mahasiswa";
+            if (user.role === "Admin") dest = "/dashboard/admin";
+            else if (user.role === "Siber") dest = "/dashboard/siber";
+            else if (user.role === "PK") dest = "/dashboard/pk";
+            else if (user.role === "Mhs") {
+                if (user.is_first_login) dest = "/change-password";
+                else if (!user.is_profile_complete) dest = "/complete-profile";
+            }
+            router.push(dest);
+        }
+    }, [isAuthenticated, user, router]);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        clearError();
+        setValidationError(null);
+        if (!nim.trim()) {
+            setValidationError("NIM / Nomor Identitas wajib diisi.");
+            return;
+        }
+        if (password.length < 4) {
+            setValidationError("Kata sandi harus minimal 4 karakter.");
+            return;
+        }
+        setIsLocalLoading(true);
+        try {
+            const res = await login(nim.trim(), password);
+            let dest = "/dashboard/mahasiswa";
+            if (res.user.role === "Admin") dest = "/dashboard/admin";
+            else if (res.user.role === "Siber") dest = "/dashboard/siber";
+            else if (res.user.role === "PK") dest = "/dashboard/pk";
+            else if (res.user.role === "Mhs") {
+                if (res.user.is_first_login) dest = "/change-password";
+                else if (!res.user.is_profile_complete) dest = "/complete-profile";
+            }
+            window.location.href = dest;
+        } catch (err: any) {
+            console.warn("API Error:", err.message);
+        } finally {
+            setIsLocalLoading(false);
+        }
+    };
+
+    const handleBypassStart = () => {
+        setIsLocalLoading(true);
+    };
+
+    const handleBypassEnd = (dest: string) => {
+        window.location.href = dest;
+    };
+
+    return (
+        <div className="flex flex-col flex-1 lg:w-1/2 w-full">
+            <div className="w-full max-w-md sm:pt-10 mx-auto mb-5">
+                <Link
+                    href="/"
+                    className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 gap-2"
+                >
+                    <ChevronLeftIcon />
+                    Kembali ke Beranda
+                </Link>
+            </div>
+            <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
+                <div>
+                    <div className="mb-5 sm:mb-8">
+                        <h1 className="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
+                            Masuk Akun
+                        </h1>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                            Masukkan NIM dan kata sandi Anda untuk mengakses platform SIMO.
+                        </p>
+                    </div>
+                    <div>
+                        <form onSubmit={handleSubmit}>
+                            <div className="space-y-6">
+                                <div>
+                                    <Label>
+                                        NIM / Nomor Identitas <span className="text-error-500">*</span>
+                                    </Label>
+                                    <InputField
+                                        placeholder="cth: 23/499999/SV/22222"
+                                        type="text"
+                                        value={nim}
+                                        onChange={(e) => setNim(e.target.value)}
+                                        disabled={isLoading || isLocalLoading}
+                                    />
+                                </div>
+                                <div>
+                                    <Label>
+                                        Kata Sandi <span className="text-error-500">*</span>
+                                    </Label>
+                                    <div className="relative">
+                                        <InputField
+                                            type={showPassword ? "text" : "password"}
+                                            placeholder="Masukkan kata sandi..."
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
+                                            disabled={isLoading || isLocalLoading}
+                                        />
+                                        <span
+                                            onClick={() => setShowPassword(!showPassword)}
+                                            className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
+                                        >
+                                            {showPassword ? (
+                                                <EyeIcon className="fill-gray-500 dark:fill-gray-400" />
+                                            ) : (
+                                                <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400" />
+                                            )}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {(validationError || apiError) && (
+                                    <div className="text-theme-xs font-medium text-error-700 dark:text-error-400 bg-error-50 dark:bg-error-500/10 border border-error-200 dark:border-error-500/20 p-3 rounded-xl">
+                                        {validationError || apiError}
+                                    </div>
+                                )}
+
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <Checkbox checked={isChecked} onChange={setIsChecked} />
+                                        <span className="block font-normal text-gray-700 text-theme-sm dark:text-gray-400">
+                                            Ingat Saya
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <Button className="w-full" size="sm" disabled={isLoading || isLocalLoading}>
+                                        {isLoading || isLocalLoading ? (
+                                            <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                        ) : (
+                                            "Masuk Sistem"
+                                        )}
+                                    </Button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div className="mt-5">
+                            <DevBypassPanel onBypassStart={handleBypassStart} onBypassEnd={handleBypassEnd} />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

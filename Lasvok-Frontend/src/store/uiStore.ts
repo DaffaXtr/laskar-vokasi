@@ -5,7 +5,7 @@ interface UiState {
   theme: "light" | "dark";
   isReducedMotion: boolean;
   performanceMode: "low-end" | "high-end";
-  
+
   // Actions
   toggleSidebar: () => void;
   setSidebar: (open: boolean) => void;
@@ -18,18 +18,19 @@ interface UiState {
 
 export const useUiStore = create<UiState>((set) => ({
   sidebarOpen: false,
-  theme: "dark", // default theme
+  theme: "light", // default theme
   isReducedMotion: false,
   performanceMode: "high-end",
 
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-  
+
   setSidebar: (open) => set({ sidebarOpen: open }),
 
   toggleTheme: () =>
     set((state) => {
       const nextTheme = state.theme === "light" ? "dark" : "light";
       if (typeof window !== "undefined") {
+        localStorage.setItem("theme", nextTheme);
         document.documentElement.classList.toggle("dark", nextTheme === "dark");
       }
       return { theme: nextTheme };
@@ -38,6 +39,7 @@ export const useUiStore = create<UiState>((set) => ({
   setTheme: (theme) =>
     set(() => {
       if (typeof window !== "undefined") {
+        localStorage.setItem("theme", theme);
         document.documentElement.classList.toggle("dark", theme === "dark");
       }
       return { theme };
@@ -71,18 +73,19 @@ export const useUiStore = create<UiState>((set) => ({
     };
     motionQuery.addEventListener("change", motionListener);
 
-    // Detect system dark mode preference jika belum diubah user
-    const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const systemTheme = darkQuery.matches ? "dark" : "light";
-    set({ theme: systemTheme });
-    document.documentElement.classList.toggle("dark", systemTheme === "dark");
+    // Dapatkan preferensi tersimpan atau gunakan default 'light'
+    const storedTheme = localStorage.getItem("theme");
+    const activeTheme = storedTheme === "dark" || storedTheme === "light" ? storedTheme : "light";
+    set({ theme: activeTheme });
+    document.documentElement.classList.toggle("dark", activeTheme === "dark");
 
+    const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const darkListener = (e: MediaQueryListEvent) => {
       const currentStoredTheme = localStorage.getItem("theme");
       if (!currentStoredTheme) {
-        const nextTheme = e.matches ? "dark" : "light";
-        set({ theme: nextTheme });
-        document.documentElement.classList.toggle("dark", nextTheme === "dark");
+        // Enforce default white mode, ignore auto dark system theme changes unless manually toggled
+        set({ theme: "light" });
+        document.documentElement.classList.remove("dark");
       }
     };
     darkQuery.addEventListener("change", darkListener);

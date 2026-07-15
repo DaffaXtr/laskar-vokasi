@@ -1,0 +1,106 @@
+"use client";
+import { ApexOptions } from "apexcharts";
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { MoreDotIcon } from "@/icons";
+
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+    ssr: false,
+});
+
+export default function SubmissionTarget() {
+    const series = [84.2];
+    const options: ApexOptions = {
+        colors: ["#465FFF"],
+        chart: {
+            fontFamily: "Outfit, sans-serif",
+            type: "radialBar",
+            height: 330,
+            sparkline: {
+                enabled: true,
+            },
+        },
+        plotOptions: {
+            radialBar: {
+                startAngle: -85,
+                endAngle: 85,
+                hollow: {
+                    size: "80%",
+                },
+                track: {
+                    background: "#E4E7EC",
+                    strokeWidth: "100%",
+                    margin: 5,
+                },
+                dataLabels: {
+                    name: {
+                        show: false,
+                    },
+                    value: {
+                        fontSize: "36px",
+                        fontWeight: "600",
+                        offsetY: -30,
+                        color: "#1D2939",
+                        formatter: function (val) {
+                            return val + "%";
+                        },
+                    },
+                },
+            },
+        },
+        fill: {
+            type: "solid",
+            colors: ["#465FFF"],
+        },
+        stroke: {
+            lineCap: "round",
+        },
+        labels: ["Selesai"],
+    };
+
+    return (
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03] shadow-theme-xs">
+            <div className="flex justify-between items-center mb-4">
+                <div>
+                    <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+                        Target Pengumpulan
+                    </h3>
+                    <p className="text-theme-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                        Rasio kelulusan dan pengumpulan tugas ospek mahasiswa
+                    </p>
+                </div>
+            </div>
+
+            <div className="relative flex justify-center items-center">
+                <div className="max-h-[300px] w-full max-w-[280px]">
+                    <ReactApexChart
+                        options={options}
+                        series={series}
+                        type="radialBar"
+                        height={300}
+                    />
+                </div>
+                <span className="absolute bottom-6 rounded-full bg-success-50 dark:bg-success-500/10 px-3 py-1 text-xs font-semibold text-success-600 dark:text-success-400">
+                    +4.2% Melampaui
+                </span>
+            </div>
+
+            <div className="flex items-center justify-around gap-4 pt-6 border-t border-gray-100 dark:border-gray-805 mt-6 text-center">
+                <div>
+                    <p className="text-theme-xs text-gray-500 dark:text-gray-400">Target Rasio</p>
+                    <p className="text-theme-lg font-bold text-gray-800 dark:text-white/90 mt-0.5">80.0%</p>
+                </div>
+                <div className="w-px bg-gray-200 h-7 dark:bg-gray-800" />
+                <div>
+                    <p className="text-theme-xs text-gray-500 dark:text-gray-400">Sudah Kumpul</p>
+                    <p className="text-theme-lg font-bold text-success-500 mt-0.5">715 Mhs</p>
+                </div>
+                <div className="w-px bg-gray-200 h-7 dark:bg-gray-800" />
+                <div>
+                    <p className="text-theme-xs text-gray-500 dark:text-gray-400">Belum Kumpul</p>
+                    <p className="text-theme-lg font-bold text-gray-500 dark:text-gray-400 mt-0.5">135 Mhs</p>
+                </div>
+            </div>
+        </div>
+    );
+}
