@@ -54,6 +54,7 @@ func SetupRoutes(r *gin.Engine) {
 		admin.DELETE("/users/:id", userHandler.DeleteUser)
 		admin.POST("/users/bulk-import", userHandler.BulkImport)
 		admin.GET("/users/export-credentials", userHandler.ExportCredentials)
+		admin.GET("/stats", userHandler.GetDashboardStats)
 		admin.POST("/tasks", taskHandler.CreateTask)
 		admin.PUT("/tasks/:id", taskHandler.UpdateTask)
 		admin.DELETE("/tasks/:id", taskHandler.DeleteTask)
