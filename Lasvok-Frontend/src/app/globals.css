@@ -3,6 +3,16 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  --color-brand-red-dark: #d5120e;
+  --color-brand-brown-dark: #8c2d09;
+  --color-brand-red: #fe0000;
+  --color-brand-yellow-light: #fbd068;
+  --color-brand-orange: #e07a39;
+  --color-brand-olive: #4f4a2e;
+  --color-brand-gold: #d39b33;
+  --color-brand-sand: #d0b791;
+  --color-brand-bronze: #8e6b2e;
+
   --font-*: initial;
   --font-outfit: Outfit, sans-serif;
 

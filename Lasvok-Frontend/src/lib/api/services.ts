@@ -12,6 +12,8 @@ import type {
 export interface DashboardStats {
     total_students: number;
     total_tasks: number;
+    completed_profiles_count?: number;
+    tasks_ending_today?: number;
     submissions: {
         approved: number;
         pending: number;
@@ -212,12 +214,24 @@ export const gradeSubmission = async (
     await apiClient.post(`/siber/submissions/${id}/grade`, data);
 };
 
+export const getGroupsList = async (): Promise<any[]> => {
+    const res = await apiClient.get("/admin/groups");
+    return res.data?.data ?? [];
+};
+
 // ─── Group Progress (PK) ─────────────────────────────────────────────────────
 
 export const getGroupProgress = async (): Promise<any[]> => {
-    const res = await apiClient.get("/pk/progress");
-    if (Array.isArray(res.data)) return res.data;
-    return res.data?.data ?? [];
+    try {
+        const res = await apiClient.get("/pk/progress");
+        if (Array.isArray(res.data)) return res.data;
+        return res.data?.data ?? [];
+    } catch (err: any) {
+        if (err.response?.status === 404) {
+            return [];
+        }
+        throw err;
+    }
 };
 
 // ─── Announcements ────────────────────────────────────────────────────────────
@@ -254,7 +268,7 @@ export const deleteAnnouncement = async (id: number): Promise<void> => {
 // ─── Program Studi ────────────────────────────────────────────────────────────
 
 export const getProgramStudiList = async (): Promise<ProgramStudi[]> => {
-    const res = await apiClient.get("/admin/program-studi");
+    const res = await apiClient.get("/program-studi");
     return res.data?.data ?? res.data ?? [];
 };
 

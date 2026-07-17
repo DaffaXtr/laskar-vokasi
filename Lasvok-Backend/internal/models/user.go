@@ -10,7 +10,7 @@ import (
 type User struct {
 	ID                uint           `gorm:"primaryKey" json:"id"`
 	NIM               string         `gorm:"size:50;uniqueIndex;not null" json:"nim"` // NIM/Username
-	Name              string         `gorm:"size:255;not null" json:"name"`
+	Name              string         `gorm:"size:255;not null;index" json:"name"`
 	Password          string         `gorm:"size:255;not null" json:"-"`
 	RoleID            uint           `gorm:"not null;index" json:"role_id"`
 	Role              Role           `gorm:"foreignKey:RoleID" json:"role,omitempty"`

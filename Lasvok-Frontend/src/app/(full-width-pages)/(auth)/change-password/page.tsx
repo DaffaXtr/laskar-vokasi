@@ -9,7 +9,7 @@ import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 
 export default function ResetPasswordPage() {
-    const { user, updateUser } = useAuthStore();
+    const { user, updateUser, logout } = useAuthStore();
     const router = useRouter();
 
     const [password, setPassword] = useState("");
@@ -17,6 +17,11 @@ export default function ResetPasswordPage() {
     const [statusMessage, setStatusMessage] = useState<string | null>(null);
     const [isSuccess, setIsSuccess] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
+    const [mounted, setMounted] = useState(false);
+
+    React.useEffect(() => {
+        setMounted(true);
+    }, []);
 
     const hasMinLength = password.length >= 8;
     const hasNumber = /\D*\d/.test(password);
@@ -91,11 +96,11 @@ export default function ResetPasswordPage() {
                 <div className="p-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl space-y-2 text-theme-sm">
                     <div className="flex justify-between">
                         <span className="text-gray-400 dark:text-gray-500 font-medium text-theme-xs uppercase">Nama</span>
-                        <span className="text-gray-700 dark:text-gray-200 font-medium">{user?.name || "Ahmad Dani"}</span>
+                        <span className="text-gray-700 dark:text-gray-200 font-medium">{mounted && user?.name ? user.name : "..."}</span>
                     </div>
                     <div className="flex justify-between pt-2 border-t border-gray-100 dark:border-gray-700">
                         <span className="text-gray-400 dark:text-gray-500 font-medium text-theme-xs uppercase">NIM</span>
-                        <span className="text-gray-500 dark:text-gray-400 font-mono">{user?.nim || "23/456781/SV/12345"}</span>
+                        <span className="text-gray-500 dark:text-gray-400 font-mono">{mounted && user?.nim ? user.nim : "..."}</span>
                     </div>
                 </div>
 
@@ -162,6 +167,21 @@ export default function ResetPasswordPage() {
                             "Ubah Kata Sandi Sekarang"
                         )}
                     </Button>
+
+                    <button
+                        type="button"
+                        onClick={async () => {
+                            try {
+                                await logout();
+                                window.location.href = "/signin";
+                            } catch (err) {
+                                window.location.href = "/signin";
+                            }
+                        }}
+                        className="w-full mt-2 py-2 text-theme-xs font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition text-center"
+                    >
+                        Batal & Keluar (Sign Out)
+                    </button>
                 </form>
             </div>
         </div>

@@ -2,19 +2,23 @@ package jobs
 
 import (
 	"context"
+	cryptoRand "crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
-	"math/rand"
+	"math/big"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/hibiken/asynq"
-	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 	"simo/database"
 	appConfig "simo/internal/config"
 	"simo/internal/models"
+	"simo/pkg/hash"
 	"simo/pkg/redis"
 	"simo/pkg/storage"
 )
@@ -33,8 +37,9 @@ type TaskSubmitPayload struct {
 
 // StudentRow represents a student details parsed from Excel
 type StudentRow struct {
-	NIM  string `json:"nim"`
-	Name string `json:"name"`
+	NIM       string `json:"nim"`
+	Name      string `json:"name"`
+	GroupName string `json:"group_name"`
 }
 
 // PasswordGeneratePayload defines payload for bulk password generation
@@ -118,14 +123,20 @@ func handleTaskSubmitJob(ctx context.Context, t *asynq.Task) error {
 			Key:    aws.String(submission.FileURL), // FileURL holds the S3 object key
 		})
 		if err != nil {
-			log.Printf(" [!] S3 HeadObject check failed for key %s: %v. Rejecting submission.", submission.FileURL, err)
-			
-			// Update status to Rejected with feedback
-			submission.Status = "Rejected"
-			submission.Feedback = "File tugas tidak ditemukan di server penyimpanan S3. Silakan unggah kembali."
-			database.DB.Save(&submission)
-			
-			return fmt.Errorf("uploaded file not found in S3 bucket: %w", err)
+			var nfe *types.NotFound
+			if errors.As(err, &nfe) {
+				log.Printf(" [!] S3 HeadObject NotFound check failed for key %s. Skipping retry.", submission.FileURL)
+				
+				// Update status to Rejected with feedback
+				submission.Status = "Rejected"
+				submission.Feedback = "File tugas tidak ditemukan di server penyimpanan S3. Silakan unggah kembali."
+				database.DB.Save(&submission)
+				
+				return fmt.Errorf("uploaded file not found in S3 bucket (NoSuchKey): %w: %w", err, asynq.SkipRetry)
+			}
+
+			log.Printf(" [!] S3 HeadObject check failed for key %s: %v. Retrying job...", submission.FileURL, err)
+			return fmt.Errorf("network error verifying S3 file: %w", err)
 		}
 		
 		log.Printf(" [*] File verification successful for S3 key %s. Submission ID: %d", submission.FileURL, p.SubmissionID)
@@ -136,12 +147,16 @@ func handleTaskSubmitJob(ctx context.Context, t *asynq.Task) error {
 	return nil
 }
 
-// Helper function to generate a random alphanumeric password
+// Helper function to generate a random alphanumeric password using crypto/rand
 func generateRandomPassword(length int) string {
 	const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 	b := make([]byte, length)
 	for i := range b {
-		b[i] = charset[rand.Intn(len(charset))]
+		num, err := cryptoRand.Int(cryptoRand.Reader, big.NewInt(int64(len(charset))))
+		if err != nil {
+			panic(err)
+		}
+		b[i] = charset[num.Int64()]
 	}
 	return string(b)
 }
@@ -167,37 +182,58 @@ func handlePasswordGenerateJob(ctx context.Context, t *asynq.Task) error {
 	}
 	var creds []Credential
 
-	// 3. Process each student row
-	for _, student := range p.Students {
-		plainPassword := generateRandomPassword(8)
+	// 3. Process each student row transactionally
+	err := database.DB.Transaction(func(tx *gorm.DB) error {
+		for _, student := range p.Students {
+			plainPassword := generateRandomPassword(8)
 
-		// Hash password
-		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(plainPassword), bcrypt.DefaultCost)
-		if err != nil {
-			log.Printf("Error: failed to hash password for NIM %s: %v", student.NIM, err)
-			continue
+			// Hash password using pkg/hash
+			hashedPassword, err := hash.HashPassword(plainPassword)
+			if err != nil {
+				return fmt.Errorf("failed to hash password for NIM %s: %v", student.NIM, err)
+			}
+
+			// Find or create group
+			var groupID *uint
+			if student.GroupName != "" {
+				var g models.Group
+				if err := tx.Where("name = ?", student.GroupName).First(&g).Error; err != nil {
+					if errors.Is(err, gorm.ErrRecordNotFound) {
+						g = models.Group{Name: student.GroupName}
+						if err := tx.Create(&g).Error; err == nil {
+							groupID = &g.ID
+						}
+					}
+				} else {
+					groupID = &g.ID
+				}
+			}
+
+			user := models.User{
+				NIM:               student.NIM,
+				Name:              student.Name,
+				Password:          hashedPassword,
+				RoleID:            mhsRole.ID,
+				GroupID:           groupID,
+				IsFirstLogin:      true,
+				IsProfileComplete: false,
+			}
+
+			// Insert user to DB via transaction tx
+			if err := tx.Create(&user).Error; err != nil {
+				return fmt.Errorf("failed to insert user NIM %s: %v. NIM may already exist.", student.NIM, err)
+			}
+
+			creds = append(creds, Credential{
+				NIM:      student.NIM,
+				Name:     student.Name,
+				Password: plainPassword,
+			})
 		}
-
-		user := models.User{
-			NIM:               student.NIM,
-			Name:              student.Name,
-			Password:          string(hashedPassword),
-			RoleID:            mhsRole.ID,
-			IsFirstLogin:      true,
-			IsProfileComplete: false,
-		}
-
-		// Insert user to DB
-		if err := database.DB.Create(&user).Error; err != nil {
-			log.Printf("Error: failed to insert user NIM %s: %v. NIM may already exist.", student.NIM, err)
-			continue
-		}
-
-		creds = append(creds, Credential{
-			NIM:      student.NIM,
-			Name:     student.Name,
-			Password: plainPassword,
-		})
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("bulk import transaction failed: %w", err)
 	}
 
 	// 4. Cache credentials list in Redis (TTL 2 Hours)

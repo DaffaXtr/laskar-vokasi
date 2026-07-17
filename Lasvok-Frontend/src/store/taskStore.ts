@@ -13,10 +13,10 @@ interface TaskState {
   // Actions
   fetchTasks: () => Promise<Task[]>;
   fetchTaskDetail: (id: string) => Promise<Task>;
-  
+
   // Alur Kritis Upload & Submit Tugas
   submitTask: (taskId: string, fileName: string, file: File) => Promise<Submission>;
-  
+
   // Siber & PK Actions
   fetchGroupSubmissions: (kelompokId?: string) => Promise<Submission[]>;
   gradeSubmission: (
@@ -25,7 +25,7 @@ interface TaskState {
     status: SubmissionStatus,
     feedback?: string
   ) => Promise<Submission>;
-  
+
   clearError: () => void;
 }
 
@@ -39,9 +39,26 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   fetchTasks: async () => {
     set({ isLoading: true, error: null });
     try {
-      const response = await apiClient.get("/tasks");
-      const tasks = response.data.data as Task[];
-      set({ tasks, isLoading: false });
+      const response = await apiClient.get("/mhs/tasks");
+      const rawData = response.data;
+
+      const tasks: Task[] = [];
+      const submissions: Record<string, Submission> = {};
+
+      if (Array.isArray(rawData)) {
+        rawData.forEach((item: any) => {
+          if (item && item.task !== undefined && item.task !== null) {
+            tasks.push(item.task);
+            if (item.submission) {
+              submissions[String(item.task.id)] = item.submission;
+            }
+          } else if (item && item.id !== undefined) {
+            tasks.push(item);
+          }
+        });
+      }
+
+      set({ tasks, submissions, isLoading: false });
       return tasks;
     } catch (err: any) {
       const msg = err.response?.data?.message || "Gagal memuat daftar tugas.";
@@ -53,8 +70,20 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   fetchTaskDetail: async (id) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await apiClient.get(`/tasks/${id}`);
-      const activeTask = response.data.data as Task;
+      const response = await apiClient.get(`/mhs/tasks/${id}`);
+      const data = response.data;
+      const activeTask = data.task || data;
+
+      if (data.submission) {
+        set((state) => ({
+          submissions: {
+            ...state.submissions,
+            [id]: data.submission,
+            [activeTask.id]: data.submission
+          }
+        }));
+      }
+
       set({ activeTask, isLoading: false });
       return activeTask;
     } catch (err: any) {
@@ -72,7 +101,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         file_name: fileName,
         file_type: file.type,
       });
-      
+
       const { upload_url, file_url } = presignedRes.data.data;
 
       // 2. Upload file langsung dari client ke Object Storage (S3/R2/Spaces)
@@ -132,7 +161,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         feedback,
       });
       const updatedSubmission = response.data.data as Submission;
-      
+
       // Update state submissions lokal jika ada
       set((state) => {
         const newSubmissions = { ...state.submissions };

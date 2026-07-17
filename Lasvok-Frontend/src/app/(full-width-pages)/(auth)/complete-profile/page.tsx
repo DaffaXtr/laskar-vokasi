@@ -19,17 +19,66 @@ const KELOMPOK_OPTIONS = [
 ];
 
 export default function CompleteProfilePage() {
-    const { user, updateUser } = useAuthStore();
+    const { user, updateUser, logout } = useAuthStore();
     const router = useRouter();
 
     const [whatsapp, setWhatsapp] = useState("");
-    const [kelompok, setKelompok] = useState("Kelompok Mendut 1");
+    const [kelompok, setKelompok] = useState("");
+    const [programStudi, setProgramStudi] = useState("");
+    const [programStudiOptions, setProgramStudiOptions] = useState<{ value: string; label: string }[]>([]);
     const [photoFile, setPhotoFile] = useState<File | null>(null);
     const [photoPreview, setPhotoPreview] = useState<string | null>(null);
     const [isDragActive, setIsDragActive] = useState(false);
     const [statusMessage, setStatusMessage] = useState<string | null>(null);
     const [isSuccess, setIsSuccess] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
+    const [mounted, setMounted] = useState(false);
+
+    React.useEffect(() => {
+        setMounted(true);
+        const fetchProdi = async () => {
+            try {
+                const response = await apiClient.get("/mhs/program-studi");
+                const list = response.data.data || [];
+                const opts = list.map((item: any) => ({
+                    value: String(item.id),
+                    label: item.name,
+                }));
+                setProgramStudiOptions(opts);
+            } catch (err) {
+                console.error("Failed to load program studi options", err);
+            }
+        };
+        fetchProdi();
+    }, []);
+
+    React.useEffect(() => {
+        if (user) {
+            if (user.whatsapp) setWhatsapp(user.whatsapp);
+            if (user.group?.name) {
+                setKelompok(user.group.name);
+            } else if (!kelompok && KELOMPOK_OPTIONS.length > 0) {
+                setKelompok(KELOMPOK_OPTIONS[0].value);
+            }
+            if (user.program_studi_id) {
+                setProgramStudi(String(user.program_studi_id));
+            }
+        }
+    }, [user]);
+
+    const getKelompokOptions = () => {
+        const baseOptions = [...KELOMPOK_OPTIONS];
+        if (user?.group?.name) {
+            const exists = baseOptions.some(opt => opt.value === user.group!.name);
+            if (!exists) {
+                baseOptions.unshift({
+                    value: user.group.name,
+                    label: user.group.name.startsWith("Kelompok ") ? user.group.name.replace("Kelompok ", "") : user.group.name,
+                });
+            }
+        }
+        return baseOptions;
+    };
 
     const handleDrag = (e: React.DragEvent) => {
         e.preventDefault();
@@ -73,7 +122,13 @@ export default function CompleteProfilePage() {
             setStatusMessage("Bypass mode: menyimpan profil...");
             setIsSuccess(true);
             setTimeout(() => {
-                updateUser({ is_profile_complete: true, whatsapp: whatsapp, group: { id: 0, name: kelompok }, photo_url: photoPreview || undefined });
+                updateUser({
+                    is_profile_complete: true,
+                    whatsapp: whatsapp,
+                    group: { id: 0, name: kelompok },
+                    program_studi_id: Number(programStudi),
+                    photo_url: photoPreview || undefined
+                });
                 setStatusMessage("Profil lengkap! Selamat datang di Laskar Vokasi.");
                 setTimeout(() => { router.push("/dashboard/mahasiswa"); }, 1000);
             }, 1200);
@@ -85,7 +140,11 @@ export default function CompleteProfilePage() {
         setIsSuccess(true);
         try {
             const mockPhotoUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150";
-            const response = await apiClient.post("/mhs/complete-profile", { whatsapp, photo_url: mockPhotoUrl });
+            const response = await apiClient.post("/mhs/complete-profile", {
+                whatsapp,
+                photo_url: mockPhotoUrl,
+                program_studi_id: Number(programStudi)
+            });
             const { token, user: apiUser } = response.data;
             const normalizedUser = normalizeUser(apiUser);
             localStorage.setItem("token", token);
@@ -146,13 +205,13 @@ export default function CompleteProfilePage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
+                        <div className="space-y-1.5 flex flex-col">
                             <Label>NIM Mahasiswa</Label>
-                            <div className={readonlyClass}><span className="font-mono">{user?.nim || "23/419875/SV/10999"}</span></div>
+                            <div className={readonlyClass}><span className="font-mono">{mounted && user?.nim ? user.nim : "..."}</span></div>
                         </div>
-                        <div className="space-y-1.5">
+                        <div className="space-y-1.5 flex flex-col">
                             <Label>Nama Lengkap</Label>
-                            <div className={readonlyClass}><span className="truncate">{user?.name || "Stevano Christian"}</span></div>
+                            <div className={readonlyClass}><span className="truncate">{mounted && user?.name ? user.name : "..."}</span></div>
                         </div>
                     </div>
 
@@ -168,14 +227,24 @@ export default function CompleteProfilePage() {
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label>Kelompok Bimbingan (PK) <span className="text-error-500">*</span></Label>
+                            <Label>Program Studi <span className="text-error-500">*</span></Label>
                             <Select
-                                options={KELOMPOK_OPTIONS}
-                                placeholder="Pilih Kelompok"
-                                defaultValue={kelompok}
-                                onChange={(value) => setKelompok(value)}
+                                key={programStudi}
+                                options={programStudiOptions}
+                                placeholder={programStudiOptions.length > 0 ? "Pilih Program Studi" : "Memuat..."}
+                                defaultValue={programStudi}
+                                onChange={(value) => setProgramStudi(value)}
                                 className="w-full"
                             />
+                        </div>
+                    </div>
+
+                    <div className="space-y-1.5 flex flex-col">
+                        <Label>Kelompok Bimbingan (PK)</Label>
+                        <div className={readonlyClass}>
+                            <span className="truncate">
+                                {mounted && user?.group?.name ? user.group.name : "-"}
+                            </span>
                         </div>
                     </div>
 
@@ -192,6 +261,21 @@ export default function CompleteProfilePage() {
                             "Aktifkan Profil & Masuk Dashboard"
                         )}
                     </Button>
+
+                    <button
+                        type="button"
+                        onClick={async () => {
+                            try {
+                                await logout();
+                                window.location.href = "/signin";
+                            } catch (err) {
+                                window.location.href = "/signin";
+                            }
+                        }}
+                        className="w-full mt-2 py-2 text-theme-xs font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition text-center"
+                    >
+                        Batal & Keluar (Sign Out)
+                    </button>
                 </form>
             </div>
         </div>

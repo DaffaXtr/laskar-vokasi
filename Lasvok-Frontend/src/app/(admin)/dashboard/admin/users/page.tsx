@@ -11,12 +11,14 @@ import {
     bulkImportUsers,
     exportCredentials,
     getProgramStudiList,
+    getGroupsList,
 } from "@/lib/api/services";
 import type { User, ProgramStudi } from "@/lib/api/types";
 
 export default function UserManagementPage() {
     const [users, setUsers] = useState<User[]>([]);
     const [programStudiList, setProgramStudiList] = useState<ProgramStudi[]>([]);
+    const [groupList, setGroupList] = useState<any[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(false);
@@ -29,6 +31,17 @@ export default function UserManagementPage() {
     const [editGroupId, setEditGroupId] = useState<number | null>(null);
     const [editProgramStudiId, setEditProgramStudiId] = useState<number | null>(null);
     const [editSaving, setEditSaving] = useState(false);
+    const [lastImportJobId, setLastImportJobId] = useState<string | null>(null);
+
+    // Pembuatan pengguna baru
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [createNim, setCreateNim] = useState("");
+    const [createName, setCreateName] = useState("");
+    const [createPassword, setCreatePassword] = useState("");
+    const [createRoleId, setCreateRoleId] = useState(4);
+    const [createProgramStudiId, setCreateProgramStudiId] = useState<number | null>(null);
+    const [createGroupId, setCreateGroupId] = useState<number | null>(null);
+    const [createSaving, setCreateSaving] = useState(false);
 
     const fetchUsers = useCallback(async () => {
         setLoading(true);
@@ -49,6 +62,7 @@ export default function UserManagementPage() {
 
     useEffect(() => {
         getProgramStudiList().then(setProgramStudiList).catch(console.error);
+        getGroupsList().then(setGroupList).catch(console.error);
     }, []);
 
     const handleDelete = async (id: number) => {
@@ -91,10 +105,53 @@ export default function UserManagementPage() {
         }
     };
 
+    const handleCreateUser = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setCreateSaving(true);
+        try {
+            await createUser({
+                nim: createNim,
+                name: createName,
+                password: createPassword,
+                role_id: createRoleId,
+                program_studi_id: createProgramStudiId,
+                group_id: createGroupId,
+            });
+            setIsCreateModalOpen(false);
+            fetchUsers();
+        } catch {
+            alert("Gagal menambahkan pengguna.");
+        } finally {
+            setCreateSaving(false);
+        }
+    };
+
     const handleBulkImport = async (file: File) => {
-        const result = await bulkImportUsers(file);
-        alert(`Import berhasil! ${result.count} akun diproses. Job ID: ${result.job_id}`);
-        fetchUsers();
+        try {
+            const result = await bulkImportUsers(file);
+            setLastImportJobId(result.job_id);
+            alert(`Impor berhasil! ${result.count} akun diproses.\n\nFile CSV berisi NIM, Nama, dan Password akun akan otomatis diunduh oleh browser.`);
+
+            // Trigger auto-download
+            try {
+                const blob = await exportCredentials(result.job_id);
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `credentials-${result.job_id}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error("Auto download failed", err);
+                alert("Browser memblokir unduhan otomatis, silakan unduh manual menggunakan tombol yang muncul di laman.");
+            }
+
+            fetchUsers();
+        } catch (err: any) {
+            alert("Ada kesalahan ketika melakukan impor: " + (err.response?.data?.message ?? err.message));
+        }
     };
 
     return (
@@ -112,11 +169,61 @@ export default function UserManagementPage() {
                         onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                         className="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
+                    <button
+                        onClick={() => {
+                            setCreateNim("");
+                            setCreateName("");
+                            setCreatePassword("");
+                            setCreateRoleId(4);
+                            setCreateProgramStudiId(null);
+                            setCreateGroupId(null);
+                            setIsCreateModalOpen(true);
+                        }}
+                        className="h-9 px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-medium rounded-lg transition flex items-center gap-1.5 shrink-0"
+                    >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                        </svg>
+                        Tambah Pengguna
+                    </button>
                 </div>
             </div>
 
-            {/* Bulk Import */}
-            <BulkImportInput onImport={handleBulkImport} />
+            {/* Bulk Import Section */}
+            <div className="space-y-3">
+                <BulkImportInput onImport={handleBulkImport} />
+                {lastImportJobId && (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-brand-50 dark:bg-brand-500/5 border border-brand-100 dark:border-brand-500/10 rounded-2xl">
+                        <div className="space-y-0.5">
+                            <h4 className="text-theme-xs font-semibold text-gray-800 dark:text-white/90">Kredensial Hasil Impor Massal Tersedia</h4>
+                            <p className="text-[11px] text-gray-500 dark:text-gray-400">Silakan unduh file berkas password mahasiswa untuk disebarkan. Kedaluwarsa dalam 2 jam.</p>
+                        </div>
+                        <button
+                            onClick={async () => {
+                                try {
+                                    const blob = await exportCredentials(lastImportJobId);
+                                    const url = window.URL.createObjectURL(blob);
+                                    const a = document.createElement("a");
+                                    a.href = url;
+                                    a.download = `credentials-${lastImportJobId}.csv`;
+                                    document.body.appendChild(a);
+                                    a.click();
+                                    a.remove();
+                                    window.URL.revokeObjectURL(url);
+                                } catch (err) {
+                                    alert("Gagal mengunduh file kredensial.");
+                                }
+                            }}
+                            className="h-9 px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-medium rounded-lg transition flex items-center gap-1.5 self-start sm:self-center"
+                        >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Unduh Password (.CSV)
+                        </button>
+                    </div>
+                )}
+            </div>
 
             {/* Total info */}
             <p className="text-theme-xs text-gray-500 dark:text-gray-400">{total} pengguna ditemukan</p>
@@ -208,6 +315,23 @@ export default function UserManagementPage() {
                                     </select>
                                 </div>
                             </div>
+
+                            {(editRoleId === 3 || editRoleId === 4) && (
+                                <div className="space-y-1.5">
+                                    <label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300 block">Kelompok Bimbingan (PK)</label>
+                                    <select
+                                        value={editGroupId ?? ""}
+                                        onChange={(e) => setEditGroupId(e.target.value ? Number(e.target.value) : null)}
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    >
+                                        <option value="">— Tidak ada —</option>
+                                        {groupList.map((g) => (
+                                            <option key={g.id} value={g.id}>{g.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+
                             <div className="flex gap-2.5 pt-2">
                                 <button
                                     type="button"
@@ -222,6 +346,122 @@ export default function UserManagementPage() {
                                     className="flex-1 py-2 px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-medium rounded-xl transition disabled:opacity-60"
                                 >
                                     {editSaving ? "Menyimpan..." : "Simpan Perubahan"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Create Modal */}
+            {isCreateModalOpen && (
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-999 flex items-center justify-center p-4">
+                    <div className="bg-white dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4">
+                        <button
+                            onClick={() => setIsCreateModalOpen(false)}
+                            className="absolute top-4 right-4 text-gray-400 hover:text-gray-650 dark:hover:text-gray-205"
+                        >
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                        <div>
+                            <h3 className="font-semibold text-theme-xl text-gray-800 dark:text-white/90">Tambah Pengguna Baru</h3>
+                            <p className="text-gray-400 dark:text-gray-500 text-theme-xs mt-0.5">Buat kredensial akun baru untuk sistem SIMO</p>
+                        </div>
+                        <form onSubmit={handleCreateUser} className="space-y-4 pt-2">
+                            <div className="space-y-1.5">
+                                <label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300 block">Username / NIM</label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={createNim}
+                                    onChange={(e) => setCreateNim(e.target.value)}
+                                    placeholder="Contoh: admin atau 2141720001"
+                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300 block">Nama Lengkap</label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={createName}
+                                    onChange={(e) => setCreateName(e.target.value)}
+                                    placeholder="Contoh: John Doe"
+                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300 block">Password Baru</label>
+                                <input
+                                    type="password"
+                                    required
+                                    value={createPassword}
+                                    onChange={(e) => setCreatePassword(e.target.value)}
+                                    placeholder="Minimal 6 karakter"
+                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-1.5">
+                                    <label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300 block">Peran / Role</label>
+                                    <select
+                                        value={createRoleId}
+                                        onChange={(e) => setCreateRoleId(Number(e.target.value))}
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    >
+                                        <option value={1}>Admin</option>
+                                        <option value={4}>Mahasiswa</option>
+                                        <option value={2}>Siber</option>
+                                        <option value={3}>PK (Pembina)</option>
+                                    </select>
+                                </div>
+                                <div className="space-y-1.5">
+                                    <label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300 block">Program Studi</label>
+                                    <select
+                                        value={createProgramStudiId ?? ""}
+                                        onChange={(e) => setCreateProgramStudiId(e.target.value ? Number(e.target.value) : null)}
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    >
+                                        <option value="">— Tidak ada —</option>
+                                        {programStudiList.map((ps) => (
+                                            <option key={ps.id} value={ps.id}>{ps.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            {(createRoleId === 3 || createRoleId === 4) && (
+                                <div className="space-y-1.5">
+                                    <label className="text-theme-xs font-semibold text-gray-755 dark:text-gray-300 block">Kelompok Bimbingan (PK)</label>
+                                    <select
+                                        value={createGroupId ?? ""}
+                                        onChange={(e) => setCreateGroupId(e.target.value ? Number(e.target.value) : null)}
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    >
+                                        <option value="">— Tidak ada —</option>
+                                        {groupList.map((g) => (
+                                            <option key={g.id} value={g.id}>{g.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+
+                            <div className="flex gap-2.5 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsCreateModalOpen(false)}
+                                    className="flex-1 py-2 px-4 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 text-theme-xs font-medium rounded-xl transition"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={createSaving}
+                                    className="flex-1 py-2 px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-medium rounded-xl transition disabled:opacity-60"
+                                >
+                                    {createSaving ? "Menyimpan..." : "Tambah Pengguna"}
                                 </button>
                             </div>
                         </form>
