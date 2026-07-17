@@ -89,6 +89,76 @@ func (h *UserHandler) CompleteProfile(c *gin.Context) {
 	})
 }
 
+// UpdateProfileRequest defines payload for user-self update profile settings
+type UpdateProfileRequest struct {
+	Name     string `json:"name"`
+	WhatsApp string `json:"whatsapp"`
+	PhotoURL string `json:"photo_url"`
+}
+
+// UpdateProfile handles a user updating their own profile details
+func (h *UserHandler) UpdateProfile(c *gin.Context) {
+	userIDVal, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		return
+	}
+	userID := userIDVal.(uint)
+
+	var req UpdateProfileRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload"})
+		return
+	}
+
+	updates := map[string]interface{}{}
+	if req.Name != "" {
+		updates["name"] = req.Name
+	}
+	if req.WhatsApp != "" {
+		updates["whats_app"] = req.WhatsApp
+	}
+	if req.PhotoURL != "" {
+		updates["photo_url"] = req.PhotoURL
+	}
+
+	if len(updates) > 0 {
+		if err := database.DB.Model(&models.User{}).Where("id = ?", userID).Updates(updates).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update profile"})
+			return
+		}
+	}
+
+	// Fetch updated user details to regenerate token
+	var user models.User
+	if err := database.DB.Preload("Role").Preload("Group").First(&user, userID).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve updated user"})
+		return
+	}
+
+	// Regenerate JWT token
+	token, err := middleware.GenerateToken(user.ID, user.NIM, user.Role.Name, user.IsFirstLogin, user.IsProfileComplete)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to generate updated session token"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Profile updated successfully",
+		"token":   token,
+		"user": gin.H{
+			"id":                  user.ID,
+			"nim":                 user.NIM,
+			"name":                user.Name,
+			"role":                user.Role.Name,
+			"is_first_login":      user.IsFirstLogin,
+			"is_profile_complete": user.IsProfileComplete,
+			"whats_app":           user.WhatsApp,
+			"photo_url":           user.PhotoURL,
+		},
+	})
+}
+
 // ResetPasswordRequest defines the structure for mandatory password change payload
 type ResetPasswordRequest struct {
 	NewPassword     string `json:"new_password" binding:"required,min=6"`
@@ -156,12 +226,13 @@ func (h *UserHandler) ForceResetPassword(c *gin.Context) {
 
 // CreateUserRequest defines payload for Admin single user creation
 type CreateUserRequest struct {
-	NIM      string `json:"nim" binding:"required"`
-	Name     string `json:"name" binding:"required"`
-	Password string `json:"password" binding:"required,min=6"`
-	RoleID   uint   `json:"role_id" binding:"required"`
-	GroupID  *uint  `json:"group_id"`
-	WhatsApp string `json:"whatsapp"`
+	NIM            string `json:"nim" binding:"required"`
+	Name           string `json:"name" binding:"required"`
+	Password       string `json:"password" binding:"required,min=6"`
+	RoleID         uint   `json:"role_id" binding:"required"`
+	GroupID        *uint  `json:"group_id"`
+	ProgramStudiID *uint  `json:"program_studi_id"`
+	WhatsApp       string `json:"whatsapp"`
 }
 
 // CreateUser handles single user creation (Admin only)
@@ -193,6 +264,7 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 		Password:          string(hashedPassword),
 		RoleID:            req.RoleID,
 		GroupID:           req.GroupID,
+		ProgramStudiID:    req.ProgramStudiID,
 		WhatsApp:          req.WhatsApp,
 		IsFirstLogin:      true,
 		IsProfileComplete: false,
@@ -217,7 +289,7 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 // GetUsers retrieves list of users with pagination/filtering (Admin only)
 func (h *UserHandler) GetUsers(c *gin.Context) {
 	var users []models.User
-	query := database.DB.Preload("Role").Preload("Group")
+	query := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi")
 
 	// Filter by Role ID
 	if roleIDStr := c.Query("role_id"); roleIDStr != "" {
@@ -264,10 +336,11 @@ func (h *UserHandler) GetUsers(c *gin.Context) {
 
 // UpdateUserRequest defines payload for updating a user
 type UpdateUserRequest struct {
-	Name     string `json:"name"`
-	RoleID   uint   `json:"role_id"`
-	GroupID  *uint  `json:"group_id"`
-	WhatsApp string `json:"whatsapp"`
+	Name           string `json:"name"`
+	RoleID         uint   `json:"role_id"`
+	GroupID        *uint  `json:"group_id"`
+	ProgramStudiID *uint  `json:"program_studi_id"`
+	WhatsApp       string `json:"whatsapp"`
 }
 
 // UpdateUser handles updating user records (Admin only)
@@ -304,6 +377,7 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 		updates["role_id"] = req.RoleID
 	}
 	updates["group_id"] = req.GroupID
+	updates["program_studi_id"] = req.ProgramStudiID
 	if req.WhatsApp != "" {
 		updates["whats_app"] = req.WhatsApp
 	}
@@ -505,6 +579,52 @@ func (h *UserHandler) GetDashboardStats(c *gin.Context) {
 	database.DB.Model(&models.Submission{}).Where("status = ?", "Rejected").Count(&rejectedCount)
 	database.DB.Model(&models.Submission{}).Where("status = ?", "Revisi").Count(&revisiCount)
 
+	// Calculate weekly trend (last 7 days)
+	var categories []string
+	var uploaded []int64
+	var approved []int64
+
+	daysIndo := map[time.Weekday]string{
+		time.Sunday:    "Minggu",
+		time.Monday:    "Senin",
+		time.Tuesday:   "Selasa",
+		time.Wednesday: "Rabu",
+		time.Thursday:  "Kamis",
+		time.Friday:    "Jumat",
+		time.Saturday:  "Sabtu",
+	}
+
+	now := time.Now()
+	for i := 6; i >= 0; i-- {
+		d := now.AddDate(0, 0, -i)
+		startOfDay := time.Date(d.Year(), d.Month(), d.Day(), 0, 0, 0, 0, d.Location())
+		endOfDay := time.Date(d.Year(), d.Month(), d.Day(), 23, 59, 59, 999999999, d.Location())
+
+		categories = append(categories, daysIndo[d.Weekday()])
+
+		var upCount int64
+		database.DB.Model(&models.Submission{}).
+			Where("created_at >= ? AND created_at <= ?", startOfDay, endOfDay).
+			Count(&upCount)
+		uploaded = append(uploaded, upCount)
+
+		var appCount int64
+		database.DB.Model(&models.Submission{}).
+			Where("created_at >= ? AND created_at <= ? AND status = ?", startOfDay, endOfDay, "Approved").
+			Count(&appCount)
+		approved = append(approved, appCount)
+	}
+
+	// Calculate unique students who have submitted
+	var studentsWithSubmissions int64
+	database.DB.Model(&models.Submission{}).Distinct("user_id").Count(&studentsWithSubmissions)
+
+	belumKumpul := totalStudents - studentsWithSubmissions
+	var submissionRatio float64
+	if totalStudents > 0 {
+		submissionRatio = (float64(studentsWithSubmissions) * 100.0) / float64(totalStudents)
+	}
+
 	// Combine stats into response map
 	stats := gin.H{
 		"total_students": totalStudents,
@@ -514,6 +634,16 @@ func (h *UserHandler) GetDashboardStats(c *gin.Context) {
 			"pending":  pendingCount,
 			"rejected": rejectedCount,
 			"revisi":   revisiCount,
+		},
+		"weekly_trend": gin.H{
+			"categories": categories,
+			"uploaded":   uploaded,
+			"approved":   approved,
+		},
+		"submission_target": gin.H{
+			"ratio":              submissionRatio,
+			"students_submitted": studentsWithSubmissions,
+			"students_pending":   belumKumpul,
 		},
 		"generated_at": time.Now().Format(time.RFC3339),
 	}

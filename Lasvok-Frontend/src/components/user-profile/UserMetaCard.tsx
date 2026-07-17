@@ -20,10 +20,10 @@ export default function UserMetaCard() {
                 <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
                     <div className="flex flex-col items-center w-full gap-6 xl:flex-row">
                         <div className="w-20 h-20 overflow-hidden border border-gray-200 rounded-full dark:border-gray-800 select-none">
-                            <Image
+                            <img
                                 width={80}
                                 height={80}
-                                src="/images/user/owner.jpg"
+                                src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&h=100"
                                 alt="user"
                             />
                         </div>

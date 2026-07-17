@@ -34,14 +34,21 @@ const removeClientCookie = (name: string) => {
 export const normalizeUser = (apiUser: any): User => {
   if (!apiUser) return null as any;
   return {
-    id: String(apiUser.id),
+    id: typeof apiUser.id === "string" ? parseInt(apiUser.id) : apiUser.id,
     nim: apiUser.nim,
-    nama: apiUser.name || apiUser.nama || "User",
-    role: apiUser.role === "Mahasiswa" ? "Mhs" : apiUser.role,
+    name: apiUser.name || apiUser.nama || "User",
+    role_id: apiUser.role_id ?? apiUser.role?.id ?? 0,
+    role: typeof apiUser.role === "object"
+      ? apiUser.role
+      : { id: apiUser.role_id ?? 0, name: apiUser.role === "Mhs" ? "Mahasiswa" : (apiUser.role ?? "Mahasiswa") },
+    group_id: apiUser.group_id ?? undefined,
+    group: apiUser.group ?? undefined,
+    program_studi_id: apiUser.program_studi_id ?? undefined,
+    program_studi: apiUser.program_studi ?? undefined,
     is_first_login: apiUser.is_first_login,
     is_profile_complete: apiUser.is_profile_complete,
-    no_whatsapp: apiUser.whatsapp || apiUser.no_whatsapp,
-    pas_foto: apiUser.photo_url || apiUser.pas_foto,
+    whatsapp: apiUser.whatsapp || apiUser.no_whatsapp,
+    photo_url: apiUser.photo_url || apiUser.pas_foto,
     created_at: apiUser.created_at || new Date().toISOString(),
     updated_at: apiUser.updated_at || new Date().toISOString(),
   };

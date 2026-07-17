@@ -2,16 +2,17 @@
 import React from "react";
 
 interface UserItem {
-    id: string;
+    id: string | number;
     nim: string;
-    nama: string;
-    role: string;
+    name: string;
+    role: { id?: number; name: string } | string;
+    group?: { id?: number; name: string } | null;
     kelompok?: string;
 }
 
 interface UserManagementTableProps {
     users: UserItem[];
-    onDelete: (id: string) => void;
+    onDelete: (id: string | number) => void;
     onEdit: (user: UserItem) => void;
 }
 
@@ -50,7 +51,7 @@ export default function UserManagementTable({
                         {users.map((user) => (
                             <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition">
                                 <td className="py-4 px-5 font-semibold text-gray-800 dark:text-white/90">
-                                    {user.nama}
+                                    {typeof user.name === 'string' ? user.name : (user as any).nama ?? '-'}
                                 </td>
                                 <td className="py-4 px-5 font-mono text-gray-450 dark:text-gray-400">
                                     {user.nim}
@@ -58,14 +59,14 @@ export default function UserManagementTable({
                                 <td className="py-4 px-5">
                                     <span
                                         className={`inline-block font-semibold text-[10px] uppercase px-2.5 py-0.5 rounded-full border ${getRoleBadge(
-                                            user.role
+                                            typeof user.role === 'object' ? user.role.name : user.role
                                         )}`}
                                     >
-                                        {user.role}
+                                        {typeof user.role === 'object' ? user.role.name : user.role}
                                     </span>
                                 </td>
                                 <td className="py-4 px-5 font-medium">
-                                    {user.kelompok || <span className="text-gray-400 dark:text-gray-500">-</span>}
+                                    {user.group?.name || user.kelompok || <span className="text-gray-400 dark:text-gray-500">-</span>}
                                 </td>
                                 <td className="py-4 px-5">
                                     <div className="flex items-center justify-center gap-2">
@@ -77,7 +78,7 @@ export default function UserManagementTable({
                                         </button>
                                         <button
                                             onClick={() => {
-                                                if (confirm(`Apakah Anda yakin ingin menghapus user ${user.nama}?`)) {
+                                                if (confirm(`Apakah Anda yakin ingin menghapus user ${typeof user.name === 'string' ? user.name : (user as any).nama}?`)) {
                                                     onDelete(user.id);
                                                 }
                                             }}

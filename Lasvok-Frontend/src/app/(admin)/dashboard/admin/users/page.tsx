@@ -1,70 +1,100 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import UserManagementTable from "@/components/dashboard/admin/users/UserManagementTable";
 import BulkImportInput from "@/components/dashboard/admin/users/BulkImportInput";
-
-interface UserItem {
-    id: string;
-    nim: string;
-    nama: string;
-    role: string;
-    kelompok?: string;
-}
+import {
+    getUsers,
+    createUser,
+    updateUser,
+    deleteUser,
+    bulkImportUsers,
+    exportCredentials,
+    getProgramStudiList,
+} from "@/lib/api/services";
+import type { User, ProgramStudi } from "@/lib/api/types";
 
 export default function UserManagementPage() {
-    const [users, setUsers] = useState<UserItem[]>([
-        { id: "usr-1", nim: "23/412345/SV/10203", nama: "Daffa Xandro", role: "Mhs", kelompok: "Kelompok 5" },
-        { id: "usr-2", nim: "23/419875/SV/10999", nama: "Stevano Christian", role: "Mhs", kelompok: "Kelompok 5" },
-        { id: "usr-3", nim: "siber01", nama: "Bapak Siber", role: "Siber" },
-        { id: "usr-4", nim: "pk01", nama: "Kakak Pembina", role: "PK", kelompok: "Mendut 3" },
-        { id: "usr-5", nim: "admin01", nama: "Super Admin SIMO", role: "Admin" },
-    ]);
+    const [users, setUsers] = useState<User[]>([]);
+    const [programStudiList, setProgramStudiList] = useState<ProgramStudi[]>([]);
+    const [total, setTotal] = useState(0);
+    const [page, setPage] = useState(1);
+    const [loading, setLoading] = useState(false);
+    const [search, setSearch] = useState("");
 
-    const [selectedUser, setSelectedUser] = useState<UserItem | null>(null);
+    const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editName, setEditName] = useState("");
-    const [editRole, setEditRole] = useState("Mhs");
-    const [editKelompok, setEditKelompok] = useState("");
+    const [editRoleId, setEditRoleId] = useState(1);
+    const [editGroupId, setEditGroupId] = useState<number | null>(null);
+    const [editProgramStudiId, setEditProgramStudiId] = useState<number | null>(null);
+    const [editSaving, setEditSaving] = useState(false);
 
-    const handleDelete = (id: string) => {
-        setUsers((prev) => prev.filter((u) => u.id !== id));
+    const fetchUsers = useCallback(async () => {
+        setLoading(true);
+        try {
+            const res = await getUsers({ page, limit: 10, search: search || undefined });
+            setUsers(res.data);
+            setTotal(res.total);
+        } catch (err) {
+            console.error("Failed to fetch users", err);
+        } finally {
+            setLoading(false);
+        }
+    }, [page, search]);
+
+    useEffect(() => {
+        fetchUsers();
+    }, [fetchUsers]);
+
+    useEffect(() => {
+        getProgramStudiList().then(setProgramStudiList).catch(console.error);
+    }, []);
+
+    const handleDelete = async (id: number) => {
+        if (!confirm("Yakin ingin menghapus pengguna ini?")) return;
+        try {
+            await deleteUser(id);
+            fetchUsers();
+        } catch {
+            alert("Gagal menghapus pengguna.");
+        }
     };
 
-    const handleEditClick = (user: UserItem) => {
+    const handleEditClick = (user: User) => {
         setSelectedUser(user);
-        setEditName(user.nama);
-        setEditRole(user.role);
-        setEditKelompok(user.kelompok || "");
+        setEditName(user.name || "");
+        setEditRoleId(user.role_id ?? user.role?.id ?? 1);
+        setEditGroupId(user.group_id ?? null);
+        setEditProgramStudiId(user.program_studi_id ?? null);
         setIsEditModalOpen(true);
     };
 
-    const handleSaveEdit = (e: React.FormEvent) => {
+    const handleSaveEdit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!selectedUser) return;
-        setUsers((prev) =>
-            prev.map((u) =>
-                u.id === selectedUser.id
-                    ? { ...u, nama: editName, role: editRole, kelompok: editKelompok || undefined }
-                    : u
-            )
-        );
-        setIsEditModalOpen(false);
-        setSelectedUser(null);
+        setEditSaving(true);
+        try {
+            await updateUser(selectedUser.id, {
+                name: editName,
+                role_id: editRoleId,
+                group_id: editGroupId,
+                program_studi_id: editProgramStudiId,
+            });
+            setIsEditModalOpen(false);
+            setSelectedUser(null);
+            fetchUsers();
+        } catch {
+            alert("Gagal menyimpan perubahan.");
+        } finally {
+            setEditSaving(false);
+        }
     };
 
     const handleBulkImport = async (file: File) => {
-        // Simulasi bulk import
-        return new Promise<void>((resolve, reject) => {
-            setTimeout(() => {
-                const newUsers = [
-                    { id: `usr-import-${Date.now()}-1`, nim: "23/888888/SV/22221", nama: "Budi Siregar", role: "Mhs", kelompok: "Kelompok 1" },
-                    { id: `usr-import-${Date.now()}-2`, nim: "23/888889/SV/22222", nama: "Ani Marlina", role: "Mhs", kelompok: "Kelompok 2" },
-                ];
-                setUsers((prev) => [...prev, ...newUsers]);
-                resolve();
-            }, 1000);
-        });
+        const result = await bulkImportUsers(file);
+        alert(`Import berhasil! ${result.count} akun diproses. Job ID: ${result.job_id}`);
+        fetchUsers();
     };
 
     return (
@@ -74,17 +104,54 @@ export default function UserManagementPage() {
                     <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">Kelola Pengguna Ospek</h1>
                     <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Tambahkan, ubah Data, hapus, dan impor massal pengguna SIMO.</p>
                 </div>
+                <div className="flex gap-2 items-center">
+                    <input
+                        type="text"
+                        placeholder="Cari NIM / Nama..."
+                        value={search}
+                        onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                        className="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                    />
+                </div>
             </div>
 
             {/* Bulk Import */}
             <BulkImportInput onImport={handleBulkImport} />
 
+            {/* Total info */}
+            <p className="text-theme-xs text-gray-500 dark:text-gray-400">{total} pengguna ditemukan</p>
+
             {/* Table */}
-            <UserManagementTable
-                users={users}
-                onDelete={handleDelete}
-                onEdit={handleEditClick}
-            />
+            {loading ? (
+                <div className="space-y-2">
+                    {[...Array(5)].map((_, i) => (
+                        <div key={i} className="h-12 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
+                    ))}
+                </div>
+            ) : (
+                <UserManagementTable
+                    users={users as any}
+                    onDelete={(id: any) => handleDelete(typeof id === "string" ? parseInt(id) : id)}
+                    onEdit={(user: any) => handleEditClick(user)}
+                />
+            )}
+
+            {/* Pagination */}
+            {total > 10 && (
+                <div className="flex justify-end gap-2">
+                    <button
+                        disabled={page <= 1}
+                        onClick={() => setPage((p) => p - 1)}
+                        className="px-3 py-1.5 text-theme-xs font-medium border border-gray-200 dark:border-gray-700 rounded-lg disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+                    >Sebelumnya</button>
+                    <span className="px-3 py-1.5 text-theme-xs text-gray-500 dark:text-gray-400">Hal {page} / {Math.ceil(total / 10)}</span>
+                    <button
+                        disabled={page >= Math.ceil(total / 10)}
+                        onClick={() => setPage((p) => p + 1)}
+                        className="px-3 py-1.5 text-theme-xs font-medium border border-gray-200 dark:border-gray-700 rounded-lg disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+                    >Berikutnya</button>
+                </div>
+            )}
 
             {/* Edit Modal */}
             {isEditModalOpen && selectedUser && (
@@ -117,25 +184,28 @@ export default function UserManagementPage() {
                                 <div className="space-y-1.5">
                                     <label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300 block">Peran / Role</label>
                                     <select
-                                        value={editRole}
-                                        onChange={(e) => setEditRole(e.target.value)}
+                                        value={editRoleId}
+                                        onChange={(e) => setEditRoleId(Number(e.target.value))}
                                         className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     >
-                                        <option value="Admin">Admin</option>
-                                        <option value="Mhs">Mahasiswa</option>
-                                        <option value="Siber">Siber</option>
-                                        <option value="PK">PK (Pembina)</option>
+                                        <option value={1}>Admin</option>
+                                        <option value={4}>Mahasiswa</option>
+                                        <option value={2}>Siber</option>
+                                        <option value={3}>PK (Pembina)</option>
                                     </select>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300 block">Nama Kelompok</label>
-                                    <input
-                                        type="text"
-                                        placeholder="cth: Kelompok 1"
-                                        value={editKelompok}
-                                        onChange={(e) => setEditKelompok(e.target.value)}
-                                        className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
-                                    />
+                                    <label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300 block">Program Studi</label>
+                                    <select
+                                        value={editProgramStudiId ?? ""}
+                                        onChange={(e) => setEditProgramStudiId(e.target.value ? Number(e.target.value) : null)}
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    >
+                                        <option value="">— Tidak ada —</option>
+                                        {programStudiList.map((ps) => (
+                                            <option key={ps.id} value={ps.id}>{ps.name}</option>
+                                        ))}
+                                    </select>
                                 </div>
                             </div>
                             <div className="flex gap-2.5 pt-2">
@@ -148,9 +218,10 @@ export default function UserManagementPage() {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 py-2 px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-medium rounded-xl transition"
+                                    disabled={editSaving}
+                                    className="flex-1 py-2 px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-medium rounded-xl transition disabled:opacity-60"
                                 >
-                                    Simpan Perubahan
+                                    {editSaving ? "Menyimpan..." : "Simpan Perubahan"}
                                 </button>
                             </div>
                         </form>

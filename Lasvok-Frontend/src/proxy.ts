@@ -48,10 +48,11 @@ export function proxy(request: NextRequest) {
 
     // Tentukan onboarding flags berdasarkan peran mock untuk mempermudah testing halaman onboarding
     user = {
-      id: "101",
+      id: 101,
       nim: "23/412345/SV/10203",
-      nama: "Reviewer (Bypass Mode)",
-      role: computedRole,
+      name: "Reviewer (Bypass Mode)",
+      role_id: 1,
+      role: { id: 1, name: computedRole as any },
       is_first_login: pathname.includes("change-password"),
       is_profile_complete: !pathname.includes("complete-profile"),
       created_at: "",
@@ -61,11 +62,13 @@ export function proxy(request: NextRequest) {
     const decoded = decodeJwtPayload(token);
     // Jika token valid dan belum kedaluwarsa
     if (decoded && decoded.exp * 1000 > Date.now()) {
+      const roleName = decoded.role_name === "Mahasiswa" ? "Mhs" : decoded.role_name;
       user = {
-        id: String(decoded.user_id),
+        id: Number(decoded.user_id),
         nim: decoded.nim,
-        nama: decoded.name || decoded.nama || "User",
-        role: decoded.role_name === "Mahasiswa" ? "Mhs" : decoded.role_name,
+        name: decoded.name || decoded.nama || "User",
+        role_id: decoded.role_id || 0,
+        role: { id: decoded.role_id || 0, name: roleName as any },
         is_first_login: decoded.is_first_login,
         is_profile_complete: decoded.is_profile_complete,
         created_at: "",

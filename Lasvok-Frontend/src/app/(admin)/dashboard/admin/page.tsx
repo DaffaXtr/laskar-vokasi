@@ -5,35 +5,46 @@ import React from "react";
 import AdminMetrics from "@/components/dashboard/admin/AdminMetrics";
 import SubmissionTarget from "@/components/dashboard/admin/SubmissionTarget";
 import SubmissionChart from "@/components/dashboard/admin/SubmissionChart";
+import { getAdminStats, getSubmissions, type DashboardStats } from "@/lib/api/services";
+import type { Submission } from "@/lib/api/types";
+import { getStatusBadgeClass } from "@/lib/statusBadge";
 
 export default function AdminDashboardPage() {
     const { user } = useAuthStore();
     const [mounted, setMounted] = React.useState(false);
+    const [stats, setStats] = React.useState<DashboardStats | null>(null);
+    const [recentSubmissions, setRecentSubmissions] = React.useState<Submission[]>([]);
+    const [loading, setLoading] = React.useState(true);
 
     React.useEffect(() => {
         setMounted(true);
+        const fetchData = async () => {
+            try {
+                const [statsData, subsData] = await Promise.all([
+                    getAdminStats(),
+                    getSubmissions({ limit: 5 } as any),
+                ]);
+                setStats(statsData);
+                setRecentSubmissions(subsData.data.slice(0, 5));
+            } catch (err) {
+                console.error("Failed to load dashboard data", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchData();
     }, []);
 
-    const stats = {
-        totalStudents: 850,
-        activeTasks: 6,
-        submissionRate: "84.2%",
-        pendingSiber: 48,
-    };
-
-    const recentActivities = [
-        { id: 1, nim: "23/456781/SV/12345", name: "Ahmad Dani", task: "Esai Gagasan Kreatif", time: "5 menit yang lalu", status: "Approved" },
-        { id: 2, nim: "23/456782/SV/12346", name: "Budi Santoso", task: "Video Profil Diri", time: "12 menit yang lalu", status: "Pending" },
-        { id: 3, nim: "23/456783/SV/12347", name: "Citra Lestari", task: "Esai Gagasan Kreatif", time: "18 menit yang lalu", status: "Revisi" },
-        { id: 4, nim: "23/456784/SV/12348", name: "Dina Kartika", task: "Foto Atribut Ospek", time: "24 menit yang lalu", status: "Approved" },
-    ];
-
-    const STATUS_BADGE: Record<string, string> = {
-        Approved: "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/20 dark:text-success-400",
-        Pending: "bg-warning-50 border-warning-200 text-warning-700 dark:bg-warning-500/10 dark:border-warning-500/20 dark:text-warning-400",
-        Rejected: "bg-error-50 border-error-200 text-error-700 dark:bg-error-500/10 dark:border-error-500/20 dark:text-error-400",
-        Revisi: "bg-warning-50 border-warning-200 text-warning-700 dark:bg-warning-500/10 dark:border-warning-500/20 dark:text-warning-400",
-    };
+    const metricsStats = stats
+        ? {
+            totalStudents: stats.total_students,
+            activeTasks: stats.total_tasks,
+            submissionRate: stats.total_students
+                ? ((stats.submissions.approved / Math.max(stats.total_students, 1)) * 100).toFixed(1) + "%"
+                : "0%",
+            pendingSiber: stats.submissions.pending,
+        }
+        : { totalStudents: 0, activeTasks: 0, submissionRate: "0%", pendingSiber: 0 };
 
     if (!mounted) {
         return <div className="text-brand-500 text-theme-sm animate-pulse py-6">Memuat dashboard...</div>;
@@ -47,40 +58,64 @@ export default function AdminDashboardPage() {
                     Panel Administrator SIMO
                 </h1>
                 <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1 max-w-xl">
-                    Selamat datang, {user?.nama || "Admin"}. Kelola data ospek, mahasiswa, kelompok, dan verifikasi berkas secara terpusat.
+                    Selamat datang, {user?.name || "Admin"}. Kelola data ospek, mahasiswa, kelompok, dan verifikasi berkas secara terpusat.
                 </p>
             </div>
 
             {/* Stats Cards Grid */}
-            <AdminMetrics stats={stats} />
+            <AdminMetrics stats={metricsStats} />
 
             {/* Main Layout Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
                 {/* Left Side: Chart (3/5 width) */}
                 <div className="lg:col-span-3 space-y-6">
-                    <SubmissionChart />
-                    <SubmissionTarget />
+                    <SubmissionChart
+                        categories={stats?.weekly_trend?.categories}
+                        uploaded={stats?.weekly_trend?.uploaded}
+                        approved={stats?.weekly_trend?.approved}
+                    />
+                    <SubmissionTarget
+                        ratio={stats?.submission_target?.ratio}
+                        studentsSubmitted={stats?.submission_target?.students_submitted}
+                        studentsPending={stats?.submission_target?.students_pending}
+                    />
                 </div>
 
                 {/* Right Side: Recent Activities (2/5 width) */}
                 <div className="lg:col-span-2 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
                     <h2 className="text-theme-xl font-semibold text-gray-800 dark:text-white/90">Aktivitas Terkini</h2>
-                    <div className="space-y-3">
-                        {recentActivities.map((act) => (
-                            <div key={act.id} className="p-3 border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 rounded-xl flex items-center justify-between text-theme-xs transition">
-                                <div className="space-y-0.5 min-w-0">
-                                    <span className="font-semibold text-gray-800 dark:text-white/90 block truncate">{act.name}</span>
-                                    <span className="text-gray-400 dark:text-gray-500 block truncate">{act.task}</span>
+                    {loading ? (
+                        <div className="space-y-2">
+                            {[...Array(4)].map((_, i) => (
+                                <div key={i} className="h-12 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
+                            ))}
+                        </div>
+                    ) : recentSubmissions.length === 0 ? (
+                        <p className="text-theme-sm text-gray-400 dark:text-gray-500 text-center py-4">Belum ada aktivitas pengumpulan.</p>
+                    ) : (
+                        <div className="space-y-3">
+                            {recentSubmissions.map((sub) => (
+                                <div key={sub.id} className="p-3 border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 rounded-xl flex items-center justify-between text-theme-xs transition">
+                                    <div className="space-y-0.5 min-w-0">
+                                        <span className="font-semibold text-gray-800 dark:text-white/90 block truncate">
+                                            {sub.user?.name ?? "Mahasiswa"}
+                                        </span>
+                                        <span className="text-gray-400 dark:text-gray-500 block truncate">
+                                            {(sub as any).task?.title ?? `Submission #${sub.id}`}
+                                        </span>
+                                    </div>
+                                    <div className="text-right shrink-0 space-y-1">
+                                        <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(sub.status)}`}>
+                                            {sub.status}
+                                        </span>
+                                        <span className="text-[10px] text-gray-400 dark:text-gray-500 block">
+                                            {new Date(sub.updated_at).toLocaleDateString("id-ID")}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div className="text-right shrink-0 space-y-1">
-                                    <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_BADGE[act.status] || STATUS_BADGE.Pending}`}>
-                                        {act.status}
-                                    </span>
-                                    <span className="text-[10px] text-gray-400 dark:text-gray-500 block">{act.time}</span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

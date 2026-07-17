@@ -8,8 +8,18 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), {
     ssr: false,
 });
 
-export default function SubmissionTarget() {
-    const series = [84.2];
+interface SubmissionTargetProps {
+    ratio?: number;
+    studentsSubmitted?: number;
+    studentsPending?: number;
+}
+
+export default function SubmissionTarget({
+    ratio = 84.2,
+    studentsSubmitted = 715,
+    studentsPending = 135
+}: SubmissionTargetProps) {
+    const series = [parseFloat(ratio.toFixed(1))];
     const options: ApexOptions = {
         colors: ["#465FFF"],
         chart: {
@@ -58,6 +68,9 @@ export default function SubmissionTarget() {
         labels: ["Selesai"],
     };
 
+    const diff = ratio - 80;
+    const isMelampaui = diff >= 0;
+
     return (
         <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03] shadow-theme-xs">
             <div className="flex justify-between items-center mb-4">
@@ -80,8 +93,8 @@ export default function SubmissionTarget() {
                         height={300}
                     />
                 </div>
-                <span className="absolute bottom-6 rounded-full bg-success-50 dark:bg-success-500/10 px-3 py-1 text-xs font-semibold text-success-600 dark:text-success-400">
-                    +4.2% Melampaui
+                <span className={`absolute bottom-6 rounded-full px-3 py-1 text-xs font-semibold ${isMelampaui ? "bg-success-50 dark:bg-success-500/10 text-success-600 dark:text-success-400" : "bg-error-50 dark:bg-error-500/10 text-error-600 dark:text-error-400"}`}>
+                    {isMelampaui ? `+${diff.toFixed(1)}% Melampaui` : `${diff.toFixed(1)}% Kurang`}
                 </span>
             </div>
 
@@ -93,12 +106,12 @@ export default function SubmissionTarget() {
                 <div className="w-px bg-gray-200 h-7 dark:bg-gray-800" />
                 <div>
                     <p className="text-theme-xs text-gray-500 dark:text-gray-400">Sudah Kumpul</p>
-                    <p className="text-theme-lg font-bold text-success-500 mt-0.5">715 Mhs</p>
+                    <p className="text-theme-lg font-bold text-success-500 mt-0.5">{studentsSubmitted} Mhs</p>
                 </div>
                 <div className="w-px bg-gray-200 h-7 dark:bg-gray-800" />
                 <div>
                     <p className="text-theme-xs text-gray-500 dark:text-gray-400">Belum Kumpul</p>
-                    <p className="text-theme-lg font-bold text-gray-500 dark:text-gray-400 mt-0.5">135 Mhs</p>
+                    <p className="text-theme-lg font-bold text-gray-550 dark:text-gray-400 mt-0.5">{studentsPending} Mhs</p>
                 </div>
             </div>
         </div>

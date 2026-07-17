@@ -1,5 +1,12 @@
 import { User, UserRole } from "@/lib/api/types";
 
+/** Extract role name string from either a role object {id, name} or legacy string */
+function getRoleName(role: any): UserRole {
+  if (!role) return "Mahasiswa";
+  if (typeof role === "object") return role.name as UserRole;
+  return role as UserRole;
+}
+
 // Rute yang dapat diakses tanpa login sama sekali
 export const PUBLIC_ROUTES = [
   "/",
@@ -16,19 +23,21 @@ export const ONBOARDING_ROUTES = {
 };
 
 // Pemetaan Hak Akses Dashboard Berdasarkan Peran (Role-Based Access Control)
-export const ROLE_DASHBOARDS: Record<UserRole, string> = {
+export const ROLE_DASHBOARDS: Record<string, string> = {
   Admin: "/dashboard/admin",
   Siber: "/dashboard/siber",
   PK: "/dashboard/pk",
   Mhs: "/dashboard/mahasiswa",
+  Mahasiswa: "/dashboard/mahasiswa",
 };
 
 // Rute yang diperbolehkan diakses berdasarkan Role
-export const ROLE_ROUTE_PREFIXES: Record<UserRole, string[]> = {
+export const ROLE_ROUTE_PREFIXES: Record<string, string[]> = {
   Admin: ["/dashboard/admin", "/admin"],
   Siber: ["/dashboard/siber", "/siber"],
   PK: ["/dashboard/pk", "/pk"],
   Mhs: ["/dashboard/mahasiswa", "/mahasiswa", "/tasks"],
+  Mahasiswa: ["/dashboard/mahasiswa", "/mahasiswa", "/tasks"],
 };
 
 /**
@@ -40,7 +49,7 @@ export const ROLE_ROUTE_PREFIXES: Record<UserRole, string[]> = {
  */
 export function getOnboardingRedirectPath(user: User): string | null {
   // Hanya mahasiswa (Mhs) yang diwajibkan mengikuti alur onboarding berantai ini
-  if (user.role !== "Mhs") {
+  if (getRoleName(user.role) !== "Mhs" && getRoleName(user.role) !== "Mahasiswa") {
     return null;
   }
 
@@ -107,7 +116,7 @@ export function evaluateRoutePermission(
     if (onboardingRedirect) {
       return { action: "redirect", destination: onboardingRedirect };
     }
-    return { action: "redirect", destination: ROLE_DASHBOARDS[user.role] };
+    return { action: "redirect", destination: ROLE_DASHBOARDS[getRoleName(user.role)] };
   }
 
   // 2. Evaluasi Onboarding Berantai (khusus mahasiswa)
@@ -128,13 +137,13 @@ export function evaluateRoutePermission(
   // kembalikan ke dashboard yang sesuai.
   const isOnboardingPage = Object.values(ONBOARDING_ROUTES).includes(currentPath);
   if (isOnboardingPage && !onboardingRedirect) {
-    return { action: "redirect", destination: ROLE_DASHBOARDS[user.role] };
+    return { action: "redirect", destination: ROLE_DASHBOARDS[getRoleName(user.role)] };
   }
 
   // 3. Evaluasi RBAC (Role-Based Access Control)
   // Hanya jika rute yang dituju bertipe rute privat (dashboard/menu)
   if (currentPath.startsWith("/dashboard") || currentPath.startsWith("/admin") || currentPath.startsWith("/siber") || currentPath.startsWith("/pk") || currentPath.startsWith("/tasks")) {
-    const hasAccess = checkRoleRouteAccess(user.role, currentPath);
+    const hasAccess = checkRoleRouteAccess(getRoleName(user.role), currentPath);
     if (!hasAccess) {
       return { action: "redirect", destination: "/unauthorized" };
     }

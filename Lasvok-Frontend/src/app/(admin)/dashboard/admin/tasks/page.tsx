@@ -1,66 +1,73 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import TaskManagementTable from "@/components/dashboard/admin/tasks/TaskManagementTable";
 import TaskForm from "@/components/dashboard/admin/tasks/TaskForm";
-
-interface TaskItem {
-    id: string;
-    title: string;
-    description: string;
-    deadline: string;
-}
+import { getTasks, createTask, updateTask, deleteTask } from "@/lib/api/services";
+import type { Task } from "@/lib/api/types";
 
 export default function AdminTasksPage() {
-    const [tasks, setTasks] = useState<TaskItem[]>([
-        {
-            id: "tsk-1",
-            title: "Esai Gagasan Kreatif Laskar Vokasi 2026",
-            description: "Buat esai kreatif bertemakan 'Inovaasi untuk Nusantara' minimal 500 kata. Kumpulkan dengan format PDF dan nama file: esai_gagasan_nama.pdf.",
-            deadline: "2026-07-20T23:59:00.000Z",
-        },
-        {
-            id: "tsk-2",
-            title: "Video Profil Diri Mahasiswa Baru",
-            description: "Unggah video kreatif berdurasi 1-2 menit yang menjelaskan nama, jurusan, motivasi kuliah, dan bakat unik Anda. Publikasikan lewat Instagram Reels/TikTok lalu kumpulkan tautan/file video di sini.",
-            deadline: "2026-07-22T23:59:00.000Z",
-        },
-        {
-            id: "tsk-3",
-            title: "Foto Atribut Ospek Lengkap",
-            description: "Foto portrait seluruh badan mengenakan atribut ospek resmi hari pertama. Kemas dalam format file gambar (.jpg / .png).",
-            deadline: "2026-07-24T18:00:00.000Z",
-        },
-    ]);
-
+    const [tasks, setTasks] = useState<Task[]>([]);
+    const [loading, setLoading] = useState(true);
     const [isFormOpen, setIsFormOpen] = useState(false);
-    const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+    const [editingTask, setEditingTask] = useState<Task | null>(null);
+    const [saving, setSaving] = useState(false);
 
-    const handleDelete = (id: string) => {
-        setTasks((prev) => prev.filter((t) => t.id !== id));
+    const fetchTasks = useCallback(async () => {
+        setLoading(true);
+        try {
+            const data = await getTasks();
+            setTasks(data);
+        } catch (err) {
+            console.error("Failed to fetch tasks", err);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchTasks();
+    }, [fetchTasks]);
+
+    const handleDelete = async (id: string | number) => {
+        if (!confirm("Yakin ingin menghapus tugas ini?")) return;
+        try {
+            await deleteTask(typeof id === "string" ? parseInt(id) : id);
+            setTasks((prev) => prev.filter((t) => String(t.id) !== String(id)));
+        } catch {
+            alert("Gagal menghapus tugas.");
+        }
     };
 
-    const handleEditClick = (task: TaskItem) => {
+    const handleEditClick = (task: Task) => {
         setEditingTask(task);
         setIsFormOpen(true);
     };
 
-    const handleFormSubmit = (data: Omit<TaskItem, "id">) => {
-        if (editingTask) {
-            setTasks((prev) =>
-                prev.map((t) =>
-                    t.id === editingTask.id ? { ...t, ...data } : t
-                )
-            );
-        } else {
-            const newTask: TaskItem = {
-                id: `tsk-${Date.now()}`,
-                ...data,
-            };
-            setTasks((prev) => [...prev, newTask]);
+    const handleFormSubmit = async (data: { title: string; description: string; deadline: string }) => {
+        setSaving(true);
+        try {
+            if (editingTask) {
+                await updateTask(typeof editingTask.id === "string" ? parseInt(editingTask.id) : (editingTask.id as number), {
+                    title: data.title,
+                    description: data.description,
+                    deadline: new Date(data.deadline).toISOString(),
+                });
+            } else {
+                await createTask({
+                    title: data.title,
+                    description: data.description,
+                    deadline: new Date(data.deadline).toISOString(),
+                });
+            }
+            setIsFormOpen(false);
+            setEditingTask(null);
+            fetchTasks();
+        } catch {
+            alert("Gagal menyimpan tugas.");
+        } finally {
+            setSaving(false);
         }
-        setIsFormOpen(false);
-        setEditingTask(null);
     };
 
     return (
@@ -95,12 +102,19 @@ export default function AdminTasksPage() {
                         onSubmit={handleFormSubmit}
                         onCancel={() => { setIsFormOpen(false); setEditingTask(null); }}
                     />
+                    {saving && <p className="text-theme-xs text-brand-500 mt-2">Menyimpan...</p>}
+                </div>
+            ) : loading ? (
+                <div className="space-y-2">
+                    {[...Array(3)].map((_, i) => (
+                        <div key={i} className="h-14 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
+                    ))}
                 </div>
             ) : (
                 <TaskManagementTable
-                    tasks={tasks}
-                    onDelete={handleDelete}
-                    onEdit={handleEditClick}
+                    tasks={tasks as any}
+                    onDelete={handleDelete as any}
+                    onEdit={handleEditClick as any}
                 />
             )}
         </div>

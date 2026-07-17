@@ -67,6 +67,7 @@ func Migrate() error {
 	return DB.AutoMigrate(
 		&models.Role{},
 		&models.Group{},
+		&models.ProgramStudi{},
 		&models.User{},
 		&models.Task{},
 		&models.Attachment{},

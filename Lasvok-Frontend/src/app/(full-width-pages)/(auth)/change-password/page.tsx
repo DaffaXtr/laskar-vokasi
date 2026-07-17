@@ -91,7 +91,7 @@ export default function ResetPasswordPage() {
                 <div className="p-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl space-y-2 text-theme-sm">
                     <div className="flex justify-between">
                         <span className="text-gray-400 dark:text-gray-500 font-medium text-theme-xs uppercase">Nama</span>
-                        <span className="text-gray-700 dark:text-gray-200 font-medium">{user?.nama || "Ahmad Dani"}</span>
+                        <span className="text-gray-700 dark:text-gray-200 font-medium">{user?.name || "Ahmad Dani"}</span>
                     </div>
                     <div className="flex justify-between pt-2 border-t border-gray-100 dark:border-gray-700">
                         <span className="text-gray-400 dark:text-gray-500 font-medium text-theme-xs uppercase">NIM</span>

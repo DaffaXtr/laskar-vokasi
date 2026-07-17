@@ -8,6 +8,7 @@ import { useAuthStore } from "@/store/authStore";
 
 const ROLE_LABELS: Record<string, string> = {
   Admin: "Admin BPI",
+  Mahasiswa: "Mahasiswa",
   Mhs: "Mahasiswa",
   Siber: "Tim Siber",
   PK: "Pendamping PK",
@@ -40,11 +41,11 @@ export default function UserDropdown() {
         className="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white dropdown-toggle transition"
       >
         <span className="overflow-hidden rounded-full h-9 w-9 border border-gray-200 dark:border-gray-700 shrink-0">
-          <Image
+          <img
             width={36}
             height={36}
-            src={user.pas_foto || "/images/user/owner.jpg"}
-            alt={user.nama}
+            src={user.photo_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&h=100"}
+            alt={user.name}
             className="object-cover h-full w-full"
             onError={(e) => {
               (e.target as HTMLImageElement).src =
@@ -54,7 +55,7 @@ export default function UserDropdown() {
         </span>
 
         <span className="hidden sm:block text-theme-sm font-medium text-gray-700 dark:text-gray-300 max-w-[120px] truncate">
-          {user.nama}
+          {user.name}
         </span>
 
         <svg
@@ -78,11 +79,11 @@ export default function UserDropdown() {
         <div className="px-3 py-2.5 border-b border-gray-100 dark:border-gray-800 mb-2">
           <div className="flex items-center gap-3">
             <span className="overflow-hidden rounded-full h-10 w-10 border border-gray-200 dark:border-gray-700 shrink-0">
-              <Image
+              <img
                 width={40}
                 height={40}
-                src={user.pas_foto || "/images/user/owner.jpg"}
-                alt={user.nama}
+                src={user.photo_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&h=100"}
+                alt={user.name}
                 className="object-cover h-full w-full"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src =
@@ -92,10 +93,10 @@ export default function UserDropdown() {
             </span>
             <div className="min-w-0">
               <span className="block text-theme-sm font-semibold text-gray-800 dark:text-white/90 truncate">
-                {user.nama}
+                {user.name}
               </span>
               <span className="block text-theme-xs text-gray-400 dark:text-gray-500 truncate">
-                {user.nim} · {ROLE_LABELS[user.role] ?? user.role}
+                {user.nim} · {ROLE_LABELS[user.role?.name ?? ""] ?? user.role?.name}
               </span>
             </div>
           </div>

@@ -1,22 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import GroupProgressCard from "@/components/dashboard/pk/GroupProgressCard";
 import GroupProgressTable from "@/components/dashboard/pk/GroupProgressTable";
-
-interface StudentProgress {
-    id: string;
-    nim: string;
-    nama: string;
-    whatsapp: string;
-    tasksCompleted: number;
-    totalTasks: number;
-    submissions: {
-        taskTitle: string;
-        status: string;
-        score?: number;
-    }[];
-}
+import { getGroupProgress } from "@/lib/api/services";
+import { useAuthStore } from "@/store/authStore";
 
 const STATUS_CLASS: Record<string, string> = {
     Approved: "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/30 dark:text-success-400",
@@ -27,44 +15,32 @@ const STATUS_CLASS: Record<string, string> = {
 };
 
 export default function PkDashboardPage() {
-    const [students] = useState<StudentProgress[]>([
-        {
-            id: "std-1", nim: "23/412345/SV/10203", nama: "Daffa Xandro", whatsapp: "6281234567890",
-            tasksCompleted: 3, totalTasks: 4,
-            submissions: [
-                { taskTitle: "Esai Gagasan Kreatif Laskar Vokasi", status: "Approved", score: 92 },
-                { taskTitle: "Video Profil Diri Mahasiswa Baru", status: "Approved", score: 85 },
-                { taskTitle: "Foto Atribut Ospek", status: "Pending" },
-                { taskTitle: "Form Administrasi", status: "Belum Mengumpulkan" },
-            ],
-        },
-        {
-            id: "std-2", nim: "23/419875/SV/10999", nama: "Stevano Christian", whatsapp: "6282234567891",
-            tasksCompleted: 2, totalTasks: 4,
-            submissions: [
-                { taskTitle: "Esai Gagasan Kreatif Laskar Vokasi", status: "Approved", score: 88 },
-                { taskTitle: "Video Profil Diri Mahasiswa Baru", status: "Revisi" },
-                { taskTitle: "Foto Atribut Ospek", status: "Belum Mengumpulkan" },
-                { taskTitle: "Form Administrasi", status: "Belum Mengumpulkan" },
-            ],
-        },
-        {
-            id: "std-3", nim: "23/415551/SV/10432", nama: "Rizky Ramadhan", whatsapp: "6283123456789",
-            tasksCompleted: 4, totalTasks: 4,
-            submissions: [
-                { taskTitle: "Esai Gagasan Kreatif Laskar Vokasi", status: "Approved", score: 95 },
-                { taskTitle: "Video Profil Diri Mahasiswa Baru", status: "Approved", score: 90 },
-                { taskTitle: "Foto Atribut Ospek", status: "Approved", score: 85 },
-                { taskTitle: "Form Administrasi", status: "Approved", score: 92 },
-            ],
-        },
-    ]);
+    const { user } = useAuthStore();
+    const [students, setStudents] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchProgress = async () => {
+            setLoading(true);
+            try {
+                const data = await getGroupProgress();
+                setStudents(data);
+            } catch (err) {
+                console.error("Failed to fetch group progress", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchProgress();
+    }, []);
+
+    const groupName = (user as any)?.group?.name ?? "-";
 
     const groupStats = {
-        groupName: "Mendut 3",
+        groupName,
         totalMembers: students.length,
         completedAll: students.filter((s) => s.tasksCompleted === s.totalTasks).length,
-        pendingTask: students.filter((s) => s.tasksCompleted < s.totalTasks).length,
+        pendingTask: students.filter((s) => (s.tasksCompleted ?? 0) < (s.totalTasks ?? 0)).length,
     };
 
     return (
@@ -75,17 +51,29 @@ export default function PkDashboardPage() {
                     <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">Pemantauan Progres Bimbingan (PK)</h1>
                     <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Monitoring penugasan kelompok dan hubungi mahasiswa bimbingan.</p>
                 </div>
-                <div className="bg-brand-50 dark:bg-brand-500/10 border border-brand-100 dark:border-brand-500/20 px-4 py-2 rounded-xl shrink-0">
-                    <span className="block text-theme-xs text-gray-500 dark:text-gray-400 uppercase font-medium">Kelompok Bimbingan</span>
-                    <span className="font-semibold text-brand-500 dark:text-brand-400 text-theme-sm">Kelompok {groupStats.groupName}</span>
-                </div>
+                {groupName !== "-" && (
+                    <div className="bg-brand-50 dark:bg-brand-500/10 border border-brand-100 dark:border-brand-500/20 px-4 py-2 rounded-xl shrink-0">
+                        <span className="block text-theme-xs text-gray-500 dark:text-gray-400 uppercase font-medium">Kelompok Bimbingan</span>
+                        <span className="font-semibold text-brand-500 dark:text-brand-400 text-theme-sm">{groupName}</span>
+                    </div>
+                )}
             </div>
 
             {/* Group Stats */}
             <GroupProgressCard stats={groupStats} />
 
             {/* Table */}
-            <GroupProgressTable students={students} statusClasses={STATUS_CLASS} />
+            {loading ? (
+                <div className="space-y-2">
+                    {[...Array(3)].map((_, i) => (
+                        <div key={i} className="h-12 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
+                    ))}
+                </div>
+            ) : students.length === 0 ? (
+                <p className="text-theme-sm text-gray-400 dark:text-gray-500 text-center py-6">Belum ada data progres kelompok.</p>
+            ) : (
+                <GroupProgressTable students={students} statusClasses={STATUS_CLASS} />
+            )}
         </div>
     );
 }

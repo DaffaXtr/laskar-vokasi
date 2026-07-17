@@ -1,20 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import ValidationTable from "@/components/dashboard/siber/ValidationTable";
-
-interface SubmissionItem {
-    id: string;
-    nim: string;
-    nama: string;
-    kelompok: string;
-    tugas: string;
-    fileUrl: string;
-    fileName: string;
-    status: string;
-    score?: number;
-    feedback?: string;
-}
+import { getSubmissions, gradeSubmission } from "@/lib/api/services";
+import type { Submission } from "@/lib/api/types";
 
 const STATUS_CLASS: Record<string, string> = {
     Approved: "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/30 dark:text-success-400",
@@ -25,25 +14,59 @@ const STATUS_CLASS: Record<string, string> = {
 
 export default function SiberDashboardPage() {
     const [filter, setFilter] = useState("Pending");
+    const [submissions, setSubmissions] = useState<Submission[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    const [submissions, setSubmissions] = useState<SubmissionItem[]>([
-        { id: "sub-101", nim: "23/412345/SV/10203", nama: "Daffa Xandro", kelompok: "Kelompok 5", tugas: "Esai Gagasan Kreatif Laskar Vokasi", fileUrl: "https://simo-s3-bucket.s3.amazonaws.com/submissions/esai_daffa.pdf", fileName: "esai_daffa.pdf", status: "Pending" },
-        { id: "sub-102", nim: "23/419875/SV/10999", nama: "Stevano Christian", kelompok: "Kelompok 5", tugas: "Esai Gagasan Kreatif Laskar Vokasi", fileUrl: "https://simo-s3-bucket.s3.amazonaws.com/submissions/esai_stevano.pdf", fileName: "esai_stevano.pdf", status: "Pending" },
-        { id: "sub-103", nim: "23/415555/SV/10888", nama: "Rina Indah", kelompok: "Kelompok 2", tugas: "Video Profil Diri Mahasiswa Baru", fileUrl: "https://simo-s3-bucket.s3.amazonaws.com/submissions/video_rina.mp4", fileName: "video_rina.mp4", status: "Approved", score: 85, feedback: "Video sangat kreatif!" },
-        { id: "sub-104", nim: "23/417777/SV/10777", nama: "Fajar Pratama", kelompok: "Kelompok 1", tugas: "Esai Gagasan Kreatif Laskar Vokasi", fileUrl: "https://simo-s3-bucket.s3.amazonaws.com/submissions/esai_fajar.pdf", fileName: "esai_fajar.pdf", status: "Revisi", feedback: "Esai terlalu pendek, minimal 500 kata." },
-    ]);
+    const fetchSubmissions = useCallback(async () => {
+        setLoading(true);
+        try {
+            const res = await getSubmissions(filter !== "All" ? { status: filter } as any : undefined);
+            setSubmissions(res.data);
+        } catch (err) {
+            console.error("Failed to fetch submissions", err);
+        } finally {
+            setLoading(false);
+        }
+    }, [filter]);
 
-    const filteredSubmissions = submissions.filter((sub) => filter === "All" ? true : sub.status === filter);
+    useEffect(() => {
+        fetchSubmissions();
+    }, [fetchSubmissions]);
 
-    const handleGradeSubmit = (id: string, status: string, score: number | undefined, feedback: string) => {
-        setSubmissions((prev) =>
-            prev.map((sub) =>
-                sub.id === id
-                    ? { ...sub, status, score, feedback: feedback || undefined }
-                    : sub
-            )
-        );
+    const handleGradeSubmit = async (
+        id: string,
+        status: string,
+        score: number | undefined,
+        feedback: string
+    ) => {
+        try {
+            await gradeSubmission(parseInt(id), { status, grade: score, feedback: feedback || undefined });
+            // Optimistic update
+            setSubmissions((prev) =>
+                prev.map((sub) =>
+                    String(sub.id) === id
+                        ? { ...sub, status: status as any, score, feedback: feedback || undefined }
+                        : sub
+                )
+            );
+        } catch {
+            alert("Gagal menyimpan penilaian.");
+        }
     };
+
+    // Map Submission from API to the shape ValidationTable expects
+    const tableSubmissions = submissions.map((sub: any) => ({
+        id: String(sub.id),
+        nim: sub.user?.nim ?? "-",
+        nama: sub.user?.name ?? "-",
+        kelompok: sub.user?.group?.name ?? "-",
+        tugas: sub.task?.title ?? `Tugas #${sub.task_id}`,
+        fileUrl: sub.file_url,
+        fileName: sub.file_url?.split("/").pop() ?? "file",
+        status: sub.status,
+        score: sub.grade,
+        feedback: sub.feedback,
+    }));
 
     return (
         <div className="space-y-6">
@@ -62,11 +85,19 @@ export default function SiberDashboardPage() {
             </div>
 
             {/* Table */}
-            <ValidationTable
-                submissions={filteredSubmissions}
-                onGradeSubmit={handleGradeSubmit}
-                statusClasses={STATUS_CLASS}
-            />
+            {loading ? (
+                <div className="space-y-2">
+                    {[...Array(4)].map((_, i) => (
+                        <div key={i} className="h-12 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
+                    ))}
+                </div>
+            ) : (
+                <ValidationTable
+                    submissions={tableSubmissions}
+                    onGradeSubmit={handleGradeSubmit}
+                    statusClasses={STATUS_CLASS}
+                />
+            )}
         </div>
     );
 }

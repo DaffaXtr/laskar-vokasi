@@ -5,7 +5,17 @@ import { ApexOptions } from "apexcharts";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
-export default function SubmissionChart() {
+interface SubmissionChartProps {
+    categories?: string[];
+    uploaded?: number[];
+    approved?: number[];
+}
+
+export default function SubmissionChart({
+    categories = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"],
+    uploaded = [150, 230, 180, 290, 420, 310, 480],
+    approved = [120, 190, 160, 240, 350, 280, 410],
+}: SubmissionChartProps) {
     const options: ApexOptions = {
         legend: {
             show: true,
@@ -59,7 +69,7 @@ export default function SubmissionChart() {
         },
         xaxis: {
             type: "category",
-            categories: ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"],
+            categories: categories,
             axisBorder: {
                 show: false,
             },
@@ -80,11 +90,11 @@ export default function SubmissionChart() {
     const series = [
         {
             name: "Tugas Diunggah",
-            data: [150, 230, 180, 290, 420, 310, 480],
+            data: uploaded,
         },
         {
             name: "Tugas Disetujui (Approved)",
-            data: [120, 190, 160, 240, 350, 280, 410],
+            data: approved,
         },
     ];
 

@@ -68,7 +68,8 @@ const AppSidebar: React.FC = () => {
   else if (pathname.includes("/siber")) roleFromPath = "Siber";
   else if (pathname.includes("/pk")) roleFromPath = "PK";
 
-  const activeRole = user?.role ?? roleFromPath;
+  const userRoleName = user?.role ? (typeof user.role === "object" ? user.role.name : user.role) : null;
+  const activeRole = userRoleName ?? roleFromPath;
   const navItems = getNavItems(activeRole);
 
   const [openSubmenu, setOpenSubmenu] = useState<{ type: string; index: number } | null>(null);
@@ -116,8 +117,8 @@ const AppSidebar: React.FC = () => {
             <button
               onClick={() => handleSubmenuToggle(index, menuType)}
               className={`menu-item group ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                  ? "menu-item-active"
-                  : "menu-item-inactive"
+                ? "menu-item-active"
+                : "menu-item-inactive"
                 } cursor-pointer ${!showLabel ? "lg:justify-center" : "lg:justify-start"}`}
             >
               <span className={openSubmenu?.type === menuType && openSubmenu?.index === index
@@ -129,7 +130,7 @@ const AppSidebar: React.FC = () => {
               {showLabel && (
                 <ChevronDownIcon
                   className={`ml-auto w-5 h-5 transition-transform duration-200 ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                      ? "rotate-180 text-brand-500" : ""
+                    ? "rotate-180 text-brand-500" : ""
                     }`}
                 />
               )}

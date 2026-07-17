@@ -73,7 +73,7 @@ export default function CompleteProfilePage() {
             setStatusMessage("Bypass mode: menyimpan profil...");
             setIsSuccess(true);
             setTimeout(() => {
-                updateUser({ is_profile_complete: true, no_whatsapp: whatsapp, nama_kelompok: kelompok, pas_foto: photoPreview || undefined });
+                updateUser({ is_profile_complete: true, whatsapp: whatsapp, group: { id: 0, name: kelompok }, photo_url: photoPreview || undefined });
                 setStatusMessage("Profil lengkap! Selamat datang di Laskar Vokasi.");
                 setTimeout(() => { router.push("/dashboard/mahasiswa"); }, 1000);
             }, 1200);
@@ -152,7 +152,7 @@ export default function CompleteProfilePage() {
                         </div>
                         <div className="space-y-1.5">
                             <Label>Nama Lengkap</Label>
-                            <div className={readonlyClass}><span className="truncate">{user?.nama || "Stevano Christian"}</span></div>
+                            <div className={readonlyClass}><span className="truncate">{user?.name || "Stevano Christian"}</span></div>
                         </div>
                     </div>
 

@@ -24,11 +24,12 @@ export default function SignInForm() {
 
     useEffect(() => {
         if (isAuthenticated && user) {
+            const roleName = typeof user.role === "object" ? user.role.name : user.role;
             let dest = "/dashboard/mahasiswa";
-            if (user.role === "Admin") dest = "/dashboard/admin";
-            else if (user.role === "Siber") dest = "/dashboard/siber";
-            else if (user.role === "PK") dest = "/dashboard/pk";
-            else if (user.role === "Mhs") {
+            if (roleName === "Admin") dest = "/dashboard/admin";
+            else if (roleName === "Siber") dest = "/dashboard/siber";
+            else if (roleName === "PK") dest = "/dashboard/pk";
+            else if (roleName === "Mahasiswa" || roleName === "Mhs") {
                 if (user.is_first_login) dest = "/change-password";
                 else if (!user.is_profile_complete) dest = "/complete-profile";
             }
@@ -51,11 +52,12 @@ export default function SignInForm() {
         setIsLocalLoading(true);
         try {
             const res = await login(nim.trim(), password);
+            const roleName = typeof res.user.role === "object" ? res.user.role.name : res.user.role;
             let dest = "/dashboard/mahasiswa";
-            if (res.user.role === "Admin") dest = "/dashboard/admin";
-            else if (res.user.role === "Siber") dest = "/dashboard/siber";
-            else if (res.user.role === "PK") dest = "/dashboard/pk";
-            else if (res.user.role === "Mhs") {
+            if (roleName === "Admin") dest = "/dashboard/admin";
+            else if (roleName === "Siber") dest = "/dashboard/siber";
+            else if (roleName === "PK") dest = "/dashboard/pk";
+            else if (roleName === "Mahasiswa" || roleName === "Mhs") {
                 if (res.user.is_first_login) dest = "/change-password";
                 else if (!res.user.is_profile_complete) dest = "/complete-profile";
             }
