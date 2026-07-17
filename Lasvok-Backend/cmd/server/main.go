@@ -8,6 +8,7 @@ import (
 	"simo/database"
 	"simo/internal/config"
 	"simo/internal/jobs"
+	"simo/internal/middleware"
 	"simo/internal/routes"
 	"simo/pkg/redis"
 	"simo/pkg/storage"
@@ -61,6 +62,7 @@ func main() {
 	// Inject global utility middlewares
 	r.Use(gin.Logger())
 	r.Use(gin.Recovery())
+	r.Use(middleware.CORSMiddleware())
 
 	// 7. Configure routing and inject RBAC guards
 	routes.SetupRoutes(r)
