@@ -31,6 +31,7 @@ function getNavItems(role: string): NavItem[] {
         { icon: <GroupIcon className="w-5 h-5" />, name: "Kelola Pengguna", path: "/dashboard/admin/users" },
         { icon: <TaskIcon className="w-5 h-5" />, name: "Kelola Tugas", path: "/dashboard/admin/tasks" },
       ];
+    case "Mahasiswa":
     case "Mhs":
       return [
         { icon: <GridIcon className="w-5 h-5" />, name: "Dashboard", path: "/dashboard/mahasiswa" },
@@ -63,7 +64,7 @@ const AppSidebar: React.FC = () => {
   const pathname = usePathname();
 
   // Fallback role detection from URL for bypass/offline mode
-  let roleFromPath = "Mhs";
+  let roleFromPath = "Mahasiswa";
   if (pathname.includes("/admin")) roleFromPath = "Admin";
   else if (pathname.includes("/siber")) roleFromPath = "Siber";
   else if (pathname.includes("/pk")) roleFromPath = "PK";

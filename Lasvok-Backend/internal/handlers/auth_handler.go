@@ -8,11 +8,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
-	"golang.org/x/crypto/bcrypt"
 	"simo/database"
 	"simo/internal/config"
 	"simo/internal/middleware"
 	"simo/internal/models"
+	"simo/pkg/hash"
 	"simo/pkg/redis"
 )
 
@@ -38,16 +38,16 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	// 1. Fetch user by NIM (preload Role relation)
+	// 1. Fetch user by NIM (preload Role, Group, ProgramStudi relations)
 	var user models.User
-	if err := database.DB.Preload("Role").Where("nim = ?", req.NIM).First(&user).Error; err != nil {
+	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").Where("nim = ?", req.NIM).First(&user).Error; err != nil {
 		// Secure error message (do not reveal if username is wrong)
 		c.JSON(http.StatusUnauthorized, gin.H{"message": "Invalid NIM or password"})
 		return
 	}
 
 	// 2. Check if password matches
-	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
+	if !hash.VerifyPassword(req.Password, user.Password) {
 		c.JSON(http.StatusUnauthorized, gin.H{"message": "Invalid NIM or password"})
 		return
 	}
@@ -67,6 +67,10 @@ func (h *AuthHandler) Login(c *gin.Context) {
 			"nim":                 user.NIM,
 			"name":                user.Name,
 			"role":                user.Role.Name,
+			"group_id":            user.GroupID,
+			"group":               user.Group,
+			"program_studi_id":    user.ProgramStudiID,
+			"program_studi":       user.ProgramStudi,
 			"is_first_login":      user.IsFirstLogin,
 			"is_profile_complete": user.IsProfileComplete,
 		},

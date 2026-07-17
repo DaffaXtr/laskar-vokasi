@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -47,8 +48,9 @@ func RequireRole(allowedRoles ...string) gin.HandlerFunc {
 			currentPath := c.Request.URL.Path
 
 			// Define bypass endpoints for onboarding steps
-			isPasswordRoute := currentPath == "/api/v1/mhs/force-reset-password"
-			isProfileRoute := currentPath == "/api/v1/mhs/complete-profile"
+			isPasswordRoute := strings.HasSuffix(currentPath, "/mhs/force-reset-password")
+			isProfileRoute := strings.HasSuffix(currentPath, "/mhs/complete-profile")
+			isProdiRoute := strings.HasSuffix(currentPath, "/mhs/program-studi") || strings.HasSuffix(currentPath, "/program-studi")
 
 			// If first login is true, student is forced to change password
 			if isFirstLogin && !isPasswordRoute {
@@ -60,7 +62,7 @@ func RequireRole(allowedRoles ...string) gin.HandlerFunc {
 			}
 
 			// If first login is completed but profile is incomplete, force completion
-			if !isFirstLogin && !isProfileComplete && !isProfileRoute && !isPasswordRoute {
+			if !isFirstLogin && !isProfileComplete && !isProfileRoute && !isPasswordRoute && !isProdiRoute {
 				c.AbortWithStatusJSON(http.StatusForbidden, gin.H{
 					"code":    "COMPLETE_PROFILE",
 					"message": "Forbidden: You must complete your profile first",

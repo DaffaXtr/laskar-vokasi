@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -60,7 +61,8 @@ func (h *SubmissionHandler) RequestUploadURL(c *gin.Context) {
 
 	// 2. Generate a unique S3 object key
 	timestamp := time.Now().Unix()
-	sanitizedName := strings.ReplaceAll(req.FileName, " ", "_")
+	baseName := filepath.Base(req.FileName)
+	sanitizedName := strings.ReplaceAll(baseName, " ", "_")
 	objectKey := fmt.Sprintf("submissions/task_%d/user_%d_%d_%s", req.TaskID, userID, timestamp, sanitizedName)
 
 	// 3. Request pre-signed URL from storage client
@@ -159,6 +161,13 @@ func (h *SubmissionHandler) SubmitTask(c *gin.Context) {
 		}
 	}
 
+	// Generate temporary pre-signed download URL for the client response
+	if storage.StorageClient != nil && submission.FileURL != "" {
+		if presignedURL, err := storage.StorageClient.GeneratePresignedDownloadURL(c.Request.Context(), submission.FileURL, 1*time.Hour); err == nil {
+			submission.FileURL = presignedURL
+		}
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"message":    "Submission successfully registered and enqueued for file validation",
 		"submission": submission,
@@ -185,6 +194,17 @@ func (h *SubmissionHandler) GetSubmissions(c *gin.Context) {
 	if err := query.Find(&subs).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve submissions"})
 		return
+	}
+
+	// Generate temporary pre-signed download URLs for matching submissions
+	if storage.StorageClient != nil {
+		for i := range subs {
+			if subs[i].FileURL != "" {
+				if presignedURL, err := storage.StorageClient.GeneratePresignedDownloadURL(c.Request.Context(), subs[i].FileURL, 1*time.Hour); err == nil {
+					subs[i].FileURL = presignedURL
+				}
+			}
+		}
 	}
 
 	c.JSON(http.StatusOK, subs)
@@ -254,30 +274,131 @@ func (h *SubmissionHandler) GetGroupProgress(c *gin.Context) {
 
 	// 1. Fetch Group assigned to this PK
 	var group models.Group
-	if err := database.DB.Where("pk_id = ?", userID).First(&group).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"message": "PK is not assigned to any group"})
-		return
+	
+	// First, check if the PK has a GroupID set in their user profile
+	var pkUser models.User
+	if err := database.DB.First(&pkUser, userID).Error; err == nil && pkUser.GroupID != nil {
+		database.DB.First(&group, *pkUser.GroupID)
 	}
 
-	// 2. Fetch list of student IDs in this group
-	var studentIDs []uint
-	if err := database.DB.Model(&models.User{}).Where("group_id = ?", group.ID).Pluck("id", &studentIDs).Error; err != nil {
+	// Fallback to querying group by pk_id
+	if group.ID == 0 {
+		if err := database.DB.Where("pk_id = ?", userID).First(&group).Error; err != nil {
+			c.JSON(http.StatusNotFound, gin.H{"message": "PK is not assigned to any group"})
+			return
+		}
+	}
+
+	// 2. Fetch list of tasks
+	var tasks []models.Task
+	if err := database.DB.Order("id ASC").Find(&tasks).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve tasks"})
+		return
+	}
+	totalTasks := len(tasks)
+
+	// 3. Fetch list of students in this group
+	var students []models.User
+	if err := database.DB.Where("group_id = ?", group.ID).Order("name ASC").Find(&students).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve group students"})
 		return
 	}
 
-	if len(studentIDs) == 0 {
-		c.JSON(http.StatusOK, []models.Submission{})
+	if len(students) == 0 {
+		c.JSON(http.StatusOK, []interface{}{})
 		return
 	}
 
-	// 3. Preload and fetch submissions by group students
+	// 4. Preload and fetch submissions by group students
+	var studentIDs []uint
+	for _, s := range students {
+		studentIDs = append(studentIDs, s.ID)
+	}
+
 	var subs []models.Submission
-	if err := database.DB.Preload("User").Preload("Task").Where("user_id IN ?", studentIDs).Find(&subs).Error; err != nil {
+	if err := database.DB.Preload("Task").Where("user_id IN ?", studentIDs).Find(&subs).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve group submissions"})
 		return
 	}
 
-	c.JSON(http.StatusOK, subs)
+	// Map user_id -> submissions
+	subMap := make(map[uint][]models.Submission)
+	for _, sub := range subs {
+		subMap[sub.UserID] = append(subMap[sub.UserID], sub)
+	}
+
+	// 5. Aggregate responses
+	type SubmissionProgressResponse struct {
+		TaskTitle string `json:"taskTitle"`
+		Status    string `json:"status"`
+		Score     *int   `json:"score,omitempty"`
+	}
+
+	type StudentProgressResponse struct {
+		ID             uint                         `json:"id"`
+		NIM            string                       `json:"nim"`
+		Nama           string                       `json:"nama"`
+		WhatsApp       string                       `json:"whatsapp"`
+		TasksCompleted int                          `json:"tasksCompleted"`
+		TotalTasks     int                          `json:"totalTasks"`
+		Submissions    []SubmissionProgressResponse `json:"submissions"`
+	}
+
+	var resp []StudentProgressResponse
+	for _, s := range students {
+		// Skip users that might have other roles (just to be safe, filter role_id or assume only Mahasiswa are in group)
+		// Usually only Mahasiswa are assigned to groups, but Admin/PK might also have a group_id.
+		// Role ID 4 is Mahasiswa. Let's make sure we only process Mahasiswa!
+		if s.RoleID != 4 {
+			continue
+		}
+
+		completedCount := 0
+		var subResponses []SubmissionProgressResponse
+
+		for _, t := range tasks {
+			var foundSub *models.Submission
+			if sList, ok := subMap[s.ID]; ok {
+				for _, sub := range sList {
+					if sub.TaskID == t.ID {
+						foundSub = &sub
+						break
+					}
+				}
+			}
+
+			status := "Belum Mengumpulkan"
+			var score *int
+			if foundSub != nil {
+				status = foundSub.Status
+				if foundSub.Grade != nil {
+					val := int(*foundSub.Grade)
+					score = &val
+				}
+				if status == "Approved" {
+					completedCount++
+				}
+			}
+
+			subResp := SubmissionProgressResponse{
+				TaskTitle: t.Title,
+				Status:    status,
+				Score:     score,
+			}
+			subResponses = append(subResponses, subResp)
+		}
+
+		resp = append(resp, StudentProgressResponse{
+			ID:             s.ID,
+			NIM:            s.NIM,
+			Nama:           s.Name,
+			WhatsApp:       s.WhatsApp,
+			TasksCompleted: completedCount,
+			TotalTasks:     totalTasks,
+			Submissions:    subResponses,
+		})
+	}
+
+	c.JSON(http.StatusOK, resp)
 }
 

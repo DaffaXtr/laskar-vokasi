@@ -39,9 +39,10 @@ func InitDB() (*gorm.DB, error) {
 	// Configure SQL Connection Pool
 	sqlDB, err := db.DB()
 	if err == nil {
-		sqlDB.SetMaxIdleConns(10)
-		sqlDB.SetMaxOpenConns(100)
+		sqlDB.SetMaxIdleConns(30)
+		sqlDB.SetMaxOpenConns(250)
 		sqlDB.SetConnMaxLifetime(time.Hour)
+		sqlDB.SetConnMaxIdleTime(10 * time.Minute)
 	}
 
 	DB = db
@@ -132,6 +133,43 @@ func Seed() error {
 			return fmt.Errorf("failed to seed admin user: %w", err)
 		}
 		log.Println("Default admin user (NIM: admin, Password: admin123) seeded successfully.")
+	}
+
+	// 3. Seed Program Studi
+	var prodiCount int64
+	if err := DB.Model(&models.ProgramStudi{}).Count(&prodiCount).Error; err != nil {
+		return fmt.Errorf("failed to count program studi: %w", err)
+	}
+
+	if prodiCount == 0 {
+		log.Println("Seeding program studi...")
+		prodis := []models.ProgramStudi{
+			{Name: "D3 Akuntansi"},
+			{Name: "D3 Bahasa Inggris"},
+			{Name: "D3 Keperawatan"},
+			{Name: "D3 Manajemen Pemasaran"},
+			{Name: "D3 Perpajakan"},
+			{Name: "D4 Akuntansi Bisnis Digital"},
+			{Name: "D4 Destinasi Pariwisata"},
+			{Name: "D4 Fisioterapi"},
+			{Name: "D4 Kearsipan dan Informasi Digital"},
+			{Name: "D4 Keselamatan dan Kesehatan Kerja"},
+			{Name: "D4 Manajemen Pemasaran Digital"},
+			{Name: "D4 Manajemen Perhotelan"},
+			{Name: "D4 Manajemen Perkantoran Digital"},
+			{Name: "D4 Pengobat Tradisional"},
+			{Name: "D4 Perbankan dan Keuangan"},
+			{Name: "D4 Teknik Informatika"},
+			{Name: "D4 Teknologi Kesehatan Gigi"},
+			{Name: "D4 Teknologi Laboratorium Medik"},
+			{Name: "D4 Teknologi Radiologi Pencitraan"},
+			{Name: "D4 Teknologi Rekayasa Instrumentasi dan Kontrol"},
+			{Name: "D4 Teknologi Veteriner"},
+		}
+		if err := DB.Create(&prodis).Error; err != nil {
+			return fmt.Errorf("failed to seed program studi: %w", err)
+		}
+		log.Println("Program studi seeded successfully.")
 	}
 
 	return nil

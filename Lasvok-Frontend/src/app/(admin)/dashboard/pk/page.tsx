@@ -18,8 +18,10 @@ export default function PkDashboardPage() {
     const { user } = useAuthStore();
     const [students, setStudents] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
+        setMounted(true);
         const fetchProgress = async () => {
             setLoading(true);
             try {
@@ -33,6 +35,10 @@ export default function PkDashboardPage() {
         };
         fetchProgress();
     }, []);
+
+    if (!mounted) {
+        return null;
+    }
 
     const groupName = (user as any)?.group?.name ?? "-";
 

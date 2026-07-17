@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"log"
 	"net/http"
 	"strconv"
@@ -9,6 +10,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"simo/database"
 	"simo/internal/models"
+	"simo/pkg/redis"
+	"simo/pkg/storage"
 )
 
 // TaskHandler holds dependencies for task operations
@@ -67,6 +70,11 @@ func (h *TaskHandler) CreateTask(c *gin.Context) {
 		return
 	}
 
+	// Invalidate Redis cache
+	if redis.RedisClient != nil {
+		redis.RedisClient.Del(c.Request.Context(), "tasks_base_list")
+	}
+
 	c.JSON(http.StatusCreated, gin.H{
 		"message": "Task created successfully",
 		"task":    task,
@@ -81,10 +89,38 @@ type TaskResponse struct {
 
 // GetTasks returns a list of tasks for the requesting user
 func (h *TaskHandler) GetTasks(c *gin.Context) {
+	ctx := c.Request.Context()
+	redisKey := "tasks_base_list"
 	var tasks []models.Task
-	if err := database.DB.Preload("Attachments").Find(&tasks).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve tasks"})
-		return
+	cachedDataStr := ""
+
+	// 1. Try to get base tasks list from Redis cache
+	if redis.RedisClient != nil {
+		if val, err := redis.RedisClient.Get(ctx, redisKey).Result(); err == nil && val != "" {
+			cachedDataStr = val
+		}
+	}
+
+	if cachedDataStr != "" {
+		if err := json.Unmarshal([]byte(cachedDataStr), &tasks); err != nil {
+			log.Printf("Warning: failed to unmarshal cached tasks: %v", err)
+			cachedDataStr = "" // Fallback
+		}
+	}
+
+	if cachedDataStr == "" {
+		// 2. Fetch from database if cache miss
+		if err := database.DB.Preload("Attachments").Find(&tasks).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve tasks"})
+			return
+		}
+
+		// 3. Save to Redis cache (10 minutes TTL)
+		if redis.RedisClient != nil {
+			if bytes, err := json.Marshal(tasks); err == nil {
+				redis.RedisClient.Set(ctx, redisKey, string(bytes), 10*time.Minute)
+			}
+		}
 	}
 
 	// If requester is a student, preload their specific submissions
@@ -98,6 +134,11 @@ func (h *TaskHandler) GetTasks(c *gin.Context) {
 
 		subMap := make(map[uint]*models.Submission)
 		for i := range subs {
+			if storage.StorageClient != nil && subs[i].FileURL != "" {
+				if presignedURL, err := storage.StorageClient.GeneratePresignedDownloadURL(c.Request.Context(), subs[i].FileURL, 1*time.Hour); err == nil {
+					subs[i].FileURL = presignedURL
+				}
+			}
 			subMap[subs[i].TaskID] = &subs[i]
 		}
 
@@ -137,6 +178,11 @@ func (h *TaskHandler) GetTaskByID(c *gin.Context) {
 
 		var sub models.Submission
 		if err := database.DB.Where("task_id = ? AND user_id = ?", task.ID, userID).First(&sub).Error; err == nil {
+			if storage.StorageClient != nil && sub.FileURL != "" {
+				if presignedURL, err := storage.StorageClient.GeneratePresignedDownloadURL(c.Request.Context(), sub.FileURL, 1*time.Hour); err == nil {
+					sub.FileURL = presignedURL
+				}
+			}
 			c.JSON(http.StatusOK, gin.H{
 				"task":       task,
 				"submission": sub,
@@ -217,6 +263,11 @@ func (h *TaskHandler) UpdateTask(c *gin.Context) {
 		}
 	}
 
+	// Invalidate Redis cache
+	if redis.RedisClient != nil {
+		redis.RedisClient.Del(c.Request.Context(), "tasks_base_list")
+	}
+
 	c.JSON(http.StatusOK, gin.H{"message": "Task updated successfully"})
 }
 
@@ -232,6 +283,11 @@ func (h *TaskHandler) DeleteTask(c *gin.Context) {
 	if err := database.DB.Delete(&models.Task{}, id).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to delete task"})
 		return
+	}
+
+	// Invalidate Redis cache
+	if redis.RedisClient != nil {
+		redis.RedisClient.Del(c.Request.Context(), "tasks_base_list")
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Task deleted successfully"})
