@@ -14,6 +14,7 @@ func SetupRoutes(r *gin.Engine) {
 	taskHandler := handlers.NewTaskHandler()
 	submissionHandler := handlers.NewSubmissionHandler()
 	announcementHandler := handlers.NewAnnouncementHandler()
+	programStudiHandler := handlers.NewProgramStudiHandler()
 
 	// Global /api/v1 Group
 	api := r.Group("/api/v1")
@@ -30,6 +31,7 @@ func SetupRoutes(r *gin.Engine) {
 	{
 		protected.POST("/auth/logout", authHandler.Logout)
 		protected.GET("/announcements", announcementHandler.GetAnnouncements)
+		protected.PUT("/profile", userHandler.UpdateProfile)
 	}
 
 	// 3. MAHASISWA (STUDENT) SPECIFIC ENDPOINTS
@@ -38,10 +40,16 @@ func SetupRoutes(r *gin.Engine) {
 	{
 		mhs.POST("/force-reset-password", userHandler.ForceResetPassword)
 		mhs.POST("/complete-profile", userHandler.CompleteProfile)
-		mhs.GET("/tasks", taskHandler.GetTasks)
-		mhs.GET("/tasks/:id", taskHandler.GetTaskByID)
 		mhs.POST("/submissions/upload-url", submissionHandler.RequestUploadURL)
 		mhs.POST("/submissions", submissionHandler.SubmitTask)
+	}
+
+	// Dynamic shared Task viewing endpoints (Mhs, Admin, Siber, PK)
+	mhsTasks := protected.Group("/mhs")
+	mhsTasks.Use(middleware.RequireRole("Mahasiswa", "Admin", "Siber", "PK"))
+	{
+		mhsTasks.GET("/tasks", taskHandler.GetTasks)
+		mhsTasks.GET("/tasks/:id", taskHandler.GetTaskByID)
 	}
 
 	// 4. ADMIN SPECIFIC ENDPOINTS
@@ -54,20 +62,32 @@ func SetupRoutes(r *gin.Engine) {
 		admin.DELETE("/users/:id", userHandler.DeleteUser)
 		admin.POST("/users/bulk-import", userHandler.BulkImport)
 		admin.GET("/users/export-credentials", userHandler.ExportCredentials)
+		admin.GET("/stats", userHandler.GetDashboardStats)
 		admin.POST("/tasks", taskHandler.CreateTask)
 		admin.PUT("/tasks/:id", taskHandler.UpdateTask)
 		admin.DELETE("/tasks/:id", taskHandler.DeleteTask)
 		admin.POST("/announcements", announcementHandler.CreateAnnouncement)
 		admin.PUT("/announcements/:id", announcementHandler.UpdateAnnouncement)
 		admin.DELETE("/announcements/:id", announcementHandler.DeleteAnnouncement)
+		// Program Studi CRUD
+		admin.GET("/program-studi", programStudiHandler.GetProgramStudiList)
+		admin.POST("/program-studi", programStudiHandler.CreateProgramStudi)
+		admin.PUT("/program-studi/:id", programStudiHandler.UpdateProgramStudi)
+		admin.DELETE("/program-studi/:id", programStudiHandler.DeleteProgramStudi)
 	}
 
-	// 5. SIBER SPECIFIC ENDPOINTS
-	siber := protected.Group("/siber")
-	siber.Use(middleware.RequireRole("Siber"))
+	// 5. SIBER VIEW ENDPOINTS (Siber, Admin)
+	siberSubmissions := protected.Group("/siber")
+	siberSubmissions.Use(middleware.RequireRole("Siber", "Admin"))
 	{
-		siber.GET("/submissions", submissionHandler.GetSubmissions)
-		siber.POST("/submissions/:id/grade", submissionHandler.GradeSubmission)
+		siberSubmissions.GET("/submissions", submissionHandler.GetSubmissions)
+	}
+
+	// 5. SIBER GRADING ENDPOINTS (Siber only)
+	siberGrading := protected.Group("/siber")
+	siberGrading.Use(middleware.RequireRole("Siber"))
+	{
+		siberGrading.POST("/submissions/:id/grade", submissionHandler.GradeSubmission)
 	}
 
 	// 6. PK SPECIFIC ENDPOINTS
@@ -77,4 +97,5 @@ func SetupRoutes(r *gin.Engine) {
 		pk.GET("/progress", submissionHandler.GetGroupProgress)
 	}
 }
+
 

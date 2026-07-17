@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+      {
+        protocol: "https",
         hostname: "**.amazonaws.com",
       },
       {
@@ -22,9 +26,20 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // Konfigurasi Turbopack kosong untuk mematikan error saat menggunakan webpack config fallback
-  turbopack: {},
+  turbopack: {
+    rules: {
+      "*.svg": {
+        loaders: ["@svgr/webpack"],
+        as: "*.js",
+      },
+    },
+  },
   webpack: (config, { isServer }) => {
+    config.module.rules.push({
+      test: /\.svg$/,
+      use: ["@svgr/webpack"],
+    });
+
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,

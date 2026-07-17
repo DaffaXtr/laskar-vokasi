@@ -5,6 +5,7 @@ import (
 	"log"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -51,6 +52,12 @@ func InitDB() (*gorm.DB, error) {
 		return nil, err
 	}
 
+	// Auto-run database seeding
+	if err := Seed(); err != nil {
+		log.Printf("Seeding failed: %v", err)
+		return nil, err
+	}
+
 	return DB, nil
 }
 
@@ -60,10 +67,72 @@ func Migrate() error {
 	return DB.AutoMigrate(
 		&models.Role{},
 		&models.Group{},
+		&models.ProgramStudi{},
 		&models.User{},
 		&models.Task{},
 		&models.Attachment{},
 		&models.Submission{},
 		&models.Announcement{},
 	)
+}
+
+// Seed checks if roles and admin user exist, and seeds them if they don't
+func Seed() error {
+	log.Println("Checking database seeds...")
+
+	// 1. Seed Roles
+	var roleCount int64
+	if err := DB.Model(&models.Role{}).Count(&roleCount).Error; err != nil {
+		return fmt.Errorf("failed to count roles: %w", err)
+	}
+
+	if roleCount == 0 {
+		log.Println("Seeding default roles (Admin, Siber, PK, Mahasiswa)...")
+		roles := []models.Role{
+			{Name: "Admin"},
+			{Name: "Siber"},
+			{Name: "PK"},
+			{Name: "Mahasiswa"},
+		}
+		if err := DB.Create(&roles).Error; err != nil {
+			return fmt.Errorf("failed to seed roles: %w", err)
+		}
+		log.Println("Default roles seeded successfully.")
+	}
+
+	// 2. Seed Default Admin User
+	var adminRole models.Role
+	if err := DB.Where("name = ?", "Admin").First(&adminRole).Error; err != nil {
+		return fmt.Errorf("failed to find Admin role: %w", err)
+	}
+
+	var adminCount int64
+	if err := DB.Model(&models.User{}).Where("role_id = ?", adminRole.ID).Count(&adminCount).Error; err != nil {
+		return fmt.Errorf("failed to count admin users: %w", err)
+	}
+
+	if adminCount == 0 {
+		log.Println("Seeding default admin user...")
+		// Hash default password 'admin123'
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte("admin123"), bcrypt.DefaultCost)
+		if err != nil {
+			return fmt.Errorf("failed to hash password: %w", err)
+		}
+
+		adminUser := models.User{
+			NIM:               "admin",
+			Name:              "Administrator SIMO",
+			Password:          string(hashedPassword),
+			RoleID:            adminRole.ID,
+			IsFirstLogin:      false, // Admin doesn't need to force change password
+			IsProfileComplete: true,
+		}
+
+		if err := DB.Create(&adminUser).Error; err != nil {
+			return fmt.Errorf("failed to seed admin user: %w", err)
+		}
+		log.Println("Default admin user (NIM: admin, Password: admin123) seeded successfully.")
+	}
+
+	return nil
 }

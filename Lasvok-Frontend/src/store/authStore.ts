@@ -31,6 +31,29 @@ const removeClientCookie = (name: string) => {
   }
 };
 
+export const normalizeUser = (apiUser: any): User => {
+  if (!apiUser) return null as any;
+  return {
+    id: typeof apiUser.id === "string" ? parseInt(apiUser.id) : apiUser.id,
+    nim: apiUser.nim,
+    name: apiUser.name || apiUser.nama || "User",
+    role_id: apiUser.role_id ?? apiUser.role?.id ?? 0,
+    role: typeof apiUser.role === "object"
+      ? apiUser.role
+      : { id: apiUser.role_id ?? 0, name: apiUser.role === "Mhs" ? "Mahasiswa" : (apiUser.role ?? "Mahasiswa") },
+    group_id: apiUser.group_id ?? undefined,
+    group: apiUser.group ?? undefined,
+    program_studi_id: apiUser.program_studi_id ?? undefined,
+    program_studi: apiUser.program_studi ?? undefined,
+    is_first_login: apiUser.is_first_login,
+    is_profile_complete: apiUser.is_profile_complete,
+    whatsapp: apiUser.whatsapp || apiUser.no_whatsapp,
+    photo_url: apiUser.photo_url || apiUser.pas_foto,
+    created_at: apiUser.created_at || new Date().toISOString(),
+    updated_at: apiUser.updated_at || new Date().toISOString(),
+  };
+};
+
 export const useAuthStore = create<AuthState>((set) => {
   // Inisialisasi state awal dengan memeriksa localStorage jika di browser
   let initialUser: User | null = null;
@@ -38,7 +61,7 @@ export const useAuthStore = create<AuthState>((set) => {
   let initialRefreshToken: string | null = null;
 
   if (typeof window !== "undefined") {
-    initialAccessToken = localStorage.getItem("access_token");
+    initialAccessToken = localStorage.getItem("token");
     initialRefreshToken = localStorage.getItem("refresh_token");
     const storedUser = localStorage.getItem("user_data");
     if (storedUser) {
@@ -55,7 +78,7 @@ export const useAuthStore = create<AuthState>((set) => {
     window.addEventListener("auth-tokens-refreshed", (event: any) => {
       const { accessToken, refreshToken } = event.detail;
       set({ accessToken, refreshToken });
-      setClientCookie("access_token", accessToken);
+      setClientCookie("token", accessToken);
     });
 
     window.addEventListener("auth-logout", () => {
@@ -69,7 +92,7 @@ export const useAuthStore = create<AuthState>((set) => {
       if (typeof window !== "undefined") {
         localStorage.removeItem("user_data");
       }
-      removeClientCookie("access_token");
+      removeClientCookie("token");
     });
   }
 
@@ -85,25 +108,26 @@ export const useAuthStore = create<AuthState>((set) => {
       set({ isLoading: true, error: null });
       try {
         const response = await apiClient.post<any>("/auth/login", { nim, password });
-        const { token, refresh_token, user } = response.data.data as AuthResponse;
+        const { token, user: apiUser } = response.data;
+        const normalizedUser = normalizeUser(apiUser);
 
         // Simpan token ke localStorage & cookie
-        saveTokensToStorage(token, refresh_token);
-        setClientCookie("access_token", token);
-        
+        saveTokensToStorage(token, "");
+        setClientCookie("token", token);
+
         if (typeof window !== "undefined") {
-          localStorage.setItem("user_data", JSON.stringify(user));
+          localStorage.setItem("user_data", JSON.stringify(normalizedUser));
         }
 
         set({
-          user,
+          user: normalizedUser,
           accessToken: token,
-          refreshToken: refresh_token,
+          refreshToken: "",
           isAuthenticated: true,
           isLoading: false,
         });
 
-        return { token, refresh_token, user };
+        return { token, refresh_token: "", user: normalizedUser };
       } catch (err: any) {
         const errorMessage = err.response?.data?.message || "NIM atau password salah.";
         set({ error: errorMessage, isLoading: false });
@@ -115,11 +139,11 @@ export const useAuthStore = create<AuthState>((set) => {
       set({ isLoading: true });
       try {
         // Panggil endpoint logout di backend (opsional, mengabaikan error jika backend offline)
-        await apiClient.post("/auth/logout").catch(() => {});
+        await apiClient.post("/auth/logout").catch(() => { });
       } finally {
         removeTokensFromStorage();
-        removeClientCookie("access_token");
-        
+        removeClientCookie("token");
+
         if (typeof window !== "undefined") {
           localStorage.removeItem("user_data");
         }
@@ -139,18 +163,18 @@ export const useAuthStore = create<AuthState>((set) => {
       set((state) => {
         if (!state.user) return state;
         const newUser = { ...state.user, ...updatedUser };
-        
+
         if (typeof window !== "undefined") {
           localStorage.setItem("user_data", JSON.stringify(newUser));
         }
-        
+
         return { user: newUser };
       });
     },
 
     setRefreshedTokens: (accessToken, refreshToken) => {
       saveTokensToStorage(accessToken, refreshToken);
-      setClientCookie("access_token", accessToken);
+      setClientCookie("token", accessToken);
       set({ accessToken, refreshToken });
     },
 

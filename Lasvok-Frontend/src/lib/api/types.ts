@@ -1,16 +1,26 @@
-export type UserRole = "Admin" | "Siber" | "PK" | "Mhs";
+export type UserRole = "Admin" | "Siber" | "PK" | "Mahasiswa" | "Mhs";
+
+export interface ProgramStudi {
+  id: number;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface User {
-  id: string;
+  id: number;
   nim: string;
-  nama: string;
-  role: UserRole;
+  name: string;
+  role_id: number;
+  role: { id: number; name: UserRole };
+  group_id?: number;
+  group?: { id: number; name: string; pk_id?: number };
+  program_studi_id?: number;
+  program_studi?: ProgramStudi;
   is_first_login: boolean;
   is_profile_complete: boolean;
-  no_whatsapp?: string;
-  pas_foto?: string;
-  kelompok_id?: string;
-  nama_kelompok?: string;
+  whatsapp?: string;
+  photo_url?: string;
   created_at: string;
   updated_at: string;
 }
@@ -50,10 +60,10 @@ export interface Submission {
 }
 
 export interface Announcement {
-  id: string;
+  id: number;
   title: string;
   content: string;
-  author_id: string;
+  author_id: number;
   author_name: string;
   created_at: string;
   updated_at: string;

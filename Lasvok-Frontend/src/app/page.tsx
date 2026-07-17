@@ -7,8 +7,8 @@ export default function Home() {
       <header className="border-b border-brand-sand/10 bg-black/20">
         <div className="mx-auto max-w-7xl px-6 h-16 flex items-center justify-between">
           <span className="text-xl font-bold tracking-tight text-brand-gold">SIMO Laskar Vokasi</span>
-          <Link 
-            href="/login"
+          <Link
+            href="/signin"
             className="py-2 px-5 bg-brand-gold hover:bg-brand-yellow-light text-black text-xs font-bold rounded-full transition"
           >
             Masuk
@@ -26,8 +26,8 @@ export default function Home() {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link 
-            href="/login"
+          <Link
+            href="/signin"
             className="py-3 px-8 bg-brand-orange hover:bg-brand-orange/80 text-black font-bold rounded-lg transition text-sm"
           >
             Masuk ke Aplikasi

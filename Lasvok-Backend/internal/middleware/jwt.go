@@ -1,13 +1,16 @@
 package middleware
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"simo/internal/config"
+	"simo/pkg/redis"
 )
 
 // JWTClaims defines the structure of claims in the JWT token
@@ -40,6 +43,19 @@ func JWTMiddleware() gin.HandlerFunc {
 		}
 
 		tokenString := parts[1]
+
+		// Check if token is blacklisted in Redis (user logged out)
+		if redis.RedisClient != nil {
+			ctx := context.Background()
+			isBlacklisted, err := redis.RedisClient.Exists(ctx, "blacklist:"+tokenString).Result()
+			if err == nil && isBlacklisted > 0 {
+				c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
+					"message": "Token has been invalidated/logged out. Please log in again.",
+				})
+				return
+			}
+		}
+
 		claims := &JWTClaims{}
 
 		token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
@@ -65,5 +81,31 @@ func JWTMiddleware() gin.HandlerFunc {
 
 		c.Next()
 	}
+}
+
+// GenerateToken creates a new JWT token for a user
+func GenerateToken(userID uint, nim string, roleName string, isFirstLogin bool, isProfileComplete bool) (string, error) {
+	cfg := config.AppConfig
+	expiryDuration := time.Duration(cfg.JWTExpiryHours) * time.Hour
+
+	claims := &JWTClaims{
+		UserID:            userID,
+		NIM:               nim,
+		RoleName:          roleName,
+		IsFirstLogin:      isFirstLogin,
+		IsProfileComplete: isProfileComplete,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(expiryDuration)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+		},
+	}
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	tokenString, err := token.SignedString([]byte(cfg.JWTSecret))
+	if err != nil {
+		return "", err
+	}
+
+	return tokenString, nil
 }
 
