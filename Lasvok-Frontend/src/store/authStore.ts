@@ -108,11 +108,11 @@ export const useAuthStore = create<AuthState>((set) => {
       set({ isLoading: true, error: null });
       try {
         const response = await apiClient.post<any>("/auth/login", { nim, password });
-        const { token, user: apiUser } = response.data;
+        const { token, refresh_token, user: apiUser } = response.data;
         const normalizedUser = normalizeUser(apiUser);
 
-        // Simpan token ke localStorage & cookie
-        saveTokensToStorage(token, "");
+        // Simpan access token & refresh token ke localStorage & cookie
+        saveTokensToStorage(token, refresh_token || "");
         setClientCookie("token", token);
 
         if (typeof window !== "undefined") {
@@ -122,12 +122,12 @@ export const useAuthStore = create<AuthState>((set) => {
         set({
           user: normalizedUser,
           accessToken: token,
-          refreshToken: "",
+          refreshToken: refresh_token || "",
           isAuthenticated: true,
           isLoading: false,
         });
 
-        return { token, refresh_token: "", user: normalizedUser };
+        return { token, refresh_token: refresh_token || "", user: normalizedUser };
       } catch (err: any) {
         const errorMessage = err.response?.data?.message || "NIM atau password salah.";
         set({ error: errorMessage, isLoading: false });
@@ -138,8 +138,9 @@ export const useAuthStore = create<AuthState>((set) => {
     logout: async () => {
       set({ isLoading: true });
       try {
-        // Panggil endpoint logout di backend (opsional, mengabaikan error jika backend offline)
-        await apiClient.post("/auth/logout").catch(() => { });
+        const refreshToken = localStorage.getItem("refresh_token");
+        // Kirim refresh_token ke backend agar dicabut dari Redis
+        await apiClient.post("/auth/logout", { refresh_token: refreshToken || "" }).catch(() => { });
       } finally {
         removeTokensFromStorage();
         removeClientCookie("token");

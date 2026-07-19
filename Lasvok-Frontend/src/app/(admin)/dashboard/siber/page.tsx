@@ -54,6 +54,15 @@ export default function SiberDashboardPage() {
         }
     };
 
+    // Helper to extract clean original file name from S3 pre-signed URL
+    const getCleanFileName = (url: string) => {
+        if (!url) return "file";
+        const base = url.split("/").pop()?.split("?")[0] ?? "file";
+        // Strip user_<id>_<timestamp>_ prefix if present
+        const match = base.match(/^user_\d+_\d+_(.+)$/);
+        return match ? decodeURIComponent(match[1]) : decodeURIComponent(base);
+    };
+
     // Map Submission from API to the shape ValidationTable expects
     const tableSubmissions = submissions.map((sub: any) => ({
         id: String(sub.id),
@@ -62,7 +71,7 @@ export default function SiberDashboardPage() {
         kelompok: sub.user?.group?.name ?? "-",
         tugas: sub.task?.title ?? `Tugas #${sub.task_id}`,
         fileUrl: sub.file_url,
-        fileName: sub.file_url?.split("/").pop() ?? "file",
+        fileName: getCleanFileName(sub.file_url),
         status: sub.status,
         score: sub.grade,
         feedback: sub.feedback,

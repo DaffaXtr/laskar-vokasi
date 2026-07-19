@@ -15,7 +15,7 @@ interface AnnouncementListProps {
 
 export default function AnnouncementList({ announcements }: AnnouncementListProps) {
     return (
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/[0.03] p-6 shadow-theme-xs space-y-4">
+        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/3 p-6 shadow-theme-xs space-y-4">
             <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
                     Pengumuman Terbaru

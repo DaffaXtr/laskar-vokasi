@@ -1,19 +1,8 @@
 "use client";
 import React, { useState } from "react";
 
-interface StudentProgress {
-    id: string;
-    nim: string;
-    nama: string;
-    whatsapp: string;
-    tasksCompleted: number;
-    totalTasks: number;
-    submissions: {
-        taskTitle: string;
-        status: string;
-        score?: number;
-    }[];
-}
+import { StudentProgress } from "@/lib/api/types";
+import { formatWhatsAppUrl } from "@/lib/whatsapp";
 
 interface GroupProgressTableProps {
     students: StudentProgress[];
@@ -27,7 +16,7 @@ export default function GroupProgressTable({
     const [selectedStudent, setSelectedStudent] = useState<StudentProgress | null>(null);
 
     return (
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/[0.03] shadow-theme-xs overflow-hidden">
+        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/3 shadow-theme-xs overflow-hidden">
             <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                     <thead>
@@ -42,8 +31,12 @@ export default function GroupProgressTable({
                     <tbody className="divide-y divide-gray-100 dark:divide-gray-800 text-theme-xs text-gray-700 dark:text-gray-300">
                         {students.map((std) => {
                             const percent = Math.round((std.tasksCompleted / std.totalTasks) * 100);
+                            const waUrl = formatWhatsAppUrl(
+                                std.whatsapp,
+                                `Halo ${std.nama}, saya PK pendamping kelompok bimbingan kamu di LASVOK.`
+                            );
                             return (
-                                <tr key={std.id} className="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition">
+                                <tr key={std.id} className="hover:bg-gray-50 dark:hover:bg-white/2 transition">
                                     <td className="py-4 px-5 font-medium text-gray-800 dark:text-white/90">
                                         {std.nama}
                                     </td>
@@ -65,7 +58,7 @@ export default function GroupProgressTable({
                                     </td>
                                     <td className="py-4 px-5 text-center">
                                         <a
-                                            href={`https://wa.me/${std.whatsapp}`}
+                                            href={waUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="inline-flex items-center gap-1 text-[11px] bg-success-50 dark:bg-success-500/10 border border-success-200 dark:border-success-500/20 text-success-700 dark:text-success-400 px-2.5 py-1 rounded-lg font-medium transition hover:bg-success-100 dark:hover:bg-success-500/20"

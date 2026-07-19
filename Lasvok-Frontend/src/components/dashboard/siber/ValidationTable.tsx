@@ -11,7 +11,7 @@ interface SubmissionItem {
     fileUrl: string;
     fileName: string;
     status: string;
-    score?: number;
+    score?: number | null;
     feedback?: string;
 }
 
@@ -36,7 +36,7 @@ export default function ValidationTable({
     const handleOpenModal = (sub: SubmissionItem) => {
         setSelectedSub(sub);
         setStatusInput(sub.status === "Pending" ? "Approved" : sub.status);
-        setScoreInput(sub.score !== undefined ? sub.score.toString() : "");
+        setScoreInput(sub.score != null ? sub.score.toString() : "");
         setFeedbackInput(sub.feedback || "");
         setSubmitStatus(null);
     };
@@ -63,7 +63,7 @@ export default function ValidationTable({
     };
 
     return (
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/[0.03] shadow-theme-xs overflow-hidden">
+        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/3 shadow-theme-xs overflow-hidden">
             <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                     <thead>
@@ -78,7 +78,7 @@ export default function ValidationTable({
                     </thead>
                     <tbody className="divide-y divide-gray-100 dark:divide-gray-800 text-theme-xs text-gray-700 dark:text-gray-300">
                         {submissions.map((sub) => (
-                            <tr key={sub.id} className="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition">
+                            <tr key={sub.id} className="hover:bg-gray-50 dark:hover:bg-white/2 transition">
                                 <td className="py-4 px-5">
                                     <span className="font-medium text-gray-800 dark:text-white/90 block">
                                         {sub.nama}
