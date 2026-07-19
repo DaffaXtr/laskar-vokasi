@@ -5,6 +5,7 @@ import type {
     Submission,
     Announcement,
     ProgramStudi,
+    StudentProgress,
 } from "./types";
 
 // ─── Dashboard Stats ─────────────────────────────────────────────────────────
@@ -221,7 +222,7 @@ export const getGroupsList = async (): Promise<any[]> => {
 
 // ─── Group Progress (PK) ─────────────────────────────────────────────────────
 
-export const getGroupProgress = async (): Promise<any[]> => {
+export const getGroupProgress = async (): Promise<StudentProgress[]> => {
     try {
         const res = await apiClient.get("/pk/progress");
         if (Array.isArray(res.data)) return res.data;

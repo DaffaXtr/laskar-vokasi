@@ -25,7 +25,9 @@ func SetupRoutes(r *gin.Engine) {
 	auth := api.Group("/auth")
 	{
 		auth.POST("/login", middleware.RateLimit(10, time.Minute), authHandler.Login)
+		auth.POST("/refresh", middleware.RateLimit(20, time.Minute), authHandler.RefreshToken)
 	}
+
 
 	// 2. JWT PROTECTED SHARED ROUTES
 	protected := api.Group("")
@@ -46,6 +48,7 @@ func SetupRoutes(r *gin.Engine) {
 		mhs.POST("/complete-profile", userHandler.CompleteProfile)
 		mhs.POST("/submissions/upload-url", submissionHandler.RequestUploadURL)
 		mhs.POST("/submissions", submissionHandler.SubmitTask)
+		mhs.POST("/submissions/direct", submissionHandler.UploadTaskDirect)
 		mhs.GET("/program-studi", programStudiHandler.GetProgramStudiList)
 	}
 

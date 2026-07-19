@@ -81,3 +81,20 @@ export interface AuthResponse {
   refresh_token: string;
   user: User;
 }
+
+export interface StudentSubmissionProgress {
+  taskTitle: string;
+  status: string;
+  score?: number;
+}
+
+export interface StudentProgress {
+  id: string | number;
+  nim: string;
+  nama: string;
+  whatsapp: string;
+  tasksCompleted: number;
+  totalTasks: number;
+  submissions: StudentSubmissionProgress[];
+}
+

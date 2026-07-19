@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -10,8 +11,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gin-gonic/gin"
 	"github.com/hibiken/asynq"
+	"gorm.io/gorm"
 	"simo/database"
 	"simo/internal/jobs"
 	"simo/internal/models"
@@ -89,59 +93,42 @@ type SubmitTaskRequest struct {
 	ObjectKey string `json:"object_key" binding:"required"` // Returned as 'object_key' from RequestUploadURL
 }
 
-// SubmitTask registers a task submission metadata and enqueues background validation
-func (h *SubmissionHandler) SubmitTask(c *gin.Context) {
-	userIDVal, exists := c.Get("user_id")
-	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
-		return
-	}
-	userID := userIDVal.(uint)
-
-	var req SubmitTaskRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload. task_id and object_key are required."})
-		return
-	}
-
+// processSubmission handles verifying deadline, saving/updating submission record in DB, dispatching background validation job, and generating presigned URL.
+func (h *SubmissionHandler) processSubmission(c *gin.Context, taskID, userID uint, objectKey string) (*models.Submission, int, string) {
 	// 1. Verify task exists and deadline has not passed
 	var task models.Task
-	if err := database.DB.First(&task, req.TaskID).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"message": "Task not found"})
-		return
+	if err := database.DB.First(&task, taskID).Error; err != nil {
+		return nil, http.StatusNotFound, "Task not found"
 	}
 
 	if time.Now().After(task.Deadline) {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Cannot submit: The deadline for this task has passed"})
-		return
+		return nil, http.StatusBadRequest, "Cannot submit: The deadline for this task has passed"
 	}
 
 	// 2. Check if a submission already exists for this task + user (for re-submitting revisions)
 	var submission models.Submission
-	err := database.DB.Where("task_id = ? AND user_id = ?", req.TaskID, userID).First(&submission).Error
+	err := database.DB.Where("task_id = ? AND user_id = ?", taskID, userID).First(&submission).Error
 
 	if err == nil {
 		// Update existing record and reset state to Pending
-		submission.FileURL = req.ObjectKey
+		submission.FileURL = objectKey
 		submission.Status = "Pending"
 		submission.Grade = nil
 		submission.Feedback = ""
 		submission.GradedByID = nil
 		if err := database.DB.Save(&submission).Error; err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update submission"})
-			return
+			return nil, http.StatusInternalServerError, "Failed to update submission"
 		}
 	} else {
 		// Create a brand new submission
 		submission = models.Submission{
-			TaskID:  req.TaskID,
+			TaskID:  taskID,
 			UserID:  userID,
-			FileURL: req.ObjectKey,
+			FileURL: objectKey,
 			Status:  "Pending",
 		}
 		if err := database.DB.Create(&submission).Error; err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to register submission record"})
-			return
+			return nil, http.StatusInternalServerError, "Failed to register submission record"
 		}
 	}
 
@@ -168,6 +155,30 @@ func (h *SubmissionHandler) SubmitTask(c *gin.Context) {
 		}
 	}
 
+	return &submission, http.StatusOK, ""
+}
+
+// SubmitTask registers a task submission metadata and enqueues background validation
+func (h *SubmissionHandler) SubmitTask(c *gin.Context) {
+	userIDVal, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		return
+	}
+	userID := userIDVal.(uint)
+
+	var req SubmitTaskRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload. task_id and object_key are required."})
+		return
+	}
+
+	submission, status, errMsg := h.processSubmission(c, req.TaskID, userID, req.ObjectKey)
+	if errMsg != "" {
+		c.JSON(status, gin.H{"message": errMsg})
+		return
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"message":    "Submission successfully registered and enqueued for file validation",
 		"submission": submission,
@@ -177,7 +188,7 @@ func (h *SubmissionHandler) SubmitTask(c *gin.Context) {
 // GetSubmissions retrieves list of submissions (Siber & Admin access)
 func (h *SubmissionHandler) GetSubmissions(c *gin.Context) {
 	var subs []models.Submission
-	query := database.DB.Preload("User").Preload("Task")
+	query := database.DB.Preload("User").Preload("User.Group").Preload("Task")
 
 	// Filter by Task ID
 	if taskIDStr := c.Query("task_id"); taskIDStr != "" {
@@ -274,17 +285,32 @@ func (h *SubmissionHandler) GetGroupProgress(c *gin.Context) {
 
 	// 1. Fetch Group assigned to this PK
 	var group models.Group
-	
-	// First, check if the PK has a GroupID set in their user profile
 	var pkUser models.User
-	if err := database.DB.First(&pkUser, userID).Error; err == nil && pkUser.GroupID != nil {
-		database.DB.First(&group, *pkUser.GroupID)
+
+	if err := database.DB.First(&pkUser, userID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusUnauthorized, gin.H{"message": "User not found"})
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve user profile"})
+		}
+		return
 	}
 
-	// Fallback to querying group by pk_id
+	if pkUser.GroupID != nil {
+		if err := database.DB.First(&group, *pkUser.GroupID).Error; err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve group details"})
+			return
+		}
+	}
+
+	// Fallback to querying group by pk_id if not found via GroupID
 	if group.ID == 0 {
 		if err := database.DB.Where("pk_id = ?", userID).First(&group).Error; err != nil {
-			c.JSON(http.StatusNotFound, gin.H{"message": "PK is not assigned to any group"})
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				c.JSON(http.StatusNotFound, gin.H{"message": "PK is not assigned to any group"})
+			} else {
+				c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to query assigned group"})
+			}
 			return
 		}
 	}
@@ -297,9 +323,15 @@ func (h *SubmissionHandler) GetGroupProgress(c *gin.Context) {
 	}
 	totalTasks := len(tasks)
 
-	// 3. Fetch list of students in this group
+	// 3. Fetch list of students (Mahasiswa) in this group
+	var mhsRole models.Role
+	if err := database.DB.Where("name = ?", "Mahasiswa").First(&mhsRole).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve Mahasiswa role"})
+		return
+	}
+
 	var students []models.User
-	if err := database.DB.Where("group_id = ?", group.ID).Order("name ASC").Find(&students).Error; err != nil {
+	if err := database.DB.Where("group_id = ? AND role_id = ?", group.ID, mhsRole.ID).Order("name ASC").Find(&students).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve group students"})
 		return
 	}
@@ -346,12 +378,6 @@ func (h *SubmissionHandler) GetGroupProgress(c *gin.Context) {
 
 	var resp []StudentProgressResponse
 	for _, s := range students {
-		// Skip users that might have other roles (just to be safe, filter role_id or assume only Mahasiswa are in group)
-		// Usually only Mahasiswa are assigned to groups, but Admin/PK might also have a group_id.
-		// Role ID 4 is Mahasiswa. Let's make sure we only process Mahasiswa!
-		if s.RoleID != 4 {
-			continue
-		}
 
 		completedCount := 0
 		var subResponses []SubmissionProgressResponse
@@ -401,4 +427,87 @@ func (h *SubmissionHandler) GetGroupProgress(c *gin.Context) {
 
 	c.JSON(http.StatusOK, resp)
 }
+
+// UploadTaskDirect handles multipart file upload from frontend and pushes to S3 directly
+func (h *SubmissionHandler) UploadTaskDirect(c *gin.Context) {
+	// 1. Get user ID from context
+	userIDVal, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		return
+	}
+	userID := userIDVal.(uint)
+
+	// 2. Parse form-data
+	taskIDStr := c.PostForm("task_id")
+	taskIDInt, err := strconv.Atoi(taskIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid task_id"})
+		return
+	}
+	taskID := uint(taskIDInt)
+
+	file, err := c.FormFile("file")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "File is required"})
+		return
+	}
+
+	// 3. Verify task exists and deadline has not passed
+	var task models.Task
+	if err := database.DB.First(&task, taskID).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"message": "Task not found"})
+		return
+	}
+
+	if time.Now().After(task.Deadline) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Cannot upload file: The deadline for this task has passed"})
+		return
+	}
+
+	// 4. Open multipart file content
+	fileContent, err := file.Open()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to read upload file"})
+		return
+	}
+	defer fileContent.Close()
+
+	// 5. Generate a unique S3 object key
+	timestamp := time.Now().Unix()
+	baseName := filepath.Base(file.Filename)
+	sanitizedName := strings.ReplaceAll(baseName, " ", "_")
+	objectKey := fmt.Sprintf("submissions/task_%d/user_%d_%d_%s", taskID, userID, timestamp, sanitizedName)
+
+	// 6. Upload directly to S3
+	if storage.StorageClient == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "S3 storage service is not initialized"})
+		return
+	}
+
+	_, err = storage.StorageClient.Client.PutObject(c.Request.Context(), &s3.PutObjectInput{
+		Bucket:      aws.String(storage.StorageClient.Bucket),
+		Key:         aws.String(objectKey),
+		Body:        fileContent,
+		ContentType: aws.String(file.Header.Get("Content-Type")),
+	})
+	if err != nil {
+		log.Printf("Direct S3 upload failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to upload file to S3 storage"})
+		return
+	}
+
+	// 6. Process submission record (save DB, enqueue validation, generate presigned URL)
+	submission, status, errMsg := h.processSubmission(c, taskID, userID, objectKey)
+	if errMsg != "" {
+		c.JSON(status, gin.H{"message": errMsg})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message":    "Submission successfully registered and enqueued for file validation",
+		"submission": submission,
+	})
+}
+
 
