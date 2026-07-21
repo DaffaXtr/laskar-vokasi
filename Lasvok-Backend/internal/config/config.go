@@ -34,6 +34,8 @@ type Config struct {
 	JWTSecret             string
 	JWTExpiryHours        int
 	JWTRefreshExpiryDays  int
+
+	RecaptchaSecret string
 }
 
 // AppConfig is the global configuration instance
@@ -66,6 +68,7 @@ func LoadConfig() *Config {
 		JWTSecret:            getEnv("JWT_SECRET", "default_secret_key"),
 		JWTExpiryHours:       getEnvAsInt("JWT_EXPIRY_HOURS", 24),
 		JWTRefreshExpiryDays: getEnvAsInt("JWT_REFRESH_EXPIRY_DAYS", 7),
+		RecaptchaSecret:      getEnv("RECAPTCHA_SECRET", ""),
 	}
 
 	return AppConfig

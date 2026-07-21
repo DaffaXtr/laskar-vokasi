@@ -93,6 +93,8 @@ export interface StudentProgress {
   nim: string;
   nama: string;
   whatsapp: string;
+  photo_url?: string;
+  program_studi?: string;
   tasksCompleted: number;
   totalTasks: number;
   submissions: StudentSubmissionProgress[];

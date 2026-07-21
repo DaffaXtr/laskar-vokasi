@@ -13,6 +13,7 @@ import {
   TaskIcon,
   GroupIcon,
   CheckCircleIcon,
+  ListIcon,
 } from "@/icons/index";
 
 type NavItem = {
@@ -30,6 +31,7 @@ function getNavItems(role: string): NavItem[] {
         { icon: <GridIcon className="w-5 h-5" />, name: "Dashboard Admin", path: "/dashboard/admin" },
         { icon: <GroupIcon className="w-5 h-5" />, name: "Kelola Pengguna", path: "/dashboard/admin/users" },
         { icon: <TaskIcon className="w-5 h-5" />, name: "Kelola Tugas", path: "/dashboard/admin/tasks" },
+        { icon: <ListIcon className="w-5 h-5" />, name: "Pengumuman", path: "/dashboard/admin/announcements" },
       ];
     case "Mahasiswa":
     case "Mhs":

@@ -8,12 +8,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
-	"simo/database"
 	"simo/internal/config"
 	"simo/internal/middleware"
 	"simo/internal/models"
+	"simo/pkg/captcha"
 	"simo/pkg/hash"
 	"simo/pkg/redis"
+	"simo/database"
 )
 
 // AuthHandler holds dependencies for authentication logic
@@ -26,8 +27,9 @@ func NewAuthHandler() *AuthHandler {
 
 // LoginRequest defines the structure for user login payload
 type LoginRequest struct {
-	NIM      string `json:"nim" binding:"required"`
-	Password string `json:"password" binding:"required"`
+	NIM          string `json:"nim" binding:"required"`
+	Password     string `json:"password" binding:"required"`
+	CaptchaToken string `json:"captcha_token"`
 }
 
 // Login handles user authentication and JWT generation
@@ -38,7 +40,12 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	// 1. Fetch user by NIM (preload Role, Group, ProgramStudi relations)
+	// 0. Verify reCAPTCHA token
+	if err := captcha.VerifyRecaptcha(req.CaptchaToken); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Verifikasi CAPTCHA gagal. Silakan coba lagi."})
+		return
+	}
+
 	var user models.User
 	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").Where("nim = ?", req.NIM).First(&user).Error; err != nil {
 		// Secure error message (do not reveal if username is wrong)

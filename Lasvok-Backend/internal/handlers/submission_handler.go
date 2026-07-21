@@ -331,7 +331,7 @@ func (h *SubmissionHandler) GetGroupProgress(c *gin.Context) {
 	}
 
 	var students []models.User
-	if err := database.DB.Where("group_id = ? AND role_id = ?", group.ID, mhsRole.ID).Order("name ASC").Find(&students).Error; err != nil {
+	if err := database.DB.Preload("ProgramStudi").Where("group_id = ? AND role_id = ?", group.ID, mhsRole.ID).Order("name ASC").Find(&students).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve group students"})
 		return
 	}
@@ -371,6 +371,8 @@ func (h *SubmissionHandler) GetGroupProgress(c *gin.Context) {
 		NIM            string                       `json:"nim"`
 		Nama           string                       `json:"nama"`
 		WhatsApp       string                       `json:"whatsapp"`
+		PhotoURL       string                       `json:"photo_url"`
+		ProgramStudi   string                       `json:"program_studi"`
 		TasksCompleted int                          `json:"tasksCompleted"`
 		TotalTasks     int                          `json:"totalTasks"`
 		Submissions    []SubmissionProgressResponse `json:"submissions"`
@@ -414,11 +416,25 @@ func (h *SubmissionHandler) GetGroupProgress(c *gin.Context) {
 			subResponses = append(subResponses, subResp)
 		}
 
+		prodiName := "-"
+		if s.ProgramStudi != nil {
+			prodiName = s.ProgramStudi.Name
+		}
+
+		userPhotoURL := s.PhotoURL
+		if storage.StorageClient != nil && userPhotoURL != "" {
+			if presignedURL, err := storage.StorageClient.GeneratePresignedDownloadURL(c.Request.Context(), userPhotoURL, 1*time.Hour); err == nil {
+				userPhotoURL = presignedURL
+			}
+		}
+
 		resp = append(resp, StudentProgressResponse{
 			ID:             s.ID,
 			NIM:            s.NIM,
 			Nama:           s.Name,
 			WhatsApp:       s.WhatsApp,
+			PhotoURL:       userPhotoURL,
+			ProgramStudi:   prodiName,
 			TasksCompleted: completedCount,
 			TotalTasks:     totalTasks,
 			Submissions:    subResponses,

@@ -17,6 +17,11 @@ export default function SiberDashboardPage() {
     const [submissions, setSubmissions] = useState<Submission[]>([]);
     const [loading, setLoading] = useState(true);
 
+    // Advanced search & filter states
+    const [searchQuery, setSearchQuery] = useState("");
+    const [selectedGroup, setSelectedGroup] = useState("All");
+    const [selectedTask, setSelectedTask] = useState("All");
+
     const fetchSubmissions = useCallback(async () => {
         setLoading(true);
         try {
@@ -32,6 +37,42 @@ export default function SiberDashboardPage() {
     useEffect(() => {
         fetchSubmissions();
     }, [fetchSubmissions]);
+
+    // Reset filters when status tab switches to prevent out-of-bounds selections
+    useEffect(() => {
+        setSearchQuery("");
+        setSelectedGroup("All");
+        setSelectedTask("All");
+    }, [filter]);
+
+    // Extract unique groups and tasks from the fetched submissions list
+    const uniqueGroups = React.useMemo(() => {
+        const groups = submissions.map((sub: any) => sub.user?.group?.name).filter(Boolean);
+        return Array.from(new Set(groups)).sort();
+    }, [submissions]);
+
+    const uniqueTasks = React.useMemo(() => {
+        const tasks = submissions.map((sub: any) => sub.task?.title).filter(Boolean);
+        return Array.from(new Set(tasks)).sort();
+    }, [submissions]);
+
+    // Filter submissions based on all search criteria
+    const filteredSubmissions = React.useMemo(() => {
+        return submissions.filter((sub: any) => {
+            const name = sub.user?.name?.toLowerCase() ?? "";
+            const nim = sub.user?.nim?.toLowerCase() ?? "";
+            const query = searchQuery.toLowerCase();
+            const matchesSearch = name.includes(query) || nim.includes(query);
+
+            const groupName = sub.user?.group?.name ?? "";
+            const matchesGroup = selectedGroup === "All" || groupName === selectedGroup;
+
+            const taskTitle = sub.task?.title ?? "";
+            const matchesTask = selectedTask === "All" || taskTitle === selectedTask;
+
+            return matchesSearch && matchesGroup && matchesTask;
+        });
+    }, [submissions, searchQuery, selectedGroup, selectedTask]);
 
     const handleGradeSubmit = async (
         id: string,
@@ -64,7 +105,7 @@ export default function SiberDashboardPage() {
     };
 
     // Map Submission from API to the shape ValidationTable expects
-    const tableSubmissions = submissions.map((sub: any) => ({
+    const tableSubmissions = filteredSubmissions.map((sub: any) => ({
         id: String(sub.id),
         nim: sub.user?.nim ?? "-",
         nama: sub.user?.name ?? "-",
@@ -84,13 +125,76 @@ export default function SiberDashboardPage() {
                 <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Periksa berkas tugas mahasiswa baru dan berikan skor evaluasi.</p>
             </div>
 
-            {/* Filter tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-1 rounded-xl w-fit">
-                {["Pending", "Approved", "Rejected", "Revisi", "All"].map((f) => (
-                    <button key={f} onClick={() => setFilter(f)} className={`py-2 px-4 rounded-lg text-theme-xs font-medium transition shrink-0 ${filter === f ? "bg-brand-500 text-white shadow-theme-xs" : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"}`}>
-                        {f === "All" ? "Semua" : f}
-                    </button>
-                ))}
+            {/* Filter controls panel */}
+            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 bg-white dark:bg-white/3 border border-gray-200 dark:border-gray-800 p-4 rounded-2xl shadow-theme-xs">
+                {/* Status Tabs */}
+                <div className="flex items-center gap-1.5 overflow-x-auto bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit">
+                    {["Pending", "Approved", "Rejected", "Revisi", "All"].map((f) => (
+                        <button key={f} onClick={() => setFilter(f)} className={`py-1.5 px-3 rounded-lg text-theme-xs font-semibold transition shrink-0 ${filter === f ? "bg-brand-500 text-white shadow-theme-xs" : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"}`}>
+                            {f === "All" ? "Semua Status" : f === "Pending" ? "Pending" : f === "Approved" ? "Approved" : f === "Rejected" ? "Rejected" : "Revisi"}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+                    {/* Search Input */}
+                    <div className="relative min-w-[200px] flex-1 sm:flex-initial">
+                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400 dark:text-gray-500">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </span>
+                        <input
+                            type="text"
+                            placeholder="Cari Nama / NIM..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="bg-transparent pl-9 pr-4 py-2 w-full text-theme-xs text-gray-850 dark:text-white/80 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 placeholder-gray-400 dark:placeholder-gray-500"
+                        />
+                    </div>
+
+                    {/* Filter Kelompok */}
+                    <div className="relative min-w-[150px] flex-1 sm:flex-initial">
+                        <select
+                            value={selectedGroup}
+                            onChange={(e) => setSelectedGroup(e.target.value)}
+                            className="w-full bg-transparent pl-3 pr-8 py-2 text-theme-xs text-gray-805 dark:text-white/80 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 appearance-none cursor-pointer"
+                        >
+                            <option value="All" className="dark:bg-gray-900">Semua Kelompok</option>
+                            {uniqueGroups.map((group) => (
+                                <option key={group} value={group} className="dark:bg-gray-900">
+                                    {group}
+                                </option>
+                            ))}
+                        </select>
+                        <span className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-400 dark:text-gray-500">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </span>
+                    </div>
+
+                    {/* Filter Tugas */}
+                    <div className="relative min-w-[180px] flex-1 sm:flex-initial">
+                        <select
+                            value={selectedTask}
+                            onChange={(e) => setSelectedTask(e.target.value)}
+                            className="w-full bg-transparent pl-3 pr-8 py-2 text-theme-xs text-gray-855 dark:text-white/80 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 appearance-none cursor-pointer"
+                        >
+                            <option value="All" className="dark:bg-gray-900">Semua Tugas</option>
+                            {uniqueTasks.map((task) => (
+                                <option key={task} value={task} className="dark:bg-gray-900">
+                                    {task}
+                                </option>
+                            ))}
+                        </select>
+                        <span className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-400 dark:text-gray-500">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </span>
+                    </div>
+                </div>
             </div>
 
             {/* Table */}

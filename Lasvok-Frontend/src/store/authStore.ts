@@ -11,7 +11,7 @@ interface AuthState {
   error: string | null;
 
   // Actions
-  login: (nim: string, password: string) => Promise<AuthResponse>;
+  login: (nim: string, password: string, captchaToken: string | null) => Promise<AuthResponse>;
   logout: () => Promise<void>;
   updateUser: (updatedUser: Partial<User>) => void;
   setRefreshedTokens: (accessToken: string, refreshToken: string) => void;
@@ -104,10 +104,10 @@ export const useAuthStore = create<AuthState>((set) => {
     isLoading: false,
     error: null,
 
-    login: async (nim, password) => {
+    login: async (nim, password, captchaToken) => {
       set({ isLoading: true, error: null });
       try {
-        const response = await apiClient.post<any>("/auth/login", { nim, password });
+        const response = await apiClient.post<any>("/auth/login", { nim, password, captcha_token: captchaToken ?? "" });
         const { token, refresh_token, user: apiUser } = response.data;
         const normalizedUser = normalizeUser(apiUser);
 

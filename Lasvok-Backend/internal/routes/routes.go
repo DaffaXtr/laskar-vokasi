@@ -24,8 +24,8 @@ func SetupRoutes(r *gin.Engine) {
 	// 1. PUBLIC AUTH ROUTE
 	auth := api.Group("/auth")
 	{
-		auth.POST("/login", middleware.RateLimit(10, time.Minute), authHandler.Login)
-		auth.POST("/refresh", middleware.RateLimit(20, time.Minute), authHandler.RefreshToken)
+		auth.POST("/login", middleware.RateLimit(30, time.Minute, "login"), authHandler.Login)
+		auth.POST("/refresh", middleware.RateLimit(20, time.Minute, "refresh"), authHandler.RefreshToken)
 	}
 
 
@@ -34,7 +34,7 @@ func SetupRoutes(r *gin.Engine) {
 	protected.Use(middleware.JWTMiddleware())
 	{
 		protected.POST("/auth/logout", authHandler.Logout)
-		protected.POST("/auth/change-password", middleware.RateLimit(10, time.Minute), userHandler.ChangePassword)
+		protected.POST("/auth/change-password", middleware.RateLimit(10, time.Minute, "change-password"), userHandler.ChangePassword)
 		protected.GET("/announcements", announcementHandler.GetAnnouncements)
 		protected.PUT("/profile", userHandler.UpdateProfile)
 		protected.GET("/program-studi", programStudiHandler.GetProgramStudiList)

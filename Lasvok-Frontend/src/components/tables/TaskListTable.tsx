@@ -28,6 +28,24 @@ export default function TaskListTable({ tasks, submissions }: TaskListTableProps
                             const status = sub ? sub.status : "Belum Mengumpulkan";
                             const percent = sub && sub.score !== undefined && sub.score !== null ? `${sub.score}/100` : "-";
 
+                            // Dynamic action buttons config based on status
+                            let actionLabel = "Kerjakan Tugas";
+                            let actionClass = "inline-flex py-1.5 px-3 bg-brand-500 hover:bg-brand-600 text-white rounded-lg text-[11px] font-semibold shadow-theme-xs transition";
+
+                            if (status === "Approved") {
+                                actionLabel = "Lihat Detail";
+                                actionClass = "inline-flex py-1.5 px-3 bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-white/[0.08] text-gray-700 dark:text-gray-300 rounded-lg text-[11px] font-medium transition";
+                            } else if (status === "Pending") {
+                                actionLabel = "Lihat Detail";
+                                actionClass = "inline-flex py-1.5 px-3 bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-white/[0.08] text-gray-700 dark:text-gray-300 rounded-lg text-[11px] font-medium transition";
+                            } else if (status === "Revisi") {
+                                actionLabel = "Revisi Tugas";
+                                actionClass = "inline-flex py-1.5 px-3 bg-warning-500 hover:bg-warning-600 text-white rounded-lg text-[11px] font-semibold shadow-theme-xs transition";
+                            } else if (status === "Rejected") {
+                                actionLabel = "Kirim Ulang";
+                                actionClass = "inline-flex py-1.5 px-3 bg-error-500 hover:bg-error-600 text-white rounded-lg text-[11px] font-semibold shadow-theme-xs transition";
+                            }
+
                             return (
                                 <tr key={task.id} className="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition">
                                     <td className="py-4 px-5">
@@ -38,7 +56,7 @@ export default function TaskListTable({ tasks, submissions }: TaskListTableProps
                                             {task.description}
                                         </span>
                                     </td>
-                                    <td className="py-4 px-5 font-medium text-gray-600 dark:text-gray-300">
+                                    <td className="py-4 px-5 font-medium text-gray-650 dark:text-gray-300">
                                         {new Date(task.deadline).toLocaleString("id-ID", {
                                             dateStyle: "medium",
                                             timeStyle: "short",
@@ -63,9 +81,9 @@ export default function TaskListTable({ tasks, submissions }: TaskListTableProps
                                     <td className="py-4 px-5 text-center">
                                         <Link
                                             href={`/tasks/${task.id}`}
-                                            className="inline-flex py-1.5 px-3 bg-brand-50 dark:bg-brand-500/10 border border-brand-100 dark:border-brand-500/20 hover:bg-brand-100 text-brand-600 dark:text-brand-400 rounded-lg text-[11px] font-medium transition"
+                                            className={actionClass}
                                         >
-                                            {sub ? "Lihat Detail" : "Kerjakan Tugas"}
+                                            {actionLabel}
                                         </Link>
                                     </td>
                                 </tr>
