@@ -13,6 +13,7 @@ import {
   TaskIcon,
   GroupIcon,
   CheckCircleIcon,
+  ListIcon,
 } from "@/icons/index";
 
 type NavItem = {
@@ -27,22 +28,24 @@ function getNavItems(role: string): NavItem[] {
   switch (role) {
     case "Admin":
       return [
-        { icon: <GridIcon className="w-5 h-5" />, name: "Dashboard Admin", path: "/dashboard/admin" },
-        { icon: <GroupIcon className="w-5 h-5" />, name: "Kelola Pengguna", path: "/dashboard/admin/users" },
-        { icon: <TaskIcon className="w-5 h-5" />, name: "Kelola Tugas", path: "/dashboard/admin/tasks" },
+        { icon: <GridIcon className="w-6 h-6" />, name: "Dashboard Admin", path: "/dashboard/admin" },
+        { icon: <GroupIcon className="w-6 h-6" />, name: "Kelola Pengguna", path: "/dashboard/admin/users" },
+        { icon: <TaskIcon className="w-6 h-6" />, name: "Kelola Tugas", path: "/dashboard/admin/tasks" },
+        { icon: <ListIcon className="w-6 h-6" />, name: "Pengumuman", path: "/dashboard/admin/announcements" },
       ];
+    case "Mahasiswa":
     case "Mhs":
       return [
-        { icon: <GridIcon className="w-5 h-5" />, name: "Dashboard", path: "/dashboard/mahasiswa" },
-        { icon: <TaskIcon className="w-5 h-5" />, name: "Daftar Tugas", path: "/tasks" },
+        { icon: <GridIcon className="w-6 h-6" />, name: "Dashboard", path: "/dashboard/mahasiswa" },
+        { icon: <TaskIcon className="w-6 h-6" />, name: "Daftar Tugas", path: "/tasks" },
       ];
     case "Siber":
       return [
-        { icon: <GridIcon className="w-5 h-5" />, name: "Panel Siber", path: "/dashboard/siber" },
+        { icon: <GridIcon className="w-6 h-6" />, name: "Panel Siber", path: "/dashboard/siber" },
       ];
     case "PK":
       return [
-        { icon: <GridIcon className="w-5 h-5" />, name: "Panel PK", path: "/dashboard/pk" },
+        { icon: <GridIcon className="w-6 h-6" />, name: "Panel PK", path: "/dashboard/pk" },
       ];
     default:
       return [];
@@ -51,11 +54,20 @@ function getNavItems(role: string): NavItem[] {
 
 const sharedItems: NavItem[] = [
   {
-    icon: <UserCircleIcon className="w-5 h-5" />,
+    icon: <UserCircleIcon className="w-6 h-6" />,
     name: "Pengaturan & Profil",
     path: "/dashboard/settings",
   },
 ];
+
+/** Placeholder brand emblem — swap for the real Laskar Vokasi logo asset when available */
+const BrandEmblem = ({ className = "" }: { className?: string }) => (
+  <img
+    src="/images/logo-emblem.png"
+    className={className}
+    alt="Laskar Vokasi Emblem"
+  />
+);
 
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
@@ -63,7 +75,7 @@ const AppSidebar: React.FC = () => {
   const pathname = usePathname();
 
   // Fallback role detection from URL for bypass/offline mode
-  let roleFromPath = "Mhs";
+  let roleFromPath = "Mahasiswa";
   if (pathname.includes("/admin")) roleFromPath = "Admin";
   else if (pathname.includes("/siber")) roleFromPath = "Siber";
   else if (pathname.includes("/pk")) roleFromPath = "PK";
@@ -107,123 +119,169 @@ const AppSidebar: React.FC = () => {
     );
   };
 
+  // Expanded (rail hovered/pinned/open on mobile) vs the collapsed icon-rail state
   const showLabel = isExpanded || isHovered || isMobileOpen;
 
+  const renderGroupLabel = (label: string) => (
+    <h2
+      className={`mb-3 text-[11px] font-bold uppercase tracking-wide sidebar-figma-label ${showLabel ? "text-left px-2" : "text-center"
+        }`}
+    >
+      {label}
+    </h2>
+  );
+
   const renderMenuItems = (items: NavItem[], menuType: string) => (
-    <ul className="flex flex-col gap-4">
-      {items.map((nav, index) => (
-        <li key={nav.name}>
-          {nav.subItems ? (
-            <button
-              onClick={() => handleSubmenuToggle(index, menuType)}
-              className={`menu-item group ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                ? "menu-item-active"
-                : "menu-item-inactive"
-                } cursor-pointer ${!showLabel ? "lg:justify-center" : "lg:justify-start"}`}
-            >
-              <span className={openSubmenu?.type === menuType && openSubmenu?.index === index
-                ? "menu-item-icon-active" : "menu-item-icon-inactive"}
-              >
-                {nav.icon}
-              </span>
-              {showLabel && <span className="menu-item-text">{nav.name}</span>}
-              {showLabel && (
-                <ChevronDownIcon
-                  className={`ml-auto w-5 h-5 transition-transform duration-200 ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                    ? "rotate-180 text-brand-500" : ""
-                    }`}
-                />
-              )}
-            </button>
-          ) : (
-            nav.path && (
-              <Link
-                href={nav.path}
-                className={`menu-item group ${isActive(nav.path) ? "menu-item-active" : "menu-item-inactive"
+    <ul className={`flex flex-col gap-2 ${showLabel ? "" : "items-center"}`}>
+      {items.map((nav, index) => {
+        const submenuActive =
+          openSubmenu?.type === menuType && openSubmenu?.index === index;
+        const active = nav.path ? isActive(nav.path) : submenuActive;
+
+        const itemBaseClasses = showLabel
+          ? "relative flex items-center gap-4 rounded-lg pl-5 pr-4 py-3 transition-colors"
+          : "relative flex items-center justify-center rounded-xl w-14 h-14 transition-colors";
+
+        const itemStateClasses = active
+          ? "menu-item-figma-active"
+          : "menu-item-figma-inactive";
+
+        const iconClasses = active
+          ? "menu-item-figma-icon-active"
+          : "menu-item-figma-icon-inactive";
+
+        return (
+          <li key={nav.name} className="w-full flex flex-col items-center">
+            {nav.subItems ? (
+              <button
+                onClick={() => handleSubmenuToggle(index, menuType)}
+                className={`group cursor-pointer ${itemBaseClasses} ${itemStateClasses} ${showLabel ? "w-full" : ""
                   }`}
               >
-                <span className={isActive(nav.path) ? "menu-item-icon-active" : "menu-item-icon-inactive"}>
-                  {nav.icon}
-                </span>
-                {showLabel && <span className="menu-item-text truncate">{nav.name}</span>}
-              </Link>
-            )
-          )}
+                {active && <span className="menu-item-figma-active-bar" />}
+                <span className={iconClasses}>{nav.icon}</span>
+                {showLabel && <span className="text-[15px] font-medium">{nav.name}</span>}
+                {showLabel && (
+                  <ChevronDownIcon
+                    className={`ml-auto w-4 h-4 transition-transform duration-200 ${submenuActive ? "rotate-180" : ""
+                      }`}
+                  />
+                )}
+              </button>
+            ) : (
+              nav.path && (
+                <Link
+                  href={nav.path}
+                  className={`group ${itemBaseClasses} ${itemStateClasses} ${showLabel ? "w-full" : ""
+                    }`}
+                >
+                  {active && <span className="menu-item-figma-active-bar" />}
+                  <span className={iconClasses}>{nav.icon}</span>
+                  {showLabel && <span className="truncate text-[15px] font-medium">{nav.name}</span>}
+                </Link>
+              )
+            )}
 
-          {nav.subItems && showLabel && (
-            <div
-              ref={(el) => { subMenuRefs.current[`${menuType}-${index}`] = el; }}
-              className="overflow-hidden transition-all duration-300"
-              style={{
-                height: openSubmenu?.type === menuType && openSubmenu?.index === index
-                  ? `${subMenuHeight[`${menuType}-${index}`]}px` : "0px",
-              }}
-            >
-              <ul className="mt-2 space-y-1 ml-9">
-                {nav.subItems.map((sub) => (
-                  <li key={sub.name}>
-                    <Link
-                      href={sub.path}
-                      className={`menu-dropdown-item ${isActive(sub.path) ? "menu-dropdown-item-active" : "menu-dropdown-item-inactive"
-                        }`}
-                    >
-                      {sub.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </li>
-      ))}
+            {nav.subItems && showLabel && (
+              <div
+                ref={(el) => { subMenuRefs.current[`${menuType}-${index}`] = el; }}
+                className="w-full overflow-hidden transition-all duration-300"
+                style={{
+                  height: submenuActive ? `${subMenuHeight[`${menuType}-${index}`]}px` : "0px",
+                }}
+              >
+                <ul className="mt-2 space-y-1 ml-9">
+                  {nav.subItems.map((sub) => (
+                    <li key={sub.name}>
+                      <Link
+                        href={sub.path}
+                        className={`menu-dropdown-item ${isActive(sub.path)
+                          ? "bg-spartan-gold/10 text-spartan-gold-light font-semibold"
+                          : "text-spartan-cream/70 hover:text-spartan-cream hover:bg-white/5"
+                          }`}
+                      >
+                        {sub.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 
   return (
     <aside
-      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 ${isExpanded || isMobileOpen ? "w-[290px]" : isHovered ? "w-[290px]" : "w-[90px]"
-        } ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`}
+      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 left-0 text-spartan-cream h-screen transition-all duration-300 ease-in-out z-50 ${showLabel ? "" : "sidebar-figma-bg-closed"
+        } ${isExpanded || isMobileOpen ? "w-[256px]" : isHovered ? "w-[256px]" : "w-[80px]"} ${isMobileOpen ? "translate-x-0" : "-translate-x-full"
+        } lg:translate-x-0`}
+      style={{ backgroundColor: '#362E25' }}
       onMouseEnter={() => !isExpanded && setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Brand Logo */}
-      <div className={`py-8 flex ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"}`}>
-        <Link href="/" className="flex items-center gap-2">
-          {showLabel ? (
-            <span className="text-lg font-semibold text-gray-800 dark:text-white tracking-wide">
-              SIMO <span className="text-brand-500">Lasvok</span>
-            </span>
-          ) : (
-            <span className="h-8 w-8 bg-brand-500 rounded-lg flex items-center justify-center text-white font-bold text-sm">
-              S
-            </span>
-          )}
-        </Link>
+      {/* Flag Graphic Layers — clean solid gradient matching the header */}
+      <div
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        style={{
+          clipPath: "polygon(1% 0%, 99% 0%, 99% 90.2%, 50.5% 99.7%, 2% 90.2%)"
+        }}
+      >
+        <div
+          className="absolute inset-0 w-full h-full"
+          style={{ background: 'linear-gradient(180deg, #2B1D16, #241B17)' }}
+        />
       </div>
 
-      {/* Nav scroll area */}
-      <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
-        <nav className="mb-6">
-          <div className="flex flex-col gap-4">
-            {/* Main menu */}
-            <div>
-              <h2 className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
-                }`}>
-                {showLabel ? "Menu Utama" : <HorizontaLDots />}
-              </h2>
-              {renderMenuItems(navItems, "main")}
-            </div>
+      {/* Flag gold border frame SVG */}
+      <img
+        src="/images/flag-raw.svg"
+        className="absolute inset-0 w-full h-full pointer-events-none object-fill"
+        alt=""
+      />
 
-            {/* Shared/Account menu */}
-            <div>
-              <h2 className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
-                }`}>
-                {showLabel ? "Akun" : <HorizontaLDots />}
-              </h2>
-              {renderMenuItems(sharedItems, "shared")}
+      {/* Gold corner bracket, top-left (open state only, matches figma frame) */}
+      {showLabel && <div className="sidebar-topbar-corner-left z-20" />}
+
+      {/* Content layer, above the background/frame/texture */}
+      <div className={`relative z-10 flex flex-col h-full ${showLabel ? "px-4" : "px-0"}`}>
+        {/* Brand Logo */}
+        <div
+          className={`flex items-center py-8 ${showLabel ? "justify-start gap-3 px-2" : "justify-center"
+            }`}
+        >
+          <Link href="/" className="flex items-center gap-3">
+            <BrandEmblem className={showLabel ? "h-11 w-[30px] shrink-0" : "h-9 w-6 shrink-0"} />
+            {showLabel && (
+              <span className="font-tropika text-[22px] leading-6 tracking-wide text-white">
+                LASKAR
+                <br />
+                <span className="text-spartan-gold-light">VOKASI</span>
+              </span>
+            )}
+          </Link>
+        </div>
+
+        {/* Nav scroll area */}
+        <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar pb-12">
+          <nav className="mb-6">
+            <div className="flex flex-col gap-8">
+              {/* Main menu */}
+              <div>
+                {renderGroupLabel(showLabel ? "Menu Utama" : "Main")}
+                {renderMenuItems(navItems, "main")}
+              </div>
+
+              {/* Shared/Account menu */}
+              <div>
+                {renderGroupLabel("Akun")}
+                {renderMenuItems(sharedItems, "shared")}
+              </div>
             </div>
-          </div>
-        </nav>
+          </nav>
+        </div>
       </div>
     </aside>
   );

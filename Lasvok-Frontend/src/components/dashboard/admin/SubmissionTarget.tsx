@@ -72,7 +72,7 @@ export default function SubmissionTarget({
     const isMelampaui = diff >= 0;
 
     return (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03] shadow-theme-xs">
+        <div className="rounded-2xl border border-gray-200 bg-gray-25 p-6 dark:border-gray-800 dark:bg-white/[0.03] shadow-theme-xs">
             <div className="flex justify-between items-center mb-4">
                 <div>
                     <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">

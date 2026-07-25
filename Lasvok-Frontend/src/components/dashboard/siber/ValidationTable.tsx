@@ -11,7 +11,7 @@ interface SubmissionItem {
     fileUrl: string;
     fileName: string;
     status: string;
-    score?: number;
+    score?: number | null;
     feedback?: string;
 }
 
@@ -36,7 +36,7 @@ export default function ValidationTable({
     const handleOpenModal = (sub: SubmissionItem) => {
         setSelectedSub(sub);
         setStatusInput(sub.status === "Pending" ? "Approved" : sub.status);
-        setScoreInput(sub.score !== undefined ? sub.score.toString() : "");
+        setScoreInput(sub.score != null ? sub.score.toString() : "");
         setFeedbackInput(sub.feedback || "");
         setSubmitStatus(null);
     };
@@ -63,7 +63,7 @@ export default function ValidationTable({
     };
 
     return (
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/[0.03] shadow-theme-xs overflow-hidden">
+        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-white/3 shadow-theme-xs overflow-hidden">
             <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                     <thead>
@@ -78,7 +78,7 @@ export default function ValidationTable({
                     </thead>
                     <tbody className="divide-y divide-gray-100 dark:divide-gray-800 text-theme-xs text-gray-700 dark:text-gray-300">
                         {submissions.map((sub) => (
-                            <tr key={sub.id} className="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition">
+                            <tr key={sub.id} className="hover:bg-gray-50 dark:hover:bg-white/2 transition">
                                 <td className="py-4 px-5">
                                     <span className="font-medium text-gray-800 dark:text-white/90 block">
                                         {sub.nama}
@@ -132,7 +132,7 @@ export default function ValidationTable({
             {/* Grade Action Dialog / Modal */}
             {selectedSub && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-999 flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-5">
+                    <div className="bg-gray-25 dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-5">
                         <button
                             onClick={() => setSelectedSub(null)}
                             className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
@@ -186,7 +186,7 @@ export default function ValidationTable({
                                         value={statusInput}
                                         onChange={(e) => setStatusInput(e.target.value)}
                                         disabled={isLocalLoading}
-                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     >
                                         <option value="Approved">Approved (Lulus)</option>
                                         <option value="Rejected">Rejected (Gagal)</option>
@@ -206,7 +206,7 @@ export default function ValidationTable({
                                         value={scoreInput}
                                         onChange={(e) => setScoreInput(e.target.value)}
                                         disabled={isLocalLoading}
-                                        className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                        className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     />
                                 </div>
                             </div>
@@ -220,7 +220,7 @@ export default function ValidationTable({
                                     value={feedbackInput}
                                     onChange={(e) => setFeedbackInput(e.target.value)}
                                     disabled={isLocalLoading}
-                                    className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-3 text-theme-xs text-gray-700 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 p-3 text-theme-xs text-gray-700 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
                             <div className="flex gap-2">

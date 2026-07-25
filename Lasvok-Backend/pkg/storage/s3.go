@@ -2,6 +2,9 @@ package storage
 
 import (
 	"context"
+	"mime"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -68,12 +71,44 @@ func (s *S3Storage) GeneratePresignedUploadURL(ctx context.Context, objectKey st
 	return presignedReq.URL, nil
 }
 
+// getMimeType returns standard MIME types based on file extension
+func getMimeType(key string) string {
+	ext := strings.ToLower(filepath.Ext(key))
+	switch ext {
+	case ".pdf":
+		return "application/pdf"
+	case ".png":
+		return "image/png"
+	case ".jpg", ".jpeg":
+		return "image/jpeg"
+	case ".gif":
+		return "image/gif"
+	case ".webp":
+		return "image/webp"
+	case ".txt":
+		return "text/plain"
+	case ".html", ".htm":
+		return "text/html"
+	}
+	if mimeType := mime.TypeByExtension(ext); mimeType != "" {
+		return mimeType
+	}
+	return ""
+}
+
 // GeneratePresignedDownloadURL generates a Pre-signed URL for downloading/viewing files securely
 func (s *S3Storage) GeneratePresignedDownloadURL(ctx context.Context, objectKey string, expiresAfter time.Duration) (string, error) {
-	presignedReq, err := s.PresignClient.PresignGetObject(ctx, &s3.GetObjectInput{
-		Bucket: aws.String(s.Bucket),
-		Key:    aws.String(objectKey),
-	}, s3.WithPresignExpires(expiresAfter))
+	input := &s3.GetObjectInput{
+		Bucket:                     aws.String(s.Bucket),
+		Key:                        aws.String(objectKey),
+		ResponseContentDisposition: aws.String("inline"),
+	}
+
+	if mimeType := getMimeType(objectKey); mimeType != "" {
+		input.ResponseContentType = aws.String(mimeType)
+	}
+
+	presignedReq, err := s.PresignClient.PresignGetObject(ctx, input, s3.WithPresignExpires(expiresAfter))
 	if err != nil {
 		return "", err
 	}

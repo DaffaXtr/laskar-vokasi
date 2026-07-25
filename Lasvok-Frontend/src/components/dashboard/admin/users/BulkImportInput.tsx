@@ -43,7 +43,7 @@ export default function BulkImportInput({ onImport }: BulkImportInputProps) {
     };
 
     return (
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/[0.03] p-5 sm:p-6 shadow-theme-xs space-y-4">
+        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-white/[0.03] p-5 sm:p-6 shadow-theme-xs space-y-4">
             <div>
                 <h3 className="font-semibold text-theme-sm text-gray-800 dark:text-white/90">
                     Impor Pengguna Massal via Excel

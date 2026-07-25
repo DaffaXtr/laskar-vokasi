@@ -14,11 +14,12 @@ import (
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"github.com/xuri/excelize/v2"
-	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 	"simo/database"
 	"simo/internal/jobs"
 	"simo/internal/middleware"
 	"simo/internal/models"
+	"simo/pkg/hash"
 	"simo/pkg/redis"
 )
 
@@ -32,8 +33,9 @@ func NewUserHandler() *UserHandler {
 
 // CompleteProfileRequest defines the structure for profile completion payload
 type CompleteProfileRequest struct {
-	WhatsApp string `json:"whatsapp" binding:"required"`
-	PhotoURL string `json:"photo_url" binding:"required"`
+	WhatsApp       string `json:"whatsapp" binding:"required"`
+	PhotoURL       string `json:"photo_url" binding:"required"`
+	ProgramStudiID *uint  `json:"program_studi_id" binding:"required"`
 }
 
 // CompleteProfile handles student completing their profile details
@@ -47,7 +49,7 @@ func (h *UserHandler) CompleteProfile(c *gin.Context) {
 
 	var req CompleteProfileRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload. whatsapp and photo_url are required."})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload. whatsapp, photo_url, and program_studi_id are required."})
 		return
 	}
 
@@ -55,6 +57,7 @@ func (h *UserHandler) CompleteProfile(c *gin.Context) {
 	if err := database.DB.Model(&models.User{}).Where("id = ?", userID).Updates(map[string]interface{}{
 		"whats_app":           req.WhatsApp,
 		"photo_url":           req.PhotoURL,
+		"program_studi_id":    req.ProgramStudiID,
 		"is_profile_complete": true,
 	}).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update profile"})
@@ -63,7 +66,7 @@ func (h *UserHandler) CompleteProfile(c *gin.Context) {
 
 	// 2. Fetch updated user details to regenerate token
 	var user models.User
-	if err := database.DB.Preload("Role").First(&user, userID).Error; err != nil {
+	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").First(&user, userID).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve updated user"})
 		return
 	}
@@ -83,6 +86,10 @@ func (h *UserHandler) CompleteProfile(c *gin.Context) {
 			"nim":                 user.NIM,
 			"name":                user.Name,
 			"role":                user.Role.Name,
+			"group_id":            user.GroupID,
+			"group":               user.Group,
+			"program_studi_id":    user.ProgramStudiID,
+			"program_studi":       user.ProgramStudi,
 			"is_first_login":      user.IsFirstLogin,
 			"is_profile_complete": user.IsProfileComplete,
 		},
@@ -181,7 +188,7 @@ func (h *UserHandler) ForceResetPassword(c *gin.Context) {
 	}
 
 	// 1. Hash new password
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+	hashedPassword, err := hash.HashPassword(req.NewPassword)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to encrypt password"})
 		return
@@ -189,7 +196,7 @@ func (h *UserHandler) ForceResetPassword(c *gin.Context) {
 
 	// 2. Update user password and flag
 	if err := database.DB.Model(&models.User{}).Where("id = ?", userID).Updates(map[string]interface{}{
-		"password":       string(hashedPassword),
+		"password":       hashedPassword,
 		"is_first_login": false,
 	}).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update password"})
@@ -198,7 +205,7 @@ func (h *UserHandler) ForceResetPassword(c *gin.Context) {
 
 	// 3. Fetch updated user details to regenerate token
 	var user models.User
-	if err := database.DB.Preload("Role").First(&user, userID).Error; err != nil {
+	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").First(&user, userID).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve updated user"})
 		return
 	}
@@ -218,6 +225,10 @@ func (h *UserHandler) ForceResetPassword(c *gin.Context) {
 			"nim":                 user.NIM,
 			"name":                user.Name,
 			"role":                user.Role.Name,
+			"group_id":            user.GroupID,
+			"group":               user.Group,
+			"program_studi_id":    user.ProgramStudiID,
+			"program_studi":       user.ProgramStudi,
 			"is_first_login":      user.IsFirstLogin,
 			"is_profile_complete": user.IsProfileComplete,
 		},
@@ -251,7 +262,7 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 	}
 
 	// 2. Hash password
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	hashedPassword, err := hash.HashPassword(req.Password)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to encrypt password"})
 		return
@@ -261,7 +272,7 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 	newUser := models.User{
 		NIM:               req.NIM,
 		Name:              req.Name,
-		Password:          string(hashedPassword),
+		Password:          hashedPassword,
 		RoleID:            req.RoleID,
 		GroupID:           req.GroupID,
 		ProgramStudiID:    req.ProgramStudiID,
@@ -305,7 +316,8 @@ func (h *UserHandler) GetUsers(c *gin.Context) {
 
 	// Count Total Rows matching criteria
 	var total int64
-	if err := query.Model(&models.User{}).Count(&total).Error; err != nil {
+	tx := query.Session(&gorm.Session{})
+	if err := tx.Model(&models.User{}).Count(&total).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to count users"})
 		return
 	}
@@ -446,12 +458,19 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 		}
 		nim := strings.TrimSpace(row[0])
 		name := strings.TrimSpace(row[1])
+
+		groupName := ""
+		if len(row) >= 3 {
+			groupName = strings.TrimSpace(row[2])
+		}
+
 		if nim == "" || name == "" {
 			continue
 		}
 		students = append(students, jobs.StudentRow{
-			NIM:  nim,
-			Name: name,
+			NIM:       nim,
+			Name:      name,
+			GroupName: groupName,
 		})
 	}
 
@@ -568,18 +587,53 @@ func (h *UserHandler) GetDashboardStats(c *gin.Context) {
 	var totalTasks int64
 	database.DB.Model(&models.Task{}).Count(&totalTasks)
 
-	// Submissions counts by status
-	var approvedCount int64
-	var pendingCount int64
-	var rejectedCount int64
-	var revisiCount int64
+	// Agregasi Submission Status demi mengurangi query count terpisah
+	type StatusCount struct {
+		Status string
+		Count  int64
+	}
+	var statusCounts []StatusCount
+	database.DB.Model(&models.Submission{}).Select("status, count(*) as count").Group("status").Scan(&statusCounts)
 
-	database.DB.Model(&models.Submission{}).Where("status = ?", "Approved").Count(&approvedCount)
-	database.DB.Model(&models.Submission{}).Where("status = ?", "Pending").Count(&pendingCount)
-	database.DB.Model(&models.Submission{}).Where("status = ?", "Rejected").Count(&rejectedCount)
-	database.DB.Model(&models.Submission{}).Where("status = ?", "Revisi").Count(&revisiCount)
+	var approvedCount, pendingCount, rejectedCount, revisiCount int64
+	for _, sc := range statusCounts {
+		switch sc.Status {
+		case "Approved":
+			approvedCount = sc.Count
+		case "Pending":
+			pendingCount = sc.Count
+		case "Rejected":
+			rejectedCount = sc.Count
+		case "Revisi":
+			revisiCount = sc.Count
+		}
+	}
 
-	// Calculate weekly trend (last 7 days)
+	// Agregasi weekly trend demi mengurangi query di dalam perulangan
+	type TrendRow struct {
+		DateStr string `gorm:"column:date_str"`
+		Status  string `gorm:"column:status"`
+		Count   int64  `gorm:"column:count"`
+	}
+	var trendRows []TrendRow
+	sevenDaysAgo := time.Now().AddDate(0, 0, -6)
+	startOfPeriod := time.Date(sevenDaysAgo.Year(), sevenDaysAgo.Month(), sevenDaysAgo.Day(), 0, 0, 0, 0, sevenDaysAgo.Location())
+
+	database.DB.Model(&models.Submission{}).
+		Select("TO_CHAR(created_at, 'YYYY-MM-DD') AS date_str, status, count(*) AS count").
+		Where("created_at >= ?", startOfPeriod).
+		Group("TO_CHAR(created_at, 'YYYY-MM-DD'), status").
+		Scan(&trendRows)
+
+	uploadedMap := make(map[string]int64)
+	approvedMap := make(map[string]int64)
+	for _, row := range trendRows {
+		uploadedMap[row.DateStr] += row.Count
+		if row.Status == "Approved" {
+			approvedMap[row.DateStr] += row.Count
+		}
+	}
+
 	var categories []string
 	var uploaded []int64
 	var approved []int64
@@ -597,22 +651,10 @@ func (h *UserHandler) GetDashboardStats(c *gin.Context) {
 	now := time.Now()
 	for i := 6; i >= 0; i-- {
 		d := now.AddDate(0, 0, -i)
-		startOfDay := time.Date(d.Year(), d.Month(), d.Day(), 0, 0, 0, 0, d.Location())
-		endOfDay := time.Date(d.Year(), d.Month(), d.Day(), 23, 59, 59, 999999999, d.Location())
-
 		categories = append(categories, daysIndo[d.Weekday()])
-
-		var upCount int64
-		database.DB.Model(&models.Submission{}).
-			Where("created_at >= ? AND created_at <= ?", startOfDay, endOfDay).
-			Count(&upCount)
-		uploaded = append(uploaded, upCount)
-
-		var appCount int64
-		database.DB.Model(&models.Submission{}).
-			Where("created_at >= ? AND created_at <= ? AND status = ?", startOfDay, endOfDay, "Approved").
-			Count(&appCount)
-		approved = append(approved, appCount)
+		ymd := d.Format("2006-01-02")
+		uploaded = append(uploaded, uploadedMap[ymd])
+		approved = append(approved, approvedMap[ymd])
 	}
 
 	// Calculate unique students who have submitted
@@ -625,10 +667,24 @@ func (h *UserHandler) GetDashboardStats(c *gin.Context) {
 		submissionRatio = (float64(studentsWithSubmissions) * 100.0) / float64(totalStudents)
 	}
 
+	// 1. Count completed profiles
+	var completedProfilesCount int64
+	if mhsRole.ID != 0 {
+		database.DB.Model(&models.User{}).Where("role_id = ? AND is_profile_complete = ?", mhsRole.ID, true).Count(&completedProfilesCount)
+	}
+
+	// 2. Count tasks ending today
+	var tasksEndingToday int64
+	todayStart := time.Now().Local().Truncate(24 * time.Hour)
+	todayEnd := todayStart.Add(24 * time.Hour)
+	database.DB.Model(&models.Task{}).Where("deadline >= ? AND deadline < ?", todayStart, todayEnd).Count(&tasksEndingToday)
+
 	// Combine stats into response map
 	stats := gin.H{
-		"total_students": totalStudents,
-		"total_tasks":    totalTasks,
+		"total_students":           totalStudents,
+		"total_tasks":              totalTasks,
+		"completed_profiles_count": completedProfilesCount,
+		"tasks_ending_today":       tasksEndingToday,
 		"submissions": gin.H{
 			"approved": approvedCount,
 			"pending":  pendingCount,
@@ -657,5 +713,79 @@ func (h *UserHandler) GetDashboardStats(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, stats)
+}
+
+// ChangePasswordRequest defines the structure for general password change payload
+type ChangePasswordRequest struct {
+	OldPassword     string `json:"old_password" binding:"required"`
+	NewPassword     string `json:"new_password" binding:"required,min=6"`
+	ConfirmPassword string `json:"confirm_password" binding:"required,eqfield=NewPassword"`
+}
+
+// ChangePassword handles voluntary or initial password changes for all authenticated roles (Admin, Siber, PK, Mahasiswa)
+func (h *UserHandler) ChangePassword(c *gin.Context) {
+	userIDVal, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		return
+	}
+	userID := userIDVal.(uint)
+
+	var req ChangePasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format request salah. new_password minimal 6 karakter dan confirm_password harus cocok."})
+		return
+	}
+
+	// 1. Fetch user to verify old password
+	var user models.User
+	if err := database.DB.Preload("Role").First(&user, userID).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengambil data user"})
+		return
+	}
+
+	// 2. Verify old password using pkg/hash
+	if !hash.VerifyPassword(req.OldPassword, user.Password) {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Password lama tidak cocok"})
+		return
+	}
+
+	// 3. Hash new password
+	hashedPassword, err := hash.HashPassword(req.NewPassword)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengenkripsi password baru"})
+		return
+	}
+
+	// 4. Update password and reset is_first_login
+	if err := database.DB.Model(&models.User{}).Where("id = ?", userID).Updates(map[string]interface{}{
+		"password":       hashedPassword,
+		"is_first_login": false,
+	}).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui password"})
+		return
+	}
+
+	// 5. Generate updated JWT token
+	token, err := middleware.GenerateToken(user.ID, user.NIM, user.Role.Name, false, user.IsProfileComplete)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to generate updated session token"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Password berhasil diperbarui",
+		"token":   token,
+	})
+}
+
+// GetGroupsList returns a list of all mentoring groups
+func (h *UserHandler) GetGroupsList(c *gin.Context) {
+	var list []models.Group
+	if err := database.DB.Order("name ASC").Find(&list).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve groups"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": list, "total": len(list)})
 }
 

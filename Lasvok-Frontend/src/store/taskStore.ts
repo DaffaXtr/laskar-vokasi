@@ -13,10 +13,10 @@ interface TaskState {
   // Actions
   fetchTasks: () => Promise<Task[]>;
   fetchTaskDetail: (id: string) => Promise<Task>;
-  
+
   // Alur Kritis Upload & Submit Tugas
   submitTask: (taskId: string, fileName: string, file: File) => Promise<Submission>;
-  
+
   // Siber & PK Actions
   fetchGroupSubmissions: (kelompokId?: string) => Promise<Submission[]>;
   gradeSubmission: (
@@ -25,9 +25,22 @@ interface TaskState {
     status: SubmissionStatus,
     feedback?: string
   ) => Promise<Submission>;
-  
+
   clearError: () => void;
 }
+
+const mapBackendSubmission = (sub: any): Submission => {
+  if (!sub) return sub;
+  return {
+    ...sub,
+    id: String(sub.id),
+    task_id: String(sub.task_id),
+    user_id: String(sub.user_id),
+    score: sub.grade !== undefined && sub.grade !== null ? Number(sub.grade) : undefined,
+    file_name: sub.file_name || (sub.file_url ? sub.file_url.split("/").pop()?.split("?")[0] : "file"),
+    submitted_at: sub.created_at || sub.submitted_at,
+  };
+};
 
 export const useTaskStore = create<TaskState>((set, get) => ({
   tasks: [],
@@ -39,9 +52,29 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   fetchTasks: async () => {
     set({ isLoading: true, error: null });
     try {
-      const response = await apiClient.get("/tasks");
-      const tasks = response.data.data as Task[];
-      set({ tasks, isLoading: false });
+      const response = await apiClient.get("/mhs/tasks");
+      const rawData = response.data;
+
+      const tasks: Task[] = [];
+      const submissions: Record<string, Submission> = {};
+
+      if (Array.isArray(rawData)) {
+        rawData.forEach((item: any) => {
+          if (item && item.task !== undefined && item.task !== null) {
+            tasks.push(item.task);
+            if (item.submission) {
+              submissions[String(item.task.id)] = mapBackendSubmission(item.submission);
+            }
+          } else if (item && item.id !== undefined) {
+            tasks.push(item);
+            if (item.submission) {
+              submissions[String(item.id)] = mapBackendSubmission(item.submission);
+            }
+          }
+        });
+      }
+
+      set({ tasks, submissions, isLoading: false });
       return tasks;
     } catch (err: any) {
       const msg = err.response?.data?.message || "Gagal memuat daftar tugas.";
@@ -53,8 +86,21 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   fetchTaskDetail: async (id) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await apiClient.get(`/tasks/${id}`);
-      const activeTask = response.data.data as Task;
+      const response = await apiClient.get(`/mhs/tasks/${id}`);
+      const data = response.data;
+      const activeTask = data.task || data;
+
+      if (data.submission) {
+        const mappedSub = mapBackendSubmission(data.submission);
+        set((state) => ({
+          submissions: {
+            ...state.submissions,
+            [id]: mappedSub,
+            [activeTask.id]: mappedSub
+          }
+        }));
+      }
+
       set({ activeTask, isLoading: false });
       return activeTask;
     } catch (err: any) {
@@ -67,29 +113,20 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   submitTask: async (taskId, fileName, file) => {
     set({ isLoading: true, error: null });
     try {
-      // 1. Dapatkan Pre-signed URL dari backend
-      const presignedRes = await apiClient.post(`/tasks/${taskId}/presigned-url`, {
-        file_name: fileName,
-        file_type: file.type,
-      });
-      
-      const { upload_url, file_url } = presignedRes.data.data;
+      // Direct Multipart Upload to Backend Proxy Endpoint
+      const formData = new FormData();
+      formData.append("task_id", taskId);
+      formData.append("file", file);
 
-      // 2. Upload file langsung dari client ke Object Storage (S3/R2/Spaces)
-      // Gunakan instance Axios polosan (tanpa header Authorization JWT kita)
-      await axios.put(upload_url, file, {
+      const submissionRes = await apiClient.post("/mhs/submissions/direct", formData, {
         headers: {
-          "Content-Type": file.type,
+          "Content-Type": "multipart/form-data",
         },
       });
 
-      // 3. Daftarkan metadata upload ke Backend SIMO
-      const submissionRes = await apiClient.post(`/tasks/${taskId}/submit`, {
-        file_name: fileName,
-        file_url: file_url, // URL publik/privat file di S3
-      });
-
-      const submission = submissionRes.data.data as Submission;
+      // Backend returns { message, submission }
+      const rawSubmission = submissionRes.data.submission;
+      const submission = mapBackendSubmission(rawSubmission);
 
       // Update state local
       set((state) => ({
@@ -108,12 +145,14 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     }
   },
 
-  fetchGroupSubmissions: async (kelompokId) => {
+  fetchGroupSubmissions: async (taskId) => {
     set({ isLoading: true, error: null });
     try {
-      const url = kelompokId ? `/submissions?kelompok_id=${kelompokId}` : "/submissions";
-      const response = await apiClient.get(url);
-      const list = response.data.data as Submission[];
+      const response = await apiClient.get("/siber/submissions", {
+        params: taskId ? { task_id: taskId } : undefined,
+      });
+      const rawData = Array.isArray(response.data) ? response.data : (response.data.data || []);
+      const list = rawData.map(mapBackendSubmission);
       set({ isLoading: false });
       return list;
     } catch (err: any) {
@@ -126,13 +165,14 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   gradeSubmission: async (submissionId, score, status, feedback) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await apiClient.post(`/submissions/${submissionId}/grade`, {
-        score,
+      const response = await apiClient.post(`/siber/submissions/${submissionId}/grade`, {
+        grade: score,
         status,
         feedback,
       });
-      const updatedSubmission = response.data.data as Submission;
-      
+      const rawSubmission = response.data.submission;
+      const updatedSubmission = mapBackendSubmission(rawSubmission);
+
       // Update state submissions lokal jika ada
       set((state) => {
         const newSubmissions = { ...state.submissions };

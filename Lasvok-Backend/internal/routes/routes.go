@@ -1,6 +1,8 @@
 package routes
 
 import (
+	"time"
+
 	"github.com/gin-gonic/gin"
 	"simo/internal/handlers"
 	"simo/internal/middleware"
@@ -22,16 +24,20 @@ func SetupRoutes(r *gin.Engine) {
 	// 1. PUBLIC AUTH ROUTE
 	auth := api.Group("/auth")
 	{
-		auth.POST("/login", authHandler.Login)
+		auth.POST("/login", middleware.RateLimit(30, time.Minute, "login"), authHandler.Login)
+		auth.POST("/refresh", middleware.RateLimit(20, time.Minute, "refresh"), authHandler.RefreshToken)
 	}
+
 
 	// 2. JWT PROTECTED SHARED ROUTES
 	protected := api.Group("")
 	protected.Use(middleware.JWTMiddleware())
 	{
 		protected.POST("/auth/logout", authHandler.Logout)
+		protected.POST("/auth/change-password", middleware.RateLimit(10, time.Minute, "change-password"), userHandler.ChangePassword)
 		protected.GET("/announcements", announcementHandler.GetAnnouncements)
 		protected.PUT("/profile", userHandler.UpdateProfile)
+		protected.GET("/program-studi", programStudiHandler.GetProgramStudiList)
 	}
 
 	// 3. MAHASISWA (STUDENT) SPECIFIC ENDPOINTS
@@ -42,6 +48,8 @@ func SetupRoutes(r *gin.Engine) {
 		mhs.POST("/complete-profile", userHandler.CompleteProfile)
 		mhs.POST("/submissions/upload-url", submissionHandler.RequestUploadURL)
 		mhs.POST("/submissions", submissionHandler.SubmitTask)
+		mhs.POST("/submissions/direct", submissionHandler.UploadTaskDirect)
+		mhs.GET("/program-studi", programStudiHandler.GetProgramStudiList)
 	}
 
 	// Dynamic shared Task viewing endpoints (Mhs, Admin, Siber, PK)
@@ -62,6 +70,7 @@ func SetupRoutes(r *gin.Engine) {
 		admin.DELETE("/users/:id", userHandler.DeleteUser)
 		admin.POST("/users/bulk-import", userHandler.BulkImport)
 		admin.GET("/users/export-credentials", userHandler.ExportCredentials)
+		admin.GET("/groups", userHandler.GetGroupsList)
 		admin.GET("/stats", userHandler.GetDashboardStats)
 		admin.POST("/tasks", taskHandler.CreateTask)
 		admin.PUT("/tasks/:id", taskHandler.UpdateTask)

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSidebar } from "@/context/SidebarContext";
 import UserDropdown from "@/components/header/UserDropdown";
@@ -18,7 +18,6 @@ const CloseIcon = () => (
 
 const AppHeader: React.FC = () => {
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleToggle = () => {
@@ -41,64 +40,38 @@ const AppHeader: React.FC = () => {
   }, []);
 
   return (
-    <header className="sticky top-0 flex w-full bg-white border-gray-200 z-40 dark:border-gray-800 dark:bg-gray-900 lg:border-b">
-      <div className="flex flex-col items-center justify-between grow lg:flex-row lg:px-6">
-        {/* Top bar: toggle + logo (mobile) + action dots */}
-        <div className="flex items-center justify-between w-full gap-2 px-3 py-3 border-b border-gray-200 dark:border-gray-800 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4">
+    <header className="sticky top-0 flex flex-col w-full z-40">
+      {/* Main Topbar Row */}
+      <div className="flex w-full relative z-40 theme-header">
+        {/* Gold corner brackets */}
+        <div className="topbar-corner topbar-corner-right" />
+
+        {/* Single flex row for all screen sizes */}
+        <div className="flex items-center justify-between grow z-10 w-full px-3 py-3 lg:px-6 lg:py-0 lg:h-full gap-2">
           {/* Sidebar toggle */}
           <button
-            className="flex items-center justify-center w-10 h-10 text-gray-500 border-gray-200 rounded-lg z-40 dark:border-gray-800 lg:flex dark:text-gray-400 lg:h-11 lg:w-11 lg:border hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+            className="flex items-center justify-center w-10 h-10 text-spartan-cream border-spartan-outline rounded-lg z-40 lg:h-11 lg:w-11 lg:border hover:bg-spartan-wood/40 transition shrink-0"
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
           >
             {isMobileOpen ? <CloseIcon /> : <HamburgerIcon />}
           </button>
 
-          {/* Mobile logo */}
-          <Link href="/" className="lg:hidden flex items-center gap-1.5">
-            <span className="h-6 w-6 bg-brand-500 rounded flex items-center justify-center text-white font-bold text-xs">S</span>
-            <span className="text-sm font-semibold text-gray-800 dark:text-white">SIMO Lasvok</span>
-          </Link>
+          {/* Spacer — fills space between hamburger and user dropdown on mobile */}
+          <div className="flex-1 lg:hidden" />
 
-          {/* Mobile dots / extra menu */}
-          <button
-            onClick={() => setIsMenuOpen((v) => !v)}
-            className="flex items-center justify-center w-10 h-10 text-gray-700 rounded-lg z-40 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 lg:hidden transition"
-            aria-label="Open menu"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path fillRule="evenodd" clipRule="evenodd" d="M5.99902 10.4951C6.82745 10.4951 7.49902 11.1667 7.49902 11.9951V12.0051C7.49902 12.8335 6.82745 13.5051 5.99902 13.5051C5.1706 13.5051 4.49902 12.8335 4.49902 12.0051V11.9951C4.49902 11.1667 5.1706 10.4951 5.99902 10.4951ZM17.999 10.4951C18.8275 10.4951 19.499 11.1667 19.499 11.9951V12.0051C19.499 12.8335 18.8275 13.5051 17.999 13.5051C17.1706 13.5051 16.499 12.8335 16.499 12.0051V11.9951C16.499 11.1667 17.1706 10.4951 17.999 10.4951ZM13.499 11.9951C13.499 11.1667 12.8275 10.4951 11.999 10.4951C11.1706 10.4951 10.499 11.1667 10.499 11.9951V12.0051C10.499 12.8335 11.1706 13.5051 11.999 13.5051C12.8275 13.5051 13.499 12.8335 13.499 12.0051V11.9951Z" fill="currentColor" />
-            </svg>
-          </button>
-
-          {/* Search bar (desktop) */}
-          <div className="hidden lg:block ml-2">
-            <div className="relative">
-              <span className="absolute -translate-y-1/2 left-4 top-1/2 pointer-events-none">
-                <svg className="fill-gray-500 dark:fill-gray-400" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path fillRule="evenodd" clipRule="evenodd" d="M3.04175 9.37363C3.04175 5.87693 5.87711 3.04199 9.37508 3.04199C12.8731 3.04199 15.7084 5.87693 15.7084 9.37363C15.7084 12.8703 12.8731 15.7053 9.37508 15.7053C5.87711 15.7053 3.04175 12.8703 3.04175 9.37363ZM9.37508 1.54199C5.04902 1.54199 1.54175 5.04817 1.54175 9.37363C1.54175 13.6991 5.04902 17.2053 9.37508 17.2053C11.2674 17.2053 13.003 16.5344 14.357 15.4176L17.177 18.238C17.4699 18.5309 17.9448 18.5309 18.2377 18.238C18.5306 17.9451 18.5306 17.4703 18.2377 17.1774L15.418 14.3573C16.5365 13.0033 17.2084 11.2669 17.2084 9.37363C17.2084 5.04817 13.7011 1.54199 9.37508 1.54199Z" fill="" />
-                </svg>
-              </span>
-              <input
-                ref={inputRef}
-                type="text"
-                placeholder="Cari atau ketik perintah..."
-                className="h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pl-12 pr-14 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-800 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 xl:w-[430px]"
-              />
-              <button className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs text-gray-500 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400">
-                <span>⌘</span><span>K</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Right area: user dropdown */}
-        <div className={`${isMenuOpen ? "flex" : "hidden"} items-center justify-between w-full gap-4 px-5 py-4 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:shadow-none`}>
-          <div className="flex items-center gap-4">
+          {/* User dropdown — always visible on both mobile and desktop */}
+          <div className="flex items-center gap-4 shrink-0">
             <UserDropdown />
           </div>
         </div>
       </div>
+
+      {/* Repeating Greek key ornament at bottom of the header */}
+      <div
+        className="w-full h-[34px] greek-pattern-bg shadow-md z-30"
+        style={{ backgroundColor: "#1D0F03" }}
+      />
     </header>
   );
 };

@@ -5,6 +5,7 @@ import GroupProgressCard from "@/components/dashboard/pk/GroupProgressCard";
 import GroupProgressTable from "@/components/dashboard/pk/GroupProgressTable";
 import { getGroupProgress } from "@/lib/api/services";
 import { useAuthStore } from "@/store/authStore";
+import { StudentProgress } from "@/lib/api/types";
 
 const STATUS_CLASS: Record<string, string> = {
     Approved: "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/30 dark:text-success-400",
@@ -16,10 +17,12 @@ const STATUS_CLASS: Record<string, string> = {
 
 export default function PkDashboardPage() {
     const { user } = useAuthStore();
-    const [students, setStudents] = useState<any[]>([]);
+    const [students, setStudents] = useState<StudentProgress[]>([]);
     const [loading, setLoading] = useState(true);
+    const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
+        setMounted(true);
         const fetchProgress = async () => {
             setLoading(true);
             try {
@@ -34,7 +37,11 @@ export default function PkDashboardPage() {
         fetchProgress();
     }, []);
 
-    const groupName = (user as any)?.group?.name ?? "-";
+    if (!mounted) {
+        return null;
+    }
+
+    const groupName = user?.group?.name ?? "-";
 
     const groupStats = {
         groupName,

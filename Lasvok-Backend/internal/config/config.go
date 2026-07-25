@@ -31,8 +31,11 @@ type Config struct {
 	S3Bucket    string
 	S3UseSSL    bool
 
-	JWTSecret      string
-	JWTExpiryHours int
+	JWTSecret             string
+	JWTExpiryHours        int
+	JWTRefreshExpiryDays  int
+
+	RecaptchaSecret string
 }
 
 // AppConfig is the global configuration instance
@@ -62,8 +65,10 @@ func LoadConfig() *Config {
 		S3Region:       getEnv("S3_REGION", ""),
 		S3Bucket:       getEnv("S3_BUCKET", ""),
 		S3UseSSL:       getEnvAsBool("S3_USE_SSL", true),
-		JWTSecret:      getEnv("JWT_SECRET", "default_secret_key"),
-		JWTExpiryHours: getEnvAsInt("JWT_EXPIRY_HOURS", 24),
+		JWTSecret:            getEnv("JWT_SECRET", "default_secret_key"),
+		JWTExpiryHours:       getEnvAsInt("JWT_EXPIRY_HOURS", 24),
+		JWTRefreshExpiryDays: getEnvAsInt("JWT_REFRESH_EXPIRY_DAYS", 7),
+		RecaptchaSecret:      getEnv("RECAPTCHA_SECRET", ""),
 	}
 
 	return AppConfig

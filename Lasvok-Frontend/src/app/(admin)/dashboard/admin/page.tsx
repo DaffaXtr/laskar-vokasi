@@ -38,13 +38,28 @@ export default function AdminDashboardPage() {
     const metricsStats = stats
         ? {
             totalStudents: stats.total_students,
+            totalStudentsSubtext: `${stats.completed_profiles_count ?? 0} dari ${stats.total_students} profil lengkap`,
             activeTasks: stats.total_tasks,
+            activeTasksSubtext: `${stats.tasks_ending_today ?? 0} tugas berakhir hari ini`,
             submissionRate: stats.total_students
                 ? ((stats.submissions.approved / Math.max(stats.total_students, 1)) * 100).toFixed(1) + "%"
                 : "0%",
+            submissionRateSubtext: `${stats.submissions.approved} submisi disetujui`,
             pendingSiber: stats.submissions.pending,
+            pendingSiberSubtext: stats.submissions.pending > 0
+                ? `${stats.submissions.pending} submisi butuh validasi`
+                : "Semua submisi bersih",
         }
-        : { totalStudents: 0, activeTasks: 0, submissionRate: "0%", pendingSiber: 0 };
+        : {
+            totalStudents: 0,
+            totalStudentsSubtext: "0 dari 0 profil lengkap",
+            activeTasks: 0,
+            activeTasksSubtext: "0 tugas berakhir hari ini",
+            submissionRate: "0%",
+            submissionRateSubtext: "0 submisi disetujui",
+            pendingSiber: 0,
+            pendingSiberSubtext: "Semua submisi bersih",
+        };
 
     if (!mounted) {
         return <div className="text-brand-500 text-theme-sm animate-pulse py-6">Memuat dashboard...</div>;
@@ -53,13 +68,15 @@ export default function AdminDashboardPage() {
     return (
         <div className="space-y-6">
             {/* Greetings banner */}
-            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs">
-                <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">
-                    Panel Administrator SIMO
-                </h1>
-                <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1 max-w-xl">
-                    Selamat datang, {user?.name || "Admin"}. Kelola data ospek, mahasiswa, kelompok, dan verifikasi berkas secara terpusat.
-                </p>
+            <div className="relative overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs flex items-center justify-between">
+                <div className="relative z-10 max-w-xl">
+                    <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">
+                        Panel Administrator SIMO
+                    </h1>
+                    <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">
+                        Selamat datang, {user?.name || "Admin"}. Kelola data ospek, mahasiswa, kelompok, dan verifikasi berkas secara terpusat.
+                    </p>
+                </div>
             </div>
 
             {/* Stats Cards Grid */}
@@ -82,7 +99,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 {/* Right Side: Recent Activities (2/5 width) */}
-                <div className="lg:col-span-2 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
+                <div className="lg:col-span-2 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
                     <h2 className="text-theme-xl font-semibold text-gray-800 dark:text-white/90">Aktivitas Terkini</h2>
                     {loading ? (
                         <div className="space-y-2">

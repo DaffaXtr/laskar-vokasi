@@ -83,7 +83,7 @@ func JWTMiddleware() gin.HandlerFunc {
 	}
 }
 
-// GenerateToken creates a new JWT token for a user
+// GenerateToken creates a new JWT access token for a user
 func GenerateToken(userID uint, nim string, roleName string, isFirstLogin bool, isProfileComplete bool) (string, error) {
 	cfg := config.AppConfig
 	expiryDuration := time.Duration(cfg.JWTExpiryHours) * time.Hour
@@ -97,6 +97,7 @@ func GenerateToken(userID uint, nim string, roleName string, isFirstLogin bool, 
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(expiryDuration)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			Subject:   fmt.Sprintf("%d", userID),
 		},
 	}
 
@@ -108,4 +109,45 @@ func GenerateToken(userID uint, nim string, roleName string, isFirstLogin bool, 
 
 	return tokenString, nil
 }
+
+// RefreshClaims defines minimal claims stored inside a refresh token
+type RefreshClaims struct {
+	UserID uint `json:"user_id"`
+	jwt.RegisteredClaims
+}
+
+// GenerateRefreshToken creates a long-lived JWT refresh token for a user.
+// The raw token string is also stored in Redis so it can be revoked on logout.
+func GenerateRefreshToken(userID uint) (string, error) {
+	cfg := config.AppConfig
+	expiryDuration := time.Duration(cfg.JWTRefreshExpiryDays) * 24 * time.Hour
+
+	claims := &RefreshClaims{
+		UserID: userID,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(expiryDuration)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			Subject:   fmt.Sprintf("%d", userID),
+		},
+	}
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return token.SignedString([]byte(cfg.JWTSecret))
+}
+
+// ParseRefreshToken validates and parses a refresh token string into RefreshClaims.
+func ParseRefreshToken(tokenString string) (*RefreshClaims, error) {
+	claims := &RefreshClaims{}
+	token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
+		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
+		}
+		return []byte(config.AppConfig.JWTSecret), nil
+	})
+	if err != nil || !token.Valid {
+		return nil, fmt.Errorf("invalid or expired refresh token")
+	}
+	return claims, nil
+}
+
 

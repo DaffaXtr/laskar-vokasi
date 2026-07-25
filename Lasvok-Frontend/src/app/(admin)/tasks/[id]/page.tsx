@@ -14,6 +14,7 @@ export default function TaskDetailPage() {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [uploadStatus, setUploadStatus] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [showResubmitForm, setShowResubmitForm] = useState(false);
 
     useEffect(() => {
         if (id) fetchTaskDetail(id).catch(() => { });
@@ -36,6 +37,7 @@ export default function TaskDetailPage() {
             await submitTask(id, selectedFile.name, selectedFile);
             setUploadStatus("Tugas berhasil terunggah!");
             setSelectedFile(null);
+            setShowResubmitForm(false);
         } catch (err: any) {
             setUploadStatus(`Gagal mengunggah: ${err.message || "Terdapat kesalahan koneksi."}`);
         } finally {
@@ -89,11 +91,11 @@ export default function TaskDetailPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 {/* Left: Task Info (2/3) */}
                 <div className="lg:col-span-2 space-y-5">
-                    <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
+                    <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
                         <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">
                             {activeTask.title}
                         </h1>
-                        <div className="flex items-center gap-4 text-theme-xs text-gray-400">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-theme-xs text-gray-400">
                             <div>
                                 <span className="font-medium block text-gray-400 uppercase text-[10px] tracking-wider">
                                     Tenggat Waktu
@@ -105,7 +107,7 @@ export default function TaskDetailPage() {
                                     })}
                                 </span>
                             </div>
-                            <div className="h-6 w-px bg-gray-200 dark:bg-gray-700" />
+                            <div className="hidden sm:block h-6 w-px bg-gray-200 dark:bg-gray-700" />
                             <div>
                                 <span className="font-medium block text-gray-400 uppercase text-[10px] tracking-wider">
                                     Tipe Pengumpulan
@@ -119,7 +121,7 @@ export default function TaskDetailPage() {
                             <span className="font-medium block text-gray-400 uppercase text-[10px] tracking-wider mb-2">
                                 Instruksi Tugas
                             </span>
-                            <div className="text-theme-sm text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
+                            <div className="text-theme-sm text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap break-words">
                                 {activeTask.description}
                             </div>
                         </div>
@@ -127,7 +129,7 @@ export default function TaskDetailPage() {
 
                     {/* Attachments */}
                     {activeTask.attachments && activeTask.attachments.length > 0 && (
-                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs space-y-3">
+                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs space-y-3">
                             <h3 className="font-medium text-theme-sm text-gray-800 dark:text-white/90">
                                 Unduhan Lampiran Tugas
                             </h3>
@@ -172,14 +174,14 @@ export default function TaskDetailPage() {
 
                 {/* Right: Upload (1/3) */}
                 <div className="space-y-5">
-                    {submission ? (
-                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
+                    {submission && !showResubmitForm ? (
+                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
                             <h3 className="font-semibold text-theme-sm text-gray-800 dark:text-white/90">
                                 Status Pengumpulan
                             </h3>
                             <div className="p-4 border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/30 rounded-xl space-y-3">
                                 <div>
-                                    <span className="text-[10px] uppercase font-medium text-gray-400 block font-semibold leading-normal">
+                                    <span className="text-[10px] uppercase text-gray-400 block font-semibold leading-normal">
                                         Status Validasi
                                     </span>
                                     <span
@@ -192,7 +194,7 @@ export default function TaskDetailPage() {
                                 </div>
                                 {submission.score !== undefined && submission.score !== null && (
                                     <div>
-                                        <span className="text-[10px] uppercase font-medium text-gray-400 block font-semibold leading-normal">
+                                        <span className="text-[10px] uppercase text-gray-400 block font-semibold leading-normal">
                                             Nilai Tugas
                                         </span>
                                         <span className="text-title-sm font-bold text-brand-500 dark:text-brand-400 mt-1 block">
@@ -201,7 +203,7 @@ export default function TaskDetailPage() {
                                     </div>
                                 )}
                                 <div>
-                                    <span className="text-[10px] uppercase font-medium text-gray-400 block font-semibold leading-normal">
+                                    <span className="text-[10px] uppercase text-gray-400 block font-semibold leading-normal">
                                         Berkas Dikirim
                                     </span>
                                     <a
@@ -215,7 +217,7 @@ export default function TaskDetailPage() {
                                 </div>
                                 {submission.feedback && (
                                     <div className="pt-2.5 border-t border-gray-100 dark:border-gray-800/80">
-                                        <span className="text-[10px] uppercase font-medium text-gray-400 block font-semibold leading-normal">
+                                        <span className="text-[10px] uppercase text-gray-400 block font-semibold leading-normal">
                                             Catatan Penilai
                                         </span>
                                         <p className="text-theme-xs text-gray-500 dark:text-gray-400 italic mt-1 leading-relaxed">
@@ -229,6 +231,7 @@ export default function TaskDetailPage() {
                                     onClick={() => {
                                         setUploadStatus(null);
                                         setSelectedFile(null);
+                                        setShowResubmitForm(true);
                                     }}
                                     className="w-full py-2 px-4 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-650 dark:text-gray-300 text-theme-xs font-medium rounded-xl transition"
                                 >
@@ -237,7 +240,7 @@ export default function TaskDetailPage() {
                             )}
                         </div>
                     ) : (
-                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
+                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
                             <h3 className="font-semibold text-theme-sm text-gray-800 dark:text-white/90">
                                 Unggah Tugas Anda
                             </h3>
@@ -249,11 +252,38 @@ export default function TaskDetailPage() {
                                     isLoading={isSubmitting}
                                 />
                                 {selectedFile && !isSubmitting && (
+                                    <div className="space-y-2">
+                                        <button
+                                            type="submit"
+                                            className="w-full py-2.5 px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-semibold rounded-xl shadow-theme-xs transition"
+                                        >
+                                            Kirim Berkas Sekarang
+                                        </button>
+                                        {submission && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setShowResubmitForm(false);
+                                                    setSelectedFile(null);
+                                                    setUploadStatus(null);
+                                                }}
+                                                className="w-full py-2 px-4 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-650 dark:text-gray-300 text-theme-xs font-medium rounded-xl transition"
+                                            >
+                                                Batal
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+                                {!selectedFile && submission && (
                                     <button
-                                        type="submit"
-                                        className="w-full py-2.5 px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-semibold rounded-xl shadow-theme-xs transition"
+                                        type="button"
+                                        onClick={() => {
+                                            setShowResubmitForm(false);
+                                            setUploadStatus(null);
+                                        }}
+                                        className="w-full py-2 px-4 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-650 dark:text-gray-300 text-theme-xs font-medium rounded-xl transition"
                                     >
-                                        Kirim Berkas Sekarang
+                                        Kembali
                                     </button>
                                 )}
                             </form>

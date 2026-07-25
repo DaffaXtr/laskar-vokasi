@@ -60,7 +60,7 @@ export default function StudentDashboardPage() {
     return (
         <div className="space-y-6">
             {/* Header Profile Greeting */}
-            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs">
+            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">
@@ -85,7 +85,7 @@ export default function StudentDashboardPage() {
             {/* Main Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
                 {/* Left: Task Timeline */}
-                <div className="lg:col-span-3 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs flex flex-col justify-between">
+                <div className="lg:col-span-3 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs flex flex-col justify-between">
                     <div>
                         <h2 className="text-theme-xl font-semibold text-gray-800 dark:text-white/90 mb-5">Daftar Tugas</h2>
                         {loading ? (
@@ -137,7 +137,7 @@ export default function StudentDashboardPage() {
                 {/* Right: Announcements */}
                 <div className="lg:col-span-2">
                     {loading ? (
-                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 space-y-3">
+                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 space-y-3">
                             {[...Array(3)].map((_, i) => (
                                 <div key={i} className="h-16 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse" />
                             ))}

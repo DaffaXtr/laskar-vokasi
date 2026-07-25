@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
@@ -8,8 +8,8 @@ import InputField from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import Checkbox from "@/components/form/input/Checkbox";
-import DevBypassPanel from "@/components/auth/DevBypassPanel";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
+import ReCAPTCHA from "react-google-recaptcha";
 
 export default function SignInForm() {
     const { isAuthenticated, user, login, isLoading, error: apiError, clearError } = useAuthStore();
@@ -21,6 +21,9 @@ export default function SignInForm() {
     const [isChecked, setIsChecked] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
     const [isLocalLoading, setIsLocalLoading] = useState(false);
+    const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+
+    const recaptchaRef = useRef<ReCAPTCHA>(null);
 
     useEffect(() => {
         if (isAuthenticated && user) {
@@ -41,6 +44,7 @@ export default function SignInForm() {
         e.preventDefault();
         clearError();
         setValidationError(null);
+
         if (!nim.trim()) {
             setValidationError("NIM / Nomor Identitas wajib diisi.");
             return;
@@ -49,9 +53,14 @@ export default function SignInForm() {
             setValidationError("Kata sandi harus minimal 4 karakter.");
             return;
         }
+        if (!captchaToken) {
+            setValidationError("Harap selesaikan verifikasi CAPTCHA terlebih dahulu.");
+            return;
+        }
+
         setIsLocalLoading(true);
         try {
-            const res = await login(nim.trim(), password);
+            const res = await login(nim.trim(), password, captchaToken);
             const roleName = typeof res.user.role === "object" ? res.user.role.name : res.user.role;
             let dest = "/dashboard/mahasiswa";
             if (roleName === "Admin") dest = "/dashboard/admin";
@@ -64,22 +73,17 @@ export default function SignInForm() {
             window.location.href = dest;
         } catch (err: any) {
             console.warn("API Error:", err.message);
+            // Reset CAPTCHA widget on failed login so user must solve it again
+            recaptchaRef.current?.reset();
+            setCaptchaToken(null);
         } finally {
             setIsLocalLoading(false);
         }
     };
 
-    const handleBypassStart = () => {
-        setIsLocalLoading(true);
-    };
-
-    const handleBypassEnd = (dest: string) => {
-        window.location.href = dest;
-    };
-
     return (
-        <div className="flex flex-col flex-1 lg:w-1/2 w-full">
-            <div className="w-full max-w-md sm:pt-10 mx-auto mb-5">
+        <div className="flex flex-col flex-1 w-full max-w-md mx-auto">
+            <div className="w-full sm:pt-10 mb-5">
                 <Link
                     href="/"
                     className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 gap-2"
@@ -138,6 +142,23 @@ export default function SignInForm() {
                                     </div>
                                 </div>
 
+                                {/* reCAPTCHA v2 Checkbox Widget */}
+                                <div className="flex justify-center py-1">
+                                    <ReCAPTCHA
+                                        ref={recaptchaRef}
+                                        sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? ""}
+                                        onChange={(token) => {
+                                            setCaptchaToken(token);
+                                            if (token) setValidationError(null);
+                                        }}
+                                        onExpired={() => setCaptchaToken(null)}
+                                        onError={() => {
+                                            setCaptchaToken(null);
+                                            setValidationError("Gagal memuat CAPTCHA. Periksa koneksi internet Anda.");
+                                        }}
+                                    />
+                                </div>
+
                                 {(validationError || apiError) && (
                                     <div className="text-theme-xs font-medium text-error-700 dark:text-error-400 bg-error-50 dark:bg-error-500/10 border border-error-200 dark:border-error-500/20 p-3 rounded-xl">
                                         {validationError || apiError}
@@ -153,7 +174,11 @@ export default function SignInForm() {
                                     </div>
                                 </div>
                                 <div>
-                                    <Button className="w-full" size="sm" disabled={isLoading || isLocalLoading}>
+                                    <Button
+                                        className="w-full"
+                                        size="sm"
+                                        disabled={isLoading || isLocalLoading || !captchaToken}
+                                    >
                                         {isLoading || isLocalLoading ? (
                                             <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                                         ) : (
@@ -163,10 +188,6 @@ export default function SignInForm() {
                                 </div>
                             </div>
                         </form>
-
-                        <div className="mt-5">
-                            <DevBypassPanel onBypassStart={handleBypassStart} onBypassEnd={handleBypassEnd} />
-                        </div>
                     </div>
                 </div>
             </div>

@@ -103,44 +103,47 @@ export default function SettingsPage() {
                 <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Kelola data profil pribadi Anda, preferensi aplikasi, dan sinkronisasi.</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+            <div className="flex flex-col md:grid md:grid-cols-3 gap-6 items-start">
                 {/* Left: User Card Profile Info */}
-                <div className="md:col-span-1 border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 rounded-2xl shadow-theme-xs text-center space-y-4">
-                    <div className="relative group h-24 w-24 rounded-full overflow-hidden mx-auto border-2 border-brand-100 dark:border-brand-500/20 cursor-pointer">
-                        {photoPreview ? (
-                            <img src={photoPreview} alt="Profile Photo Preview" className="h-full w-full object-cover" />
-                        ) : (
-                            <div className="h-full w-full bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center text-title-lg font-bold">
-                                {name ? name.charAt(0).toUpperCase() : "U"}
+                <div className="md:col-span-1 border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 rounded-2xl shadow-theme-xs w-full">
+                    {/* Mobile: horizontal layout | Desktop: vertical centered */}
+                    <div className="flex flex-row items-center gap-5 md:flex-col md:items-center md:text-center md:space-y-4">
+                        <div className="relative group h-20 w-20 md:h-24 md:w-24 rounded-full overflow-hidden border-2 border-brand-100 dark:border-brand-500/20 cursor-pointer shrink-0">
+                            {photoPreview ? (
+                                <img src={photoPreview} alt="Profile Photo Preview" className="h-full w-full object-cover" />
+                            ) : (
+                                <div className="h-full w-full bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center text-title-lg font-bold">
+                                    {name ? name.charAt(0).toUpperCase() : "U"}
+                                </div>
+                            )}
+                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-[10px] font-medium text-white gap-1 select-none">
+                                <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                Ganti Foto
                             </div>
-                        )}
-                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-[10px] font-medium text-white gap-1 select-none">
-                            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                            Ganti Foto
+                            <input
+                                type="file"
+                                id="profile-photo-upload"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={handleFileChange}
+                            />
+                            <label htmlFor="profile-photo-upload" className="absolute inset-0 cursor-pointer" />
                         </div>
-                        <input
-                            type="file"
-                            id="profile-photo-upload"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={handleFileChange}
-                        />
-                        <label htmlFor="profile-photo-upload" className="absolute inset-0 cursor-pointer" />
-                    </div>
-                    <div>
-                        <h3 className="font-semibold text-theme-lg text-gray-800 dark:text-white/90">{user?.name || "Pengguna SIMO"}</h3>
-                        <span className="text-[11px] font-mono text-gray-400 dark:text-gray-505 block mt-0.5">{user?.nim || "-"}</span>
-                    </div>
-                    <div className="inline-block text-[10px] font-bold uppercase tracking-wider bg-brand-50 border border-brand-100 text-brand-600 dark:bg-brand-500/10 dark:border-brand-500/20 dark:text-brand-400 px-3 py-1 rounded-full">
-                        Peran: {typeof user?.role === 'object' ? user.role.name : user?.role || "Mahasiswa"}
+                        <div className="flex-1 min-w-0">
+                            <h3 className="font-semibold text-theme-lg text-gray-800 dark:text-white/90 truncate">{user?.name || "Pengguna SIMO"}</h3>
+                            <span className="text-[11px] font-mono text-gray-400 dark:text-gray-505 block mt-0.5">{user?.nim || "-"}</span>
+                            <div className="inline-block mt-2 text-[10px] font-bold uppercase tracking-wider bg-brand-50 border border-brand-100 text-brand-600 dark:bg-brand-500/10 dark:border-brand-500/20 dark:text-brand-400 px-3 py-1 rounded-full">
+                                Peran: {typeof user?.role === 'object' ? user.role.name : user?.role || "Mahasiswa"}
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 {/* Right: Settings Form */}
-                <div className="md:col-span-2 border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 rounded-2xl shadow-theme-xs space-y-5">
+                <div className="md:col-span-2 border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 rounded-2xl shadow-theme-xs space-y-5">
                     <h3 className="font-semibold text-theme-xl text-gray-800 dark:text-white/90 border-b border-gray-100 dark:border-gray-800 pb-3">Informasi Identitas</h3>
                     <form onSubmit={handleSave} className="space-y-4">
                         <div className="space-y-1.5">
@@ -150,7 +153,7 @@ export default function SettingsPage() {
                                 required
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-250 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-250 focus:outline-none focus:ring-1 focus:ring-brand-500"
                             />
                         </div>
                         <div className="space-y-1.5">
@@ -159,7 +162,7 @@ export default function SettingsPage() {
                                 type="text"
                                 value={whatsapp}
                                 onChange={(e) => setWhatsapp(e.target.value)}
-                                className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-250 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-250 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 placeholder="Cth: 08123456789"
                             />
                         </div>
