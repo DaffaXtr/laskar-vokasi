@@ -126,7 +126,7 @@ export default function SiberDashboardPage() {
             </div>
 
             {/* Filter controls panel */}
-            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 bg-white dark:bg-white/3 border border-gray-200 dark:border-gray-800 p-4 rounded-2xl shadow-theme-xs">
+            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 bg-gray-25 dark:bg-white/3 border border-gray-200 dark:border-gray-800 p-4 rounded-2xl shadow-theme-xs">
                 {/* Status Tabs */}
                 <div className="flex items-center gap-1.5 overflow-x-auto bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit">
                     {["Pending", "Approved", "Rejected", "Revisi", "All"].map((f) => (

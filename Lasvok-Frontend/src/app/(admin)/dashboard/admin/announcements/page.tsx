@@ -45,7 +45,7 @@ export default function AnnouncementsPage() {
     return (
         <div className="space-y-6">
             {/* Page Header */}
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div>
                     <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">
                         Manajemen Pengumuman
@@ -56,7 +56,7 @@ export default function AnnouncementsPage() {
                 </div>
                 <button
                     onClick={handleOpenCreate}
-                    className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition shrink-0 shadow-sm"
+                    className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition shrink-0 shadow-sm w-full sm:w-auto"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -75,8 +75,7 @@ export default function AnnouncementsPage() {
                 </div>
             )}
 
-            {/* Table Card */}
-            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark shadow-theme-xs overflow-hidden">
+            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark shadow-theme-xs overflow-hidden">
                 <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800">
                     <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
                         Daftar Pengumuman

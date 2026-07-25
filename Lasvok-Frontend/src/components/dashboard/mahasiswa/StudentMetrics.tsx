@@ -40,7 +40,7 @@ export default function StudentMetrics({ stats }: StudentMetricsProps) {
             {metricItems.map((item, idx) => (
                 <div
                     key={idx}
-                    className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 md:p-6 shadow-theme-xs flex items-center justify-between"
+                    className="rounded-2xl border border-gray-200 bg-gray-25 p-5 dark:border-gray-800 dark:bg-white/3 md:p-6 shadow-theme-xs flex items-center justify-between"
                 >
                     <div>
                         <span className="text-sm font-medium text-gray-500 dark:text-gray-400 block">

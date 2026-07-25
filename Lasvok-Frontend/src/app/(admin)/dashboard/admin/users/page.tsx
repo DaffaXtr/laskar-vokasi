@@ -167,7 +167,7 @@ export default function UserManagementPage() {
                         placeholder="Cari NIM / Nama..."
                         value={search}
                         onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                        className="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                        className="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     <button
                         onClick={() => {
@@ -263,7 +263,7 @@ export default function UserManagementPage() {
             {/* Edit Modal */}
             {isEditModalOpen && selectedUser && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-999 flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4">
+                    <div className="bg-gray-25 dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4">
                         <button
                             onClick={() => { setIsEditModalOpen(false); setSelectedUser(null); }}
                             className="absolute top-4 right-4 text-gray-400 hover:text-gray-650 dark:hover:text-gray-205"
@@ -284,7 +284,7 @@ export default function UserManagementPage() {
                                     required
                                     value={editName}
                                     onChange={(e) => setEditName(e.target.value)}
-                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
                             <div className="grid grid-cols-2 gap-4">
@@ -293,7 +293,7 @@ export default function UserManagementPage() {
                                     <select
                                         value={editRoleId}
                                         onChange={(e) => setEditRoleId(Number(e.target.value))}
-                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     >
                                         <option value={1}>Admin</option>
                                         <option value={4}>Mahasiswa</option>
@@ -306,7 +306,7 @@ export default function UserManagementPage() {
                                     <select
                                         value={editProgramStudiId ?? ""}
                                         onChange={(e) => setEditProgramStudiId(e.target.value ? Number(e.target.value) : null)}
-                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     >
                                         <option value="">— Tidak ada —</option>
                                         {programStudiList.map((ps) => (
@@ -322,7 +322,7 @@ export default function UserManagementPage() {
                                     <select
                                         value={editGroupId ?? ""}
                                         onChange={(e) => setEditGroupId(e.target.value ? Number(e.target.value) : null)}
-                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     >
                                         <option value="">— Tidak ada —</option>
                                         {groupList.map((g) => (
@@ -356,7 +356,7 @@ export default function UserManagementPage() {
             {/* Create Modal */}
             {isCreateModalOpen && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-999 flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4">
+                    <div className="bg-gray-25 dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4">
                         <button
                             onClick={() => setIsCreateModalOpen(false)}
                             className="absolute top-4 right-4 text-gray-400 hover:text-gray-650 dark:hover:text-gray-205"
@@ -378,7 +378,7 @@ export default function UserManagementPage() {
                                     value={createNim}
                                     onChange={(e) => setCreateNim(e.target.value)}
                                     placeholder="Contoh: admin atau 2141720001"
-                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
                             <div className="space-y-1.5">
@@ -389,7 +389,7 @@ export default function UserManagementPage() {
                                     value={createName}
                                     onChange={(e) => setCreateName(e.target.value)}
                                     placeholder="Contoh: John Doe"
-                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
                             <div className="space-y-1.5">
@@ -400,7 +400,7 @@ export default function UserManagementPage() {
                                     value={createPassword}
                                     onChange={(e) => setCreatePassword(e.target.value)}
                                     placeholder="Minimal 6 karakter"
-                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
                             <div className="grid grid-cols-2 gap-4">
@@ -409,7 +409,7 @@ export default function UserManagementPage() {
                                     <select
                                         value={createRoleId}
                                         onChange={(e) => setCreateRoleId(Number(e.target.value))}
-                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     >
                                         <option value={1}>Admin</option>
                                         <option value={4}>Mahasiswa</option>
@@ -422,7 +422,7 @@ export default function UserManagementPage() {
                                     <select
                                         value={createProgramStudiId ?? ""}
                                         onChange={(e) => setCreateProgramStudiId(e.target.value ? Number(e.target.value) : null)}
-                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     >
                                         <option value="">— Tidak ada —</option>
                                         {programStudiList.map((ps) => (
@@ -438,7 +438,7 @@ export default function UserManagementPage() {
                                     <select
                                         value={createGroupId ?? ""}
                                         onChange={(e) => setCreateGroupId(e.target.value ? Number(e.target.value) : null)}
-                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                        className="h-10 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     >
                                         <option value="">— Tidak ada —</option>
                                         {groupList.map((g) => (

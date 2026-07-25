@@ -64,7 +64,7 @@ export default function AnnouncementModal({
             />
 
             {/* Modal Panel */}
-            <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+            <div className="relative w-full max-w-lg bg-gray-25 dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-800">
                     <h2 className="text-base font-semibold text-gray-800 dark:text-white/90">

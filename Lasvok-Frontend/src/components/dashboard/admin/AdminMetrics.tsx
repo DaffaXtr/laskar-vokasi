@@ -56,7 +56,7 @@ export default function AdminMetrics({ stats }: AdminMetricsProps) {
             {metricItems.map((item, idx) => (
                 <div
                     key={idx}
-                    className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6 shadow-theme-xs space-y-4"
+                    className="rounded-2xl border border-gray-200 bg-gray-25 p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6 shadow-theme-xs space-y-4"
                 >
                     <div className="flex items-center justify-between">
                         <div className={`flex items-center justify-center w-12 h-12 rounded-xl ${item.bgColor}`}>

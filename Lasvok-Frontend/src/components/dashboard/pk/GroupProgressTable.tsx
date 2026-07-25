@@ -28,7 +28,7 @@ export default function GroupProgressTable({
     return (
         <div className="space-y-4">
             {/* Search Input Bar */}
-            <div className="relative max-w-md bg-white dark:bg-white/3 border border-gray-200 dark:border-gray-800 p-3 rounded-2xl shadow-theme-xs">
+            <div className="relative max-w-md bg-gray-25 dark:bg-white/3 border border-gray-200 dark:border-gray-800 p-3 rounded-2xl shadow-theme-xs">
                 <span className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-gray-400 dark:text-gray-500">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -43,7 +43,7 @@ export default function GroupProgressTable({
                 />
             </div>
 
-            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/3 shadow-theme-xs overflow-hidden">
+            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-white/3 shadow-theme-xs overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
@@ -139,7 +139,7 @@ export default function GroupProgressTable({
                 {/* Detail Modal */}
                 {selectedStudent && (
                     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-999 flex items-center justify-center p-4">
-                        <div className="bg-white dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-lg w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4">
+                        <div className="bg-gray-25 dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-lg w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4">
                             <button
                                 onClick={() => setSelectedStudent(null)}
                                 className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"

@@ -88,7 +88,7 @@ export default function AdminTasksPage() {
             </div>
 
             {isFormOpen ? (
-                <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs">
+                <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs">
                     <div className="border-b border-gray-150 dark:border-gray-800 pb-3 mb-4">
                         <h3 className="font-semibold text-theme-xl text-gray-800 dark:text-white/90">
                             {editingTask ? "Ubah Rincian Tugas" : "Terbitkan Penugasan Baru"}

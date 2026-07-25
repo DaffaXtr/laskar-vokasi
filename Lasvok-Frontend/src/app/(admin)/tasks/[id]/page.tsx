@@ -91,11 +91,11 @@ export default function TaskDetailPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 {/* Left: Task Info (2/3) */}
                 <div className="lg:col-span-2 space-y-5">
-                    <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
+                    <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
                         <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">
                             {activeTask.title}
                         </h1>
-                        <div className="flex items-center gap-4 text-theme-xs text-gray-400">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-theme-xs text-gray-400">
                             <div>
                                 <span className="font-medium block text-gray-400 uppercase text-[10px] tracking-wider">
                                     Tenggat Waktu
@@ -107,7 +107,7 @@ export default function TaskDetailPage() {
                                     })}
                                 </span>
                             </div>
-                            <div className="h-6 w-px bg-gray-200 dark:bg-gray-700" />
+                            <div className="hidden sm:block h-6 w-px bg-gray-200 dark:bg-gray-700" />
                             <div>
                                 <span className="font-medium block text-gray-400 uppercase text-[10px] tracking-wider">
                                     Tipe Pengumpulan
@@ -121,7 +121,7 @@ export default function TaskDetailPage() {
                             <span className="font-medium block text-gray-400 uppercase text-[10px] tracking-wider mb-2">
                                 Instruksi Tugas
                             </span>
-                            <div className="text-theme-sm text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
+                            <div className="text-theme-sm text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap break-words">
                                 {activeTask.description}
                             </div>
                         </div>
@@ -129,7 +129,7 @@ export default function TaskDetailPage() {
 
                     {/* Attachments */}
                     {activeTask.attachments && activeTask.attachments.length > 0 && (
-                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs space-y-3">
+                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs space-y-3">
                             <h3 className="font-medium text-theme-sm text-gray-800 dark:text-white/90">
                                 Unduhan Lampiran Tugas
                             </h3>
@@ -175,7 +175,7 @@ export default function TaskDetailPage() {
                 {/* Right: Upload (1/3) */}
                 <div className="space-y-5">
                     {submission && !showResubmitForm ? (
-                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
+                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
                             <h3 className="font-semibold text-theme-sm text-gray-800 dark:text-white/90">
                                 Status Pengumpulan
                             </h3>
@@ -240,7 +240,7 @@ export default function TaskDetailPage() {
                             )}
                         </div>
                     ) : (
-                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
+                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
                             <h3 className="font-semibold text-theme-sm text-gray-800 dark:text-white/90">
                                 Unggah Tugas Anda
                             </h3>
