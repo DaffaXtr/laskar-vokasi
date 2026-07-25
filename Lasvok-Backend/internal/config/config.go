@@ -34,7 +34,6 @@ type Config struct {
 	JWTSecret             string
 	JWTExpiryHours        int
 	JWTRefreshExpiryDays  int
-
 	RecaptchaSecret string
 }
 

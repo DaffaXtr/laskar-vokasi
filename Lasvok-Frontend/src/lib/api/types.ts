@@ -92,7 +92,7 @@ export interface StudentProgress {
   id: string | number;
   nim: string;
   nama: string;
-  whatsapp: string;
+  whatsapp?: string;
   photo_url?: string;
   program_studi?: string;
   tasksCompleted: number;

@@ -9,6 +9,7 @@ import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import Checkbox from "@/components/form/input/Checkbox";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
+// @ts-expect-error - react-google-recaptcha type declaration
 import ReCAPTCHA from "react-google-recaptcha";
 
 export default function SignInForm() {
@@ -147,7 +148,7 @@ export default function SignInForm() {
                                     <ReCAPTCHA
                                         ref={recaptchaRef}
                                         sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? ""}
-                                        onChange={(token) => {
+                                        onChange={(token: string | null) => {
                                             setCaptchaToken(token);
                                             if (token) setValidationError(null);
                                         }}

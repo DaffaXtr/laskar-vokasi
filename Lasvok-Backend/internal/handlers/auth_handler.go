@@ -8,13 +8,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
+	"simo/database"
 	"simo/internal/config"
 	"simo/internal/middleware"
 	"simo/internal/models"
 	"simo/pkg/captcha"
 	"simo/pkg/hash"
 	"simo/pkg/redis"
-	"simo/database"
 )
 
 // AuthHandler holds dependencies for authentication logic
@@ -46,6 +46,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
+	// 1. Fetch user by NIM (preload Role, Group, ProgramStudi relations)
 	var user models.User
 	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").Where("nim = ?", req.NIM).First(&user).Error; err != nil {
 		// Secure error message (do not reveal if username is wrong)

@@ -65,8 +65,6 @@ export const useTaskStore = create<TaskState>((set, get) => ({
             if (item.submission) {
               submissions[String(item.task.id)] = mapBackendSubmission(item.submission);
             }
-          } else if (item && item.id !== undefined) {
-            tasks.push(item);
             if (item.submission) {
               submissions[String(item.id)] = mapBackendSubmission(item.submission);
             }
