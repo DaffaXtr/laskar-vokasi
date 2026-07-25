@@ -1,5 +1,45 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'Tropika Island';
+  src: url('/fonts/Aiyari - Tropika Island Int.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Tropika Island Script';
+  src: url('/fonts/Aiyari - Tropika Island Script Casual.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Tropika Island Extras';
+  src: url('/fonts/Aiyari - Tropika Island Extras.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'League Spartan';
+  src: url('/fonts/LeagueSpartan-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cinzel';
+  src: url('/fonts/Cinzel-VariableFont_wght.ttf') format('truetype');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -15,6 +55,12 @@
 
   --font-*: initial;
   --font-outfit: Outfit, sans-serif;
+  --font-cinzel: var(--font-cinzel), 'Cinzel', serif;
+  --font-league-spartan: var(--font-league-spartan), 'League Spartan', sans-serif;
+  --font-spartan: var(--font-league-spartan), 'League Spartan', sans-serif;
+  --font-tropika: var(--font-tropika), 'Tropika Island', sans-serif;
+  --font-tropika-script: var(--font-tropika-script), 'Tropika Island Script', cursive;
+  --font-tropika-extras: var(--font-tropika-extras), 'Tropika Island Extras', sans-serif;
 
   --breakpoint-*: initial;
   --breakpoint-2xsm: 375px;
@@ -526,3 +572,35 @@ span.flatpickr-weekday,
   opacity: 0.8;
   cursor: grabbing;
 }
+
+@utility font-tropika {
+  font-family: var(--font-tropika), 'Tropika Island', sans-serif;
+}
+
+@utility font-tropika-int {
+  font-family: var(--font-tropika), 'Tropika Island', sans-serif;
+}
+
+
+@utility font-tropika-script {
+  font-family: var(--font-tropika-script), 'Tropika Island Script', cursive;
+}
+
+@utility font-tropika-extras {
+  font-family: var(--font-tropika-extras), 'Tropika Island Extras', sans-serif;
+}
+
+@utility font-spartan {
+  font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
+}
+
+@utility font-league-spartan {
+  font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
+}
+
+@utility font-cinzel {
+  font-family: var(--font-cinzel), 'Cinzel', serif;
+}
+
+
+

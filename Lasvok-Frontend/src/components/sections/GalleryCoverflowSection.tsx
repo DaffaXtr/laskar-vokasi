@@ -64,9 +64,17 @@ export default function GalleryCoverflowSection() {
   return (
     <section
       id="dresscode"
-      className="sticky top-0 w-full min-h-screen bg-[#0D0D0D] text-white z-10 overflow-hidden flex flex-col justify-center items-center py-12 px-6 sm:px-12 lg:px-20"
+      className="relative w-full min-h-screen bg-[#000000] text-white z-30 overflow-visible flex flex-col justify-center items-center py-12 px-6 sm:px-12 lg:px-20"
     >
-      <div className="relative z-10 max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center my-auto">
+      {/* Top Hiasan Layer */}
+      <div className="absolute top-[-5vw] sm:top-[-11vw] md:top-[-16vw] inset-x-0 w-full pointer-events-none z-30 flex justify-center">
+        <img
+          src="/assets/hiasan.png"
+          alt=""
+          className="w-[120%] h-auto object-contain block pointer-events-none max-w-none"
+        />
+      </div>
+      <div className="relative z-50 max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center my-auto">
         {/* Left Column: Dynamic Title & Description */}
         <div className="lg:col-span-5 space-y-6">
           <div className="inline-flex items-center gap-2 text-[#E3A929] text-xs sm:text-sm font-semibold uppercase tracking-widest">
@@ -155,6 +163,15 @@ export default function GalleryCoverflowSection() {
             })}
           </div>
         </div>
+      </div>
+
+      {/* Bottom Hiasan Layer */}
+      <div className="absolute bottom-[-6vw] sm:bottom-[-10vw] md:bottom-[-14vw] inset-x-0 w-full pointer-events-none z-30 flex justify-center">
+        <img
+          src="/assets/hiasan.png"
+          alt=""
+          className="w-[120%] h-auto object-contain block pointer-events-none max-w-none"
+        />
       </div>
     </section>
   );

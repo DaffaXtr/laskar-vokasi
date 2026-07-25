@@ -6,136 +6,217 @@ interface TeamMember {
   id: number;
   name: string;
   role: string;
+  subtext?: string;
   image: string;
-  posY: string;
-  accentGradient: string;
 }
 
 const MEMBERS: TeamMember[] = [
   {
     id: 1,
-    name: "Alex Johnson",
-    role: "Ketua Pelaksana",
-    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80",
-    posY: "-translate-y-5",
-    accentGradient: "radial-gradient(circle, rgba(227, 169, 41, 0.3) 0%, #121212 100%)",
+    name: "Ramadhika Restufati",
+    role: "Ketua OC",
+    subtext: "DESPAR '25",
+    image: "/assets/BPI & BPH/Ramadhika Restufati_DESPAR_25_KOC.jpg",
   },
   {
     id: 2,
-    name: "Maria Garcia",
-    role: "Koordinator Logistik",
-    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80",
-    posY: "translate-y-4",
-    accentGradient: "radial-gradient(circle, rgba(213, 95, 82, 0.3) 0%, #121212 100%)",
+    name: "Ocha Della",
+    role: "Wakil Ketua OC",
+    subtext: "TI '24",
+    image: "/assets/BPI & BPH/Ocha Della_TI_24_WKOC.png",
   },
   {
     id: 3,
-    name: "David Kim",
-    role: "Dukungan Teknis",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
-    posY: "-translate-y-6",
-    accentGradient: "radial-gradient(circle, rgba(125, 198, 126, 0.3) 0%, #121212 100%)",
+    name: "Ridha Maulidya",
+    role: "Sekretaris 1",
+    subtext: "MPD '25",
+    image: "/assets/BPI & BPH/Ridha Maulidya_MPD_25_SEKRETARIS 1.jpg",
   },
   {
     id: 4,
-    name: "Emma Watson",
-    role: "Hubungan Masyarakat",
-    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=400&q=80",
-    posY: "translate-y-5",
-    accentGradient: "radial-gradient(circle, rgba(224, 122, 57, 0.3) 0%, #121212 100%)",
+    name: "Aurora Novens",
+    role: "Sekretaris 2",
+    subtext: "TRP '25",
+    image: "/assets/BPI & BPH/Aurora Novens_TRP_25_SEKRETARIS 2.jpg",
   },
   {
     id: 5,
-    name: "Sarah Connor",
-    role: "Staf Acara",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
-    posY: "-translate-y-4",
-    accentGradient: "radial-gradient(circle, rgba(254, 0, 0, 0.3) 0%, #121212 100%)",
+    name: "Muhammad Safa",
+    role: "Bendahara 1",
+    subtext: "MPD '25",
+    image: "/assets/BPI & BPH/Muhammad Safa_MPD_25_BENDAHARA 1.jpg",
   },
   {
     id: 6,
-    name: "Michael Chang",
-    role: "Dokumentasi & Foto",
-    image: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80",
-    posY: "translate-y-4",
-    accentGradient: "radial-gradient(circle, rgba(213, 95, 82, 0.3) 0%, #121212 100%)",
+    name: "Aurellia Salwa",
+    role: "Bendahara 2",
+    subtext: "MPD '25",
+    image: "/assets/BPI & BPH/Aurellia Salwa_MPD_25_BENDAHARA 2.jpg",
   },
   {
     id: 7,
-    name: "Sophia Martinez",
-    role: "Pengelola Media Sosial",
-    image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
-    posY: "-translate-y-5",
-    accentGradient: "radial-gradient(circle, rgba(125, 198, 126, 0.3) 0%, #121212 100%)",
+    name: "Abraham Dwi",
+    role: "Steering Committee",
+    subtext: "FISIO '23",
+    image: "/assets/BPI & BPH/Abraham Dwi_FISIO_23_SC.jpg",
   },
   {
     id: 8,
-    name: "James Carter",
-    role: "Koordinator Keamanan",
-    image: "https://images.unsplash.com/photo-1500048993953-d23a436266cf?auto=format&fit=crop&w=400&q=80",
-    posY: "translate-y-3",
-    accentGradient: "radial-gradient(circle, rgba(227, 169, 41, 0.3) 0%, #121212 100%)",
+    name: "M Daffa Athaya",
+    role: "Steering Committee",
+    subtext: "MH '24",
+    image: "/assets/BPI & BPH/M Daffa Athaya_MH_24_SC.jpg",
+  },
+  {
+    id: 9,
+    name: "M Gunawan Wibisono",
+    role: "Steering Committee",
+    subtext: "TEKVET '24",
+    image: "/assets/BPI & BPH/M Gunawan Wibisono_TEKVET_24_SC.jpg",
+  },
+  {
+    id: 10,
+    name: "Hesty Kurnia",
+    role: "Steering Committee",
+    subtext: "KEP '24",
+    image: "/assets/BPI & BPH/Hesty Kurnia_KEP_24_SC.jpg",
+  },
+  {
+    id: 11,
+    name: "Radithya Nafi",
+    role: "Koordinator Acara",
+    subtext: "MP '25",
+    image: "/assets/BPI & BPH/Radithya Nafi_MP_25_ACARA.jpg",
+  },
+  {
+    id: 12,
+    name: "Fatahranu Rizqin",
+    role: "Koordinator Medinfo",
+    subtext: "TRIK '24",
+    image: "/assets/BPI & BPH/Fatahranu Rizqin_TRIK 24_MEDINFO.jpg",
+  },
+  {
+    id: 13,
+    name: "Reyhan Maulana",
+    role: "Koordinator Logistik",
+    subtext: "K3 '25",
+    image: "/assets/BPI & BPH/Reyhan Maulana_K3_25_LOGISTIK.jpg",
+  },
+  {
+    id: 14,
+    name: "Ali Syadzily",
+    role: "Koordinator Spondan",
+    subtext: "K3 '25",
+    image: "/assets/BPI & BPH/Ali Syadzily_K3_25_SPONDAN.jpg",
+  },
+  {
+    id: 15,
+    name: "Zaki Nashwan",
+    role: "Koordinator Korlap",
+    subtext: "K3 '25",
+    image: "/assets/BPI & BPH/Zaki Nashwan_K3_25_KORLAP.jpg",
+  },
+  {
+    id: 16,
+    name: "Galuh Athaya",
+    role: "Koordinator Kamzin",
+    subtext: "DESPAR '24",
+    image: "/assets/BPI & BPH/Galuh Athaya_DESPAR_24_KAMZIN.jpg",
+  },
+  {
+    id: 17,
+    name: "Suci Rizkia",
+    role: "Koordinator Medis",
+    subtext: "TEKVET '25",
+    image: "/assets/BPI & BPH/Suci Rizkia_TEKVET_25_MEDIS.jpg",
+  },
+  {
+    id: 18,
+    name: "Ega Pratista",
+    role: "Koordinator PK",
+    subtext: "EDSO '25",
+    image: "/assets/BPI & BPH/Ega Pratista_EDSO_25_PK.jpg",
+  },
+  {
+    id: 19,
+    name: "Sofi Aribi",
+    role: "Koordinator Siber",
+    subtext: "TI '24",
+    image: "/assets/BPI & BPH/Sofi Aribi_TI_24SIBER.jpg",
   },
 ];
 
 export default function VolunteerMarqueeSection() {
-  // Duplicate members to create a 100% seamless marquee loop
-  const duplicatedMembers = [...MEMBERS, ...MEMBERS];
+  // 4x duplication guarantees 100% seamless 60fps GPU loop on all screen sizes
+  const duplicatedMembers = [...MEMBERS, ...MEMBERS, ...MEMBERS, ...MEMBERS];
 
   return (
     <section
       id="volunteer"
-      className="sticky top-0 w-full min-h-screen bg-[#761D1D] text-white z-20 overflow-hidden flex flex-col justify-center items-center py-16 px-4"
+      className="relative w-full min-h-screen bg-[#1B1C21] text-white z-20 overflow-hidden flex flex-col justify-center items-center py-16 px-4 font-spartan font-medium"
     >
+      {/* Background Image Layer */}
+      <img
+        src="/assets/bg-panit.webp"
+        alt="Volunteer Background"
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none z-0 opacity-10"
+      />
+
       {/* Background Glow */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-[#FE0000]/20 via-transparent to-transparent blur-3xl" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] from-[#FE0000]/20 via-transparent to-transparent blur-3xl" />
 
       {/* Header Info */}
-      <div className="relative z-10 text-center max-w-3xl mb-12 space-y-4">
-        <span className="inline-block text-[#FBD068] text-xs sm:text-sm font-semibold uppercase tracking-widest">
-          RELAWAN &amp; TIM PELAKSANA
-        </span>
-        <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight">
-          Digerakkan Oleh Talenta Muda &amp; Kolaborator Hebat
-        </h2>
-        <p className="text-sm sm:text-base md:text-lg text-gray-200 max-w-2xl mx-auto leading-relaxed">
-          Kenali tim berdedikasi di balik kesuksesan Laskar Vokasi yang bekerja keras menyelenggarakan setiap rangkaian acara.
-        </p>
-      </div>
 
       {/* Marquee Outer Container with Edge Masking Fade */}
-      <div className="relative z-10 w-full overflow-hidden py-12 group [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+      <div className="relative z-10 w-full overflow-hidden py-12 group mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
         {/* Infinite Scrolling Track */}
         <div
-          className="flex gap-6 sm:gap-8 w-max group-hover:[animation-play-state:paused]"
+          className="flex gap-8 sm:gap-12 items-center w-max"
           style={{
-            animation: "marqueeScroll 35s linear infinite",
+            animation: "marqueeScroll 85s linear infinite",
             willChange: "transform",
+            transform: "translateZ(0)",
+            backfaceVisibility: "hidden",
           }}
         >
           {duplicatedMembers.map((member, idx) => (
             <div
               key={`${member.id}-${idx}`}
-              style={{ background: member.accentGradient }}
-              className={`relative w-[180px] sm:w-[220px] h-[260px] sm:h-[300px] rounded-3xl overflow-hidden border border-white/20 backdrop-blur-md shadow-2xl flex flex-col justify-end p-5 transition-all duration-300 hover:scale-105 hover:border-white/50 hover:shadow-[#FBD068]/20 hover:z-30 cursor-pointer ${member.posY}`}
+              className="relative flex flex-col items-center justify-between w-64 sm:w-72 p-2"
             >
-              {/* Avatar Background Image */}
-              <img
-                src={member.image}
-                alt={member.name}
-                className="absolute inset-0 w-full h-full object-cover mix-blend-overlay transition-transform duration-500 hover:scale-110 opacity-70"
-              />
-
-              {/* Dark Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
-
-              {/* Card Info */}
-              <div className="relative z-10 space-y-1">
-                <span className="block text-base sm:text-lg font-bold text-white leading-tight">
-                  {member.name}
-                </span>
-                <span className="block text-xs font-medium text-[#FBD068]">
+              {/* Top Text: Role / Division */}
+              <div className="text-center mb-2">
+                <span className="text-base sm:text-lg font-medium text-white tracking-wide font-spartan drop-shadow-md">
                   {member.role}
+                </span>
+              </div>
+
+              {/* Center Frame + Photo Container */}
+              <div className="relative w-full aspect-4/3 flex items-center justify-center my-1">
+                {/* Inner Photo clipped strictly inside frame window */}
+                <div className="absolute top-[14.5%] bottom-[14.5%] left-[14.5%] right-[14.5%] overflow-hidden z-0 bg-black/40">
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                {/* Bingkai Frame Overlay */}
+                <img
+                  src="/assets/bingkai.png"
+                  alt=""
+                  className="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-xl"
+                />
+              </div>
+
+              {/* Bottom Text: Name & Subtext */}
+              <div className="text-center mt-2 space-y-0.5">
+                <h4 className="text-lg sm:text-xl font-medium text-white tracking-wide leading-tight drop-shadow-md font-spartan">
+                  {member.name}
+                </h4>
+                <span className="block text-xs sm:text-sm font-medium text-gray-300 tracking-wide font-spartan">
+                  {member.subtext || "VOKASI '24"}
                 </span>
               </div>
             </div>
@@ -143,14 +224,14 @@ export default function VolunteerMarqueeSection() {
         </div>
       </div>
 
-      {/* Keyframes style tag */}
+      {/* Hardware Accelerated Keyframes */}
       <style jsx global>{`
         @keyframes marqueeScroll {
           0% {
-            transform: translateX(0);
+            transform: translate3d(0, 0, 0);
           }
           100% {
-            transform: translateX(-50%);
+            transform: translate3d(-50%, 0, 0);
           }
         }
       `}</style>

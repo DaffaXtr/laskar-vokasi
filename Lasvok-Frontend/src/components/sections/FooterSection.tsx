@@ -6,7 +6,7 @@ export default function FooterSection() {
   return (
     <footer
       id="footer"
-      className="sticky top-0 w-full h-screen bg-[#D5120E] text-white z-30 overflow-hidden flex flex-col justify-between py-10 px-8 sm:px-14 lg:px-20 select-none"
+      className="relative w-full h-screen bg-[#D5120E] text-white z-30 overflow-hidden flex flex-col justify-between py-10 px-8 sm:px-14 lg:px-20 select-none"
     >
       {/* Top Main Section: Left Information Rows & Right Giant Menu */}
       <div className="relative z-10 max-w-7xl w-full mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
