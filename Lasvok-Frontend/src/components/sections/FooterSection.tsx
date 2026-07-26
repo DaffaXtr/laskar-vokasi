@@ -2,11 +2,27 @@
 
 import React from "react";
 
+// Disamakan persis dengan menu di Navbar (Tentang, Rundown, Dresscode, FAQ,
+// Login) supaya tidak ada lagi tautan footer yang menunjuk ke section yang
+// tidak pernah ada — sebelumnya "Work"/"Partner" mengarah ke #gallery dan
+// #volunteer, dua id yang bukan bagian dari navigasi utama.
+const FOOTER_MENU: { label: string; href: string }[] = [
+  { label: "Beranda", href: "#" },
+  { label: "Tentang", href: "#about" },
+  { label: "Rundown", href: "#timeline" },
+  { label: "Dresscode", href: "#dresscode" },
+  { label: "FAQ", href: "#faq" },
+  // Route halaman masuk adalah /signin; /login tidak pernah terdaftar.
+  { label: "Login", href: "/signin" },
+];
+
 export default function FooterSection() {
   return (
+    // lg+ jadi lapisan teratas tumpukan sticky: tingginya dikunci ke
+    // pembungkus supaya tidak melebihi satu layar dan merusak tumpukan.
     <footer
       id="footer"
-      className="relative w-full h-screen bg-[#D5120E] text-white z-30 overflow-hidden flex flex-col justify-between py-10 px-8 sm:px-14 lg:px-20 select-none"
+      className="relative w-full min-h-svh lg:min-h-0 lg:h-full lg:overflow-y-auto bg-[#D5120E] text-white z-30 overflow-hidden flex flex-col justify-between gap-10 py-10 px-6 sm:px-14 lg:px-20 select-none"
     >
       {/* Top Main Section: Left Information Rows & Right Giant Menu */}
       <div className="relative z-10 max-w-7xl w-full mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
@@ -76,38 +92,17 @@ export default function FooterSection() {
         </div>
 
         {/* Right Column: Giant Stacked Navigation Menu */}
-        <div className="lg:col-span-5 flex flex-col items-start lg:items-end justify-end text-left lg:text-right space-y-0.5 sm:space-y-1">
-          <a
-            href="#"
-            className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-white hover:opacity-75 transition-opacity"
-          >
-            Home
-          </a>
-          <a
-            href="#about"
-            className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-white hover:opacity-75 transition-opacity"
-          >
-            About
-          </a>
-          <a
-            href="#gallery"
-            className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-white hover:opacity-75 transition-opacity"
-          >
-            Work
-          </a>
-          <a
-            href="#volunteer"
-            className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-white hover:opacity-75 transition-opacity"
-          >
-            Partner
-          </a>
-          <a
-            href="#footer"
-            className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-white hover:opacity-75 transition-opacity"
-          >
-            Contact
-          </a>
-        </div>
+        <nav className="lg:col-span-5 flex flex-col items-start lg:items-end justify-end text-left lg:text-right space-y-0.5 sm:space-y-1">
+          {FOOTER_MENU.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tighter text-white hover:opacity-75 transition-opacity"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
       </div>
 
       {/* Bottom Bar: Thin Line + Copyright Attribution */}

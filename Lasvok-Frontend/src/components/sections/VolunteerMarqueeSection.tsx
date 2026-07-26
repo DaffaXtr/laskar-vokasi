@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 
 interface TeamMember {
   id: number;
@@ -146,19 +147,74 @@ const MEMBERS: TeamMember[] = [
   },
 ];
 
-export default function VolunteerMarqueeSection() {
-  // 4x duplication guarantees 100% seamless 60fps GPU loop on all screen sizes
-  const duplicatedMembers = [...MEMBERS, ...MEMBERS, ...MEMBERS, ...MEMBERS];
+function MemberCard({
+  member,
+  eager,
+}: {
+  member: TeamMember;
+  eager: boolean;
+}) {
+  return (
+    <div className="relative flex shrink-0 flex-col items-center justify-between w-56 sm:w-72 p-2">
+      {/* Top Text: Role / Division */}
+      <div className="text-center mb-2">
+        <span className="text-base sm:text-lg font-medium text-white tracking-wide font-spartan drop-shadow-md">
+          {member.role}
+        </span>
+      </div>
 
+      {/* Center Frame + Photo Container */}
+      <div className="relative w-full aspect-4/3 flex items-center justify-center my-1">
+        {/* Inner Photo clipped strictly inside frame window.
+            next/image dipakai (bukan <img> mentah) karena file sumber di
+            /assets/BPI & BPH rata-rata 15-20 MB; optimizer Next menurunkannya
+            ke WebP seukuran bingkai sehingga marquee tidak lagi tersendat. */}
+        <div className="absolute top-[14.5%] bottom-[14.5%] left-[14.5%] right-[14.5%] overflow-hidden z-0 bg-black/40">
+          {/* quality sengaja dibiarkan default (75). Next 16 hanya mengizinkan
+              nilai yang terdaftar di images.qualities, dan menambah varian ke-2
+              di sana cuma menggandakan cache optimizer demi selisih ukuran yang
+              tak berarti — sumbernya sudah turun dari belasan MB ke belasan KB. */}
+          <Image
+            src={member.image}
+            alt={member.name}
+            fill
+            sizes="(max-width: 639px) 160px, 208px"
+            loading={eager ? "eager" : "lazy"}
+            className="object-cover"
+          />
+        </div>
+
+        {/* Bingkai Frame Overlay */}
+        <img
+          src="/assets/bingkai.png"
+          alt=""
+          className="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-xl"
+        />
+      </div>
+
+      {/* Bottom Text: Name & Subtext */}
+      <div className="text-center mt-2 space-y-0.5">
+        <h4 className="text-lg sm:text-xl font-medium text-white tracking-wide leading-tight drop-shadow-md font-spartan">
+          {member.name}
+        </h4>
+        <span className="block text-xs sm:text-sm font-medium text-gray-300 tracking-wide font-spartan">
+          {member.subtext || "VOKASI '24"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export default function VolunteerMarqueeSection() {
   return (
     <section
       id="volunteer"
-      className="relative w-full min-h-screen bg-[#1B1C21] text-white z-20 overflow-hidden flex flex-col justify-center items-center py-16 px-4 font-spartan font-medium"
+      className="relative w-full md:min-h-screen bg-[#1B1C21] text-white z-20 overflow-hidden flex flex-col justify-center items-center py-16 px-4 font-spartan font-medium"
     >
       {/* Background Image Layer */}
       <img
         src="/assets/bg-panit.webp"
-        alt="Volunteer Background"
+        alt=""
         className="absolute inset-0 w-full h-full object-cover pointer-events-none z-0 opacity-10"
       />
 
@@ -166,59 +222,38 @@ export default function VolunteerMarqueeSection() {
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] from-[#FE0000]/20 via-transparent to-transparent blur-3xl" />
 
       {/* Header Info */}
+      <div className="relative z-10 text-center space-y-3 px-4">
+        <h2 className="font-cinzel text-3xl sm:text-5xl md:text-6xl font-bold tracking-wider text-white uppercase leading-none drop-shadow-md">
+          Panitia Laskar Vokasi
+        </h2>
+        <p className="max-w-xl mx-auto text-sm sm:text-base text-gray-300 leading-relaxed">
+          Barisan yang menyiapkan setiap langkah perjalanan Ksatria Vokasi 2026.
+        </p>
+      </div>
 
       {/* Marquee Outer Container with Edge Masking Fade */}
-      <div className="relative z-10 w-full overflow-hidden py-12 group mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-        {/* Infinite Scrolling Track */}
-        <div
-          className="flex gap-8 sm:gap-12 items-center w-max"
-          style={{
-            animation: "marqueeScroll 85s linear infinite",
-            willChange: "transform",
-            transform: "translateZ(0)",
-            backfaceVisibility: "hidden",
-          }}
-        >
-          {duplicatedMembers.map((member, idx) => (
+      <div className="lasvok-marquee relative z-10 w-full overflow-hidden py-12 mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        {/* Infinite Scrolling Track.
+            Track = TEPAT dua salinan identik, masing-masing memakai gap dan
+            padding-kanan yang sama besar. Dengan begitu translate -50% jatuh
+            persis di batas salinan pertama sehingga loop-nya mulus. Versi lama
+            memakai satu flex berisi 4 salinan: -50% meleset setengah gap dan
+            menghasilkan lompatan tiap putaran, sekaligus memaksa browser
+            merender 76 foto beresolusi penuh sekaligus. */}
+        <div className="lasvok-marquee-track flex w-max items-center">
+          {[0, 1].map((copy) => (
             <div
-              key={`${member.id}-${idx}`}
-              className="relative flex flex-col items-center justify-between w-64 sm:w-72 p-2"
+              key={copy}
+              aria-hidden={copy === 1}
+              className="flex shrink-0 items-center gap-8 sm:gap-12 pr-8 sm:pr-12"
             >
-              {/* Top Text: Role / Division */}
-              <div className="text-center mb-2">
-                <span className="text-base sm:text-lg font-medium text-white tracking-wide font-spartan drop-shadow-md">
-                  {member.role}
-                </span>
-              </div>
-
-              {/* Center Frame + Photo Container */}
-              <div className="relative w-full aspect-4/3 flex items-center justify-center my-1">
-                {/* Inner Photo clipped strictly inside frame window */}
-                <div className="absolute top-[14.5%] bottom-[14.5%] left-[14.5%] right-[14.5%] overflow-hidden z-0 bg-black/40">
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-
-                {/* Bingkai Frame Overlay */}
-                <img
-                  src="/assets/bingkai.png"
-                  alt=""
-                  className="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-xl"
+              {MEMBERS.map((member) => (
+                <MemberCard
+                  key={`${copy}-${member.id}`}
+                  member={member}
+                  eager={copy === 0}
                 />
-              </div>
-
-              {/* Bottom Text: Name & Subtext */}
-              <div className="text-center mt-2 space-y-0.5">
-                <h4 className="text-lg sm:text-xl font-medium text-white tracking-wide leading-tight drop-shadow-md font-spartan">
-                  {member.name}
-                </h4>
-                <span className="block text-xs sm:text-sm font-medium text-gray-300 tracking-wide font-spartan">
-                  {member.subtext || "VOKASI '24"}
-                </span>
-              </div>
+              ))}
             </div>
           ))}
         </div>
@@ -227,11 +262,23 @@ export default function VolunteerMarqueeSection() {
       {/* Hardware Accelerated Keyframes */}
       <style jsx global>{`
         @keyframes marqueeScroll {
-          0% {
+          from {
             transform: translate3d(0, 0, 0);
           }
-          100% {
+          to {
             transform: translate3d(-50%, 0, 0);
+          }
+        }
+
+        .lasvok-marquee-track {
+          animation: marqueeScroll 60s linear infinite;
+          will-change: transform;
+          backface-visibility: hidden;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .lasvok-marquee-track {
+            animation: none;
           }
         }
       `}</style>

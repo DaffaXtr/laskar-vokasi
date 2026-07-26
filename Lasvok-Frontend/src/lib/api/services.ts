@@ -35,8 +35,18 @@ export interface DashboardStats {
 }
 
 export const getAdminStats = async (): Promise<DashboardStats> => {
-    const res = await apiClient.get("/admin/stats");
-    return res.data;
+    try {
+        const res = await apiClient.get("/admin/stats");
+        return res.data;
+    } catch (err) {
+        console.error("Error fetching admin stats:", err);
+        return {
+            total_students: 0,
+            total_tasks: 0,
+            submissions: { approved: 0, pending: 0, rejected: 0, revisi: 0 },
+            generated_at: new Date().toISOString(),
+        };
+    }
 };
 
 // ─── Users ────────────────────────────────────────────────────────────────────
@@ -137,20 +147,30 @@ export const exportCredentials = async (jobId: string): Promise<Blob> => {
 // ─── Tasks ────────────────────────────────────────────────────────────────────
 
 export const getTasks = async (): Promise<Task[]> => {
-    const res = await apiClient.get("/mhs/tasks");
-    // Admin sees raw array; Mahasiswa sees array of {task, submission}
-    if (Array.isArray(res.data)) {
-        return res.data.map((item: any) =>
-            item.id !== undefined ? item : item.task
-        );
+    try {
+        const res = await apiClient.get("/mhs/tasks");
+        // Admin sees raw array; Mahasiswa sees array of {task, submission}
+        if (Array.isArray(res.data)) {
+            return res.data.map((item: any) =>
+                item.id !== undefined ? item : item.task
+            );
+        }
+        return [];
+    } catch (err) {
+        console.error("Error fetching tasks:", err);
+        return [];
     }
-    return [];
 };
 
 export const getAdminTasks = async (): Promise<Task[]> => {
-    // Admin uses the same GET /mhs/tasks but is not Mahasiswa, so it returns raw tasks
-    const res = await apiClient.get("/mhs/tasks");
-    return Array.isArray(res.data) ? res.data : [];
+    try {
+        // Admin uses the same GET /mhs/tasks but is not Mahasiswa, so it returns raw tasks
+        const res = await apiClient.get("/mhs/tasks");
+        return Array.isArray(res.data) ? res.data : [];
+    } catch (err) {
+        console.error("Error fetching admin tasks:", err);
+        return [];
+    }
 };
 
 export interface CreateTaskPayload {
@@ -194,12 +214,17 @@ export interface GetSubmissionsResponse {
 export const getSubmissions = async (
     params?: GetSubmissionsParams
 ): Promise<GetSubmissionsResponse> => {
-    const res = await apiClient.get("/siber/submissions", { params });
-    // Backend returns { data, total } or raw array
-    if (Array.isArray(res.data)) {
-        return { data: res.data, total: res.data.length };
+    try {
+        const res = await apiClient.get("/siber/submissions", { params });
+        // Backend returns { data, total } or raw array
+        if (Array.isArray(res.data)) {
+            return { data: res.data, total: res.data.length };
+        }
+        return res.data;
+    } catch (err) {
+        console.error("Error fetching submissions:", err);
+        return { data: [], total: 0 };
     }
-    return res.data;
 };
 
 export interface GradeSubmissionPayload {
@@ -216,8 +241,13 @@ export const gradeSubmission = async (
 };
 
 export const getGroupsList = async (): Promise<any[]> => {
-    const res = await apiClient.get("/admin/groups");
-    return res.data?.data ?? [];
+    try {
+        const res = await apiClient.get("/admin/groups");
+        return res.data?.data ?? [];
+    } catch (err) {
+        console.error("Error fetching groups list:", err);
+        return [];
+    }
 };
 
 // ─── Group Progress (PK) ─────────────────────────────────────────────────────
@@ -231,16 +261,22 @@ export const getGroupProgress = async (): Promise<StudentProgress[]> => {
         if (err.response?.status === 404) {
             return [];
         }
-        throw err;
+        console.error("Error fetching group progress:", err);
+        return [];
     }
 };
 
 // ─── Announcements ────────────────────────────────────────────────────────────
 
 export const getAnnouncements = async (): Promise<Announcement[]> => {
-    const res = await apiClient.get("/announcements");
-    if (Array.isArray(res.data)) return res.data;
-    return res.data?.data ?? [];
+    try {
+        const res = await apiClient.get("/announcements");
+        if (Array.isArray(res.data)) return res.data;
+        return res.data?.data ?? [];
+    } catch (err) {
+        console.error("Error fetching announcements:", err);
+        return [];
+    }
 };
 
 export interface CreateAnnouncementPayload {

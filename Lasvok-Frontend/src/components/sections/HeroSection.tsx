@@ -1,22 +1,117 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { runSafeAnimation } from "@/animations/helper";
 
 export default function HeroSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const bgRef = useRef<HTMLDivElement | null>(null);
+  const textRef = useRef<HTMLDivElement | null>(null);
+  const fgRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const mm = gsap.matchMedia();
+
+    // Satu ScrollTrigger per breakpoint, dipakai bersama oleh semua layer agar
+    // tetap sinkron. Nilai berbasis fungsi -> dihitung ulang tiap refresh.
+    const trigger = () =>
+      ({
+        trigger: section,
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+        invalidateOnRefresh: true,
+      }) as const;
+
+    // DESKTOP: parallax berlapis penuh.
+    mm.add("(min-width: 640px)", () => {
+      runSafeAnimation(() => {
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: trigger(),
+        });
+
+        // Background bergerak TURUN saat scroll -> terasa paling lambat (paling jauh).
+        tl.to(bgRef.current, { y: () => section.offsetHeight * 0.2 }, 0)
+          // Teks bergerak naik sedikit lebih cepat dari scroll (kedalaman menengah).
+          .to(textRef.current, { y: () => section.offsetHeight * -0.12 }, 0)
+          // Foreground sengaja hanya bergerak sedikit. Ia adalah penyambung visual
+          // ke GateVideoSection yang menimpa hero dari bawah; naik terlalu jauh
+          // membuat batas bawah gambarnya terekspos di sela puncak gerbang yang
+          // transparan. Kesan "paling cepat" tetap didapat dari selisihnya
+          // terhadap background yang turun jauh (total ~17vw).
+          .to(fgRef.current, { y: () => section.offsetHeight * -0.04 }, 0);
+      });
+    });
+
+    // MOBILE: background sengaja DIAM. Di layar potret gambar sudah ter-crop
+    // kuat oleh object-cover, sehingga geseran vertikal sekecil apa pun terbaca
+    // sebagai efek zoom/melar. Teks memakai nilai y yang sama persis dengan
+    // foreground supaya keduanya bergerak sebagai satu bidang.
+    mm.add("(max-width: 639.98px)", () => {
+      runSafeAnimation(() => {
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: trigger(),
+        });
+
+        tl.to(
+          [textRef.current, fgRef.current],
+          { y: () => section.offsetHeight * -0.05 },
+          0
+        );
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  // Tinggi section ditentukan oleh gambar yang masih async load,
+  // jadi ScrollTrigger perlu menghitung ulang setelah asset siap.
+  const handleAssetLoad = () => ScrollTrigger.refresh();
+
   return (
-    <section className="relative w-full overflow-visible z-10 bg-[#180905]">
-      {/* Background Layer (Sky, Sunset, Colosseum) - ONLY Background visual pixels shift up */}
-      <img
-        src="/assets/Background.png"
-        alt="Hero Background"
-        className="w-full h-auto block pointer-events-none -translate-y-[8vw] sm:-translate-y-[12vw] md:-translate-y-[16vw]"
-      />
+    <section
+      ref={sectionRef}
+      className="relative w-full h-svh sm:h-auto overflow-hidden sm:overflow-visible z-10 bg-[#180905]"
+    >
+      {/* Background Layer (Sky, Sunset, Colosseum) - ONLY Background visual pixels shift up.
+          Mobile (<sm): section setinggi layar dan background jadi layer cover penuh.
+          Tanpa buffer -20%/+20% lagi: karena di mobile background tidak dianimasikan,
+          buffer itu hanya memperbesar tinggi container sehingga object-cover ikut
+          memperbesar skala gambar (terbaca sebagai zoom). inset-0 menekan skala
+          cover ke titik terkecil yang masih menutup layar. */}
+      <div
+        ref={bgRef}
+        className="absolute inset-0 sm:static sm:inset-auto will-change-transform"
+      >
+        <img
+          src="/assets/Background.png"
+          alt="Hero Background"
+          onLoad={handleAssetLoad}
+          className="w-full h-full sm:h-auto object-cover block pointer-events-none sm:translate-y-[-12vw] md:translate-y-[-16vw]"
+        />
+      </div>
 
       {/* Hero Text Content Overlay Layer - Raised higher up */}
-      <div className="absolute inset-0 w-full h-full z-20 flex flex-col justify-center px-6 sm:px-12 md:px-16 lg:px-24 -translate-y-12 sm:-translate-y-18 lg:-translate-y-24 pointer-events-none">
-        <div className="pointer-events-auto max-w-4xl space-y-4 sm:space-y-6">
-          {/* Main Title: LASKAR VOKASI 2026 using font-tropika (Larger Font Size) */}
-          <div className="font-tropika font-normal text-6xl sm:text-8xl md:text-9xl lg:text-[7.5vw] xl:text-[8.5vw] uppercase tracking-wider leading-[0.92] space-y-1">
+      <div className="absolute inset-0 w-full h-full z-20 flex flex-col justify-center px-6 sm:px-12 md:px-16 lg:px-24 -translate-y-12 lg:-translate-y-24 pointer-events-none">
+        <div
+          ref={textRef}
+          className="pointer-events-auto max-w-4xl space-y-4 sm:space-y-6 will-change-transform"
+        >
+          {/* Main Title: LASKAR VOKASI 2026 using font-tropika (Larger Font Size).
+              tracking-wider dilepas: Tropika Island Int mengandalkan ligatur
+              (liga/dlig) untuk menyambung huruf, dan letter-spacing tambahan
+              memisahkan pasangan glif sehingga substitusinya tidak terpicu.
+              Jarak antar huruf sekarang murni dari kerning bawaan font. */}
+          <div className="font-tropika font-normal text-5xl sm:text-7xl md:text-8xl lg:text-[7.5vw] xl:text-[8.5vw] uppercase leading-[0.92] space-y-1">
             <h1
               className="text-[#8B1E1E] drop-shadow-[0_8px_16px_rgba(0,0,0,0.9)]"
               style={{ WebkitTextStroke: "2.5px #D49B27" }}
@@ -99,13 +194,24 @@ export default function HeroSection() {
       </div>
 
       {/* Foreground Layer Container - Raised up */}
-      <div className="absolute inset-0 w-full h-full pointer-events-none flex items-end -translate-y-[3vw] sm:-translate-y-[5vw] md:-translate-y-[7vw] z-10">
-        <img
-          src="/assets/Frame 1 (3).png"
-          alt="Hero Foreground"
-          className="w-full h-auto object-contain block max-w-none pointer-events-none"
-        />
+      <div className="absolute inset-0 w-full h-full pointer-events-none flex items-end translate-y-[-3vw] sm:translate-y-[-5vw] md:translate-y-[-7vw] z-10">
+        <div ref={fgRef} className="relative w-full will-change-transform">
+          <img
+            src="/assets/Frame 1 (3).png"
+            alt="Hero Foreground"
+            onLoad={handleAssetLoad}
+            className="w-full h-auto object-contain block max-w-none pointer-events-none"
+          />
+        </div>
       </div>
+
+      {/* Peredam batas bawah section.
+          Sengaja DI LUAR wrapper foreground dan tidak ikut parallax: dulu gradient
+          ini menempel di dalam fgRef, jadi begitu foreground bergeser naik ia ikut
+          naik dan menyisakan strip langit terang di dasar section — itulah garis
+          potong yang terlihat antara hero dan GateVideoSection. Dipatok ke dasar
+          section, area itu selalu tertutup berapa pun geseran layer di atasnya. */}
+      <div className="absolute inset-x-0 bottom-0 h-[30vw] sm:h-[18vw] z-15 pointer-events-none bg-linear-to-b from-transparent via-[#180905] via-45% to-[#180905]" />
     </section>
   );
 }

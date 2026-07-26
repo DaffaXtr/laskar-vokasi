@@ -255,7 +255,8 @@ const AppSidebar: React.FC = () => {
           <Link href="/" className="flex items-center gap-3">
             <BrandEmblem className={showLabel ? "h-11 w-[30px] shrink-0" : "h-9 w-6 shrink-0"} />
             {showLabel && (
-              <span className="font-tropika text-[22px] leading-6 tracking-wide text-white">
+              // Tanpa tracking: letter-spacing tambahan memutus ligatur Tropika.
+              <span className="font-tropika text-[22px] leading-6 text-white">
                 LASKAR
                 <br />
                 <span className="text-spartan-gold-light">VOKASI</span>

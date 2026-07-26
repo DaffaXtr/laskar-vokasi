@@ -106,15 +106,17 @@ export default function TimelineSection() {
         />
       </div>
 
-      {/* Header Section: TIMELINE LASKAR VOKASI */}
-      <div className="relative z-30 flex items-center justify-center gap-3 sm:gap-4 pt-16 sm:pt-24 pb-8 sm:pb-12">
+      {/* Header Section: TIMELINE LASKAR VOKASI.
+          Di mobile dipecah jadi dua baris (TIMELINE / logo) supaya judul tidak
+          menyempit demi muat sebaris; sm+ kembali sejajar horizontal. */}
+      <div className="relative z-30 flex flex-col sm:flex-row items-center justify-center text-center gap-2 sm:gap-4 pt-16 sm:pt-24 pb-8 sm:pb-12">
         <h2 className="font-cinzel text-3xl sm:text-5xl md:text-6xl font-bold tracking-wider text-[#D49B27] uppercase leading-none drop-shadow-md">
           TIMELINE
         </h2>
         <img
           src="/assets/LASKARVOKASI.png"
           alt="Laskar Vokasi"
-          className="h-8 sm:h-12 md:h-14 w-auto object-contain drop-shadow-md"
+          className="h-10 sm:h-12 md:h-14 w-auto object-contain drop-shadow-md"
         />
       </div>
 
@@ -139,7 +141,7 @@ export default function TimelineSection() {
           return (
             <div
               key={day.dayNum}
-              className="min-h-screen flex items-center justify-center py-12 sm:py-20 px-6 sm:px-12 lg:px-20 relative"
+              className="lg:min-h-screen flex items-center justify-center py-12 sm:py-20 px-6 sm:px-12 lg:px-20 relative"
             >
               {/* Central Timeline Node (Steady Glow following Scroll) */}
               <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center justify-center z-30 pointer-events-none">
@@ -163,22 +165,13 @@ export default function TimelineSection() {
               <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-start my-auto">
                 {/* Photo Column */}
                 <div className={`lg:col-span-5 self-start ${isEven ? "lg:order-1" : "lg:order-3"}`}>
-                  <div className="relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl group bg-neutral-900/60 backdrop-blur-md p-3 sm:p-4">
+                  <div className="relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-neutral-900/60 backdrop-blur-md p-3 sm:p-4">
                     <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
                       <img
                         src={day.image}
                         alt={day.title}
-                        className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                        className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
-                      <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white/90">
-                        <span className="text-xs font-bold font-spartan tracking-widest px-3 py-1 rounded-full bg-black/60 border border-white/20">
-                          DOKUMENTASI EVENT
-                        </span>
-                        <span className="text-xs font-semibold font-spartan text-[#D49B27]">
-                          LASKAR VOKASI 2026
-                        </span>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -267,7 +260,7 @@ export default function TimelineSection() {
                             {PRODI_ROOMS.map((item, pIdx) => (
                               <div
                                 key={pIdx}
-                                className="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between hover:bg-white/10 transition-colors"
+                                className="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between"
                               >
                                 <span className="text-xs font-bold text-white leading-snug">
                                   {item.prodi}

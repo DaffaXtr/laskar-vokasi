@@ -51,8 +51,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
-      <body className={`${outfit.className} ${leagueSpartan.variable} ${cinzel.variable} ${tropikaIsland.variable} ${tropikaScript.variable} ${tropikaExtras.variable} dark:bg-gray-900`}>
+    <html lang="id" suppressHydrationWarning>
+      <body
+        className={`${outfit.className} ${leagueSpartan.variable} ${cinzel.variable} ${tropikaIsland.variable} ${tropikaScript.variable} ${tropikaExtras.variable} dark:bg-gray-900`}
+        suppressHydrationWarning
+      >
         <ThemeProvider>
           <SidebarProvider>{children}</SidebarProvider>
         </ThemeProvider>

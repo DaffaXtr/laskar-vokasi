@@ -530,19 +530,64 @@
   color: rgba(255, 255, 255, 0.6);
 }
 
+/* --- Fitur OpenType Tropika Island ---------------------------------------
+   Daftar fitur di bawah bukan tebakan: diambil langsung dari tabel GSUB/GPOS
+   tiap file .otf di src/app/fonts, jadi tiap utility hanya menyalakan yang
+   memang ada di font-nya.
+
+     Int (interlock) : aalt ccmp dlig liga locl salt ss01 ss03 | kern mark mkmk
+                       -> TIDAK punya "calt"
+     Script Casual   : aalt calt ccmp fina init liga salt      | kern mark
+                       -> TIDAK punya "dlig"
+     Extras          : GSUB kosong -> tidak ada apa pun untuk diaktifkan
+
+   font-feature-settings TIDAK akumulatif — deklarasi kedua menimpa seluruh
+   daftar, bukan menambah. Karena itu slot stylistic set dititipkan lewat
+   custom property `--tropika-ss` supaya utility opt-in di bawah bisa
+   menyalakannya tanpa bergantung pada urutan CSS.                          */
+
 @utility font-tropika {
   font-family: var(--font-tropika), 'Tropika Island', sans-serif;
+  font-variant-ligatures: common-ligatures discretionary-ligatures;
+  font-feature-settings: "ccmp" 1, "liga" 1, "dlig" 1, "kern" 1,
+    var(--tropika-ss, "ss01" 0);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
 }
 
 @utility font-tropika-int {
   font-family: var(--font-tropika), 'Tropika Island', sans-serif;
+  font-variant-ligatures: common-ligatures discretionary-ligatures;
+  font-feature-settings: "ccmp" 1, "liga" 1, "dlig" 1, "kern" 1,
+    var(--tropika-ss, "ss01" 0);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+/* Stylistic set milik varian Int. Sengaja opt-in: di software desain pun
+   stylistic set tidak menyala otomatis, harus dicentang manual — kalau
+   dinyalakan default justru tampilannya jadi TIDAK sama dengan desain. */
+@utility tropika-ss01 {
+  --tropika-ss: "ss01" 1;
+}
+
+@utility tropika-ss03 {
+  --tropika-ss: "ss03" 1;
 }
 
 @utility font-tropika-script {
   font-family: var(--font-tropika-script), 'Tropika Island Script', cursive;
+  /* Font sambung: "calt" + "init"/"fina" yang menyambungkan huruf awal/akhir.
+     "dlig" tidak ada di file ini, jadi tidak dicantumkan. */
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "ccmp" 1, "liga" 1, "calt" 1, "init" 1, "fina" 1,
+    "kern" 1;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
 }
 
 @utility font-tropika-extras {
+  /* Font ornamen — tabel GSUB-nya kosong, tidak ada fitur untuk diaktifkan. */
   font-family: var(--font-tropika-extras), 'Tropika Island Extras', sans-serif;
 }
 

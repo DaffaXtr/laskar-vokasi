@@ -15,82 +15,82 @@ interface FaqCategory {
 
 const FAQ_DATA: FaqCategory[] = [
   {
-    category: "General Info",
+    category: "Umum & Pengenalan",
     items: [
       {
         id: "gen-1",
-        question: "Apa itu Laskar Vokasi 2026?",
+        question: "Apa itu Laskar Vokasi?",
         answer:
-          "Laskar Vokasi merupakan rangkaian kegiatan kaderisasi resmi Fakultas Vokasi Universitas Airlangga untuk menyambut dan membimbing mahasiswa baru.",
+          "Laskar Vokasi 2026 adalah sebutan untuk seluruh mahasiswa baru Fakultas Vokasi Universitas Airlangga sekaligus nama resmi untuk rangkaian kegiatan Pengenalan Kehidupan Kampus bagi Mahasiswa Baru (PKKMB) Fakultas Vokasi 2026.",
       },
       {
         id: "gen-2",
-        question: "Siapa saja yang wajib mengikuti Laskar Vokasi?",
+        question: "Apa bedanya Laskar Vokasi dengan Amerta / PPKMB UNAIR?",
         answer:
-          "Seluruh mahasiswa baru Fakultas Vokasi Universitas Airlangga angkatan 2026 wajib mengikuti seluruh alur kegiatan Laskar Vokasi.",
+          "• Amerta / PPKMB UNAIR: Pengenalan kampus skala universitas untuk seluruh mahasiswa baru dari semua fakultas di UNAIR.\n• Laskar Vokasi: Pengenalan kampus skala fakultas yang berfokus pada lingkungan Fakultas Vokasi, budaya akademik, departemen (Kesehatan, Bisnis, Teknik), serta Ormawa Vokasi.",
       },
       {
         id: "gen-3",
-        question: "Apakah kegiatan ini dipungut biaya?",
+        question: "Siapa itu Pendamping Kelompok (PK) di Laskar Vokasi?",
         answer:
-          "Tidak, seluruh rangkaian kegiatan Laskar Vokasi 2026 diselenggarakan secara gratis tanpa dipungut biaya apapun.",
+          "Pendamping Kelompok (PK) adalah unit panitia yang bertanggung jawab untuk mendampingi, mengarahkan, membimbing, dan mengawasi mahasiswa baru selama seluruh rangkaian PKKMB Laskar Vokasi 2026 berlangsung.",
       },
     ],
   },
   {
-    category: "Schedule & Venue",
+    category: "Jadwal & Lokasi",
     items: [
       {
         id: "sch-1",
-        question: "Kapan rangkaian acara Laskar Vokasi dilaksanakan?",
+        question: "Kapan kegiatan Laskar Vokasi dilaksanakan?",
         answer:
-          "Rangkaian acara Laskar Vokasi akan dilaksanakan sesuai jadwal resmi yang dipublikasikan melalui kanal informasi dan media sosial resmi.",
+          "Kegiatan dilaksanakan selama 3 hari pada 5 – 7 Agustus 2026:\n• Hari ke-1: Rabu, 5 Agustus 2026\n• Hari ke-2: Kamis, 6 Agustus 2026\n• Hari ke-3: Jumat, 7 Agustus 2026",
       },
       {
         id: "sch-2",
-        question: "Di mana lokasi pelaksanaan acara?",
+        question: "Di mana lokasi pelaksanaan Laskar Vokasi?",
         answer:
-          "Kegiatan dilaksanakan di lingkungan Kampus Fakultas Vokasi Universitas Airlangga dan area sekitar kampus yang telah ditentukan.",
+          "Lokasi pelaksanaan kegiatan resmi:\n• Hari ke-1: UACC Kampus C, Universitas Airlangga\n• Hari ke-2: Fakultas Vokasi Kampus B, Universitas Airlangga\n• Hari ke-3: UACC Kampus C, Universitas Airlangga",
       },
     ],
   },
   {
-    category: "Attendance & Regulations",
+    category: "Ketentuan & Kehadiran",
     items: [
       {
         id: "att-1",
-        question: "Bagaimana jika berhalangan hadir karena sakit?",
+        question: "Apakah seluruh rangkaian acara wajib diikuti?",
         answer:
-          "Mahasiswa yang berhalangan hadir wajib mengirimkan surat izin resmi disertai surat keterangan dokter kepada panitia kesiswaan.",
+          "Ya, wajib. Setiap peserta wajib mengikuti seluruh rangkaian kegiatan dari pembukaan hingga penutupan. Peserta yang tidak mengikuti kegiatan tanpa alasan sah dinyatakan gugur dan tidak berhak memperoleh sertifikat PKKMB Fakultas Vokasi.",
       },
       {
         id: "att-2",
-        question: "Aturan dresscode dan perlengkapan apa saja yang harus dibawa?",
+        question: "Bagaimana jika sakit atau berhalangan hadir karena urusan mendesak?",
         answer:
-          "Ketentuan dresscode dan daftar perlengkapan harian dapat dilihat pada seksi Dresscode & Style Guide situs ini.",
+          "Peserta wajib melapor kepada panitia / Pendamping Kelompok (PK) dengan melampirkan bukti sah (seperti Surat Keterangan Dokter jika sakit). Memalsukan surat izin merupakan pelanggaran berat yang dapat berakibat sanksi pembatalan sertifikat.",
       },
     ],
   },
   {
-    category: "Groups & Mentors",
+    category: "Kelompok, Tugas & Informasi Resmi",
     items: [
       {
         id: "grp-1",
-        question: "Bagaimana cara mengetahui kelompok dan pendamping kelompok (PK)?",
+        question: "Apa yang harus dilakukan jika mengalami kendala pengerjaan tugas?",
         answer:
-          "Pembagian kelompok dan kontak pendamping kelompok akan diumumkan menjelang pelaksanaan pra-acara melalui grup resmi.",
+          "Peserta berhak meminta penjelasan dan bimbingan kepada Pendamping Kelompok (PK) masing-masing, serta disarankan untuk berdiskusi dan bekerja sama dengan sesama anggota kelompok.",
       },
       {
         id: "grp-2",
-        question: "Apa fungsi dari Pendamping Kelompok (PK)?",
+        question: "Bagaimana jika belum dimasukkan ke dalam grup kelompok?",
         answer:
-          "PK bertugas membimbing, memandu, dan membantu setiap Ksatria Vokasi selama mengikuti seluruh alur kegiatan kaderisasi.",
+          "Segera hubungi Contact Person (CP) Pendamping Kelompok atau panitia resmi Laskar Vokasi. Daftar kontak CP tiap kelompok (Kelompok 1 s.d. 20) dapat dilihat pada Guidebook Resmi.",
       },
       {
         id: "grp-3",
-        question: "Bagaimana cara menghubungi panitia jika mengalami masalah?",
+        question: "Di mana saya bisa mendapatkan informasi resmi mengenai penugasan dan jadwal?",
         answer:
-          "Anda dapat langsung menghubungi tim panitia melalui tombol Contact Us atau melalui media sosial resmi Laskar Vokasi.",
+          "Informasi resmi dapat diakses melalui Guidebook Resmi Laskar Vokasi 2026, instruksi di grup WhatsApp kelompok via Pendamping Kelompok (PK), serta akun media sosial resmi:\n• Instagram Laskar Vokasi: @laskarvokasiunair\n• Instagram Fakultas & BEM: @vokasiunair & @bemvokasiunair",
       },
     ],
   },
@@ -104,14 +104,24 @@ export default function FaqSection() {
   };
 
   return (
+    // lg+ jadi salah satu lapisan tumpukan sticky, jadi tingginya dikunci ke
+    // pembungkus (h-full) dan padding atas yang besar dilepas: padding itu dulu
+    // hanya untuk memberi ruang bagi hiasan.png galeri yang menjulur ke bawah,
+    // sedangkan pada mode tumpukan section ini justru menutupi galeri.
+    // overflow-y-auto cuma katup pengaman kalau satu jawaban akordeon dibuka
+    // pada layar laptop pendek — dalam keadaan normal tak ada scrollbar.
     <section
       id="faq"
-      className="relative w-full min-h-screen bg-[#761D1D] text-white z-20 pt-28 sm:pt-36 md:pt-44 lg:pt-52 pb-16 sm:pb-24 px-6 sm:px-12 lg:px-20 flex flex-col justify-start items-center"
+      className="relative w-full min-h-screen lg:min-h-0 lg:h-full lg:overflow-y-auto bg-[#761D1D] text-white z-20 pt-28 sm:pt-36 md:pt-44 lg:pt-16 pb-16 sm:pb-24 lg:pb-14 px-6 sm:px-12 lg:px-20 flex flex-col justify-start items-center"
     >
-      <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start my-auto">
+      <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start my-auto">
         {/* Left Column: Title, Subtitles, and Contact Button */}
-        <div className="lg:col-span-5 space-y-6 sm:space-y-8">
-          <h2 className="font-cinzel text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white uppercase leading-tight">
+        {/* Kolom kiri sengaja diperketat di lg (judul turun satu tingkat,
+            jarak antar blok dirapatkan) karena kolom inilah yang menentukan
+            tinggi baris grid — tanpa ini isi FAQ tidak muat satu layar di
+            laptop 768px. */}
+        <div className="lg:col-span-5 space-y-6 sm:space-y-8 lg:space-y-6">
+          <h2 className="font-cinzel text-4xl sm:text-5xl font-bold tracking-tight text-white uppercase leading-tight">
             FREQUENTLY<br />
             ASKED <span className="text-[#D49B27]">QUESTIONS</span>
           </h2>
@@ -138,10 +148,13 @@ export default function FaqSection() {
           </div>
         </div>
 
-        {/* Right Column: Grouped Interactive Accordions */}
-        <div className="lg:col-span-7 w-full space-y-8 sm:space-y-10">
+        {/* Right Column: Grouped Interactive Accordions.
+            Di lg+ empat kategori dipecah jadi dua kolom sehingga tinggi kolom
+            ini kira-kira separuhnya — itu yang membuat seluruh isi FAQ muat
+            dalam satu layar saat jadi lapisan tumpukan. */}
+        <div className="lg:col-span-7 w-full space-y-8 sm:space-y-10 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-6 lg:content-start">
           {FAQ_DATA.map((catGroup) => (
-            <div key={catGroup.category} className="space-y-3">
+            <div key={catGroup.category} className="space-y-3 lg:space-y-2">
               <h3 className="font-spartan font-bold text-lg sm:text-xl text-[#D49B27] tracking-wide">
                 {catGroup.category}
               </h3>
@@ -149,7 +162,7 @@ export default function FaqSection() {
                 {catGroup.items.map((item) => {
                   const isOpen = openId === item.id;
                   return (
-                    <div key={item.id} className="py-3 sm:py-4">
+                    <div key={item.id} className="py-3 sm:py-4 lg:py-2.5">
                       <button
                         onClick={() => toggleItem(item.id)}
                         className="w-full flex items-center justify-between text-left group gap-4 py-1 focus:outline-none"
@@ -162,7 +175,7 @@ export default function FaqSection() {
                         </span>
                       </button>
                       {isOpen && (
-                        <div className="pt-2 pb-1 text-xs sm:text-sm font-spartan text-white/75 leading-relaxed pr-6">
+                        <div className="pt-2 pb-1 text-xs sm:text-sm font-spartan text-white/75 leading-relaxed pr-6 whitespace-pre-line">
                           {item.answer}
                         </div>
                       )}

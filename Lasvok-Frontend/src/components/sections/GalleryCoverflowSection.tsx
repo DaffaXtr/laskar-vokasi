@@ -98,7 +98,11 @@ export default function GalleryCoverflowSection() {
 
         {/* Right Column: 3-Panel Expanding Flex Accordion */}
         <div className="lg:col-span-7 w-full">
-          <div className="flex flex-col md:flex-row h-125 sm:h-135 gap-4 w-full">
+          {/* Mobile/tablet masih menumpuk vertikal, jadi tinggi total dibagi
+              bertiga. Dengan h-100 lama panel aktif hanya kebagian ~250px dan
+              gambarnya terpotong; 78svh memberi panel aktif ~420px sehingga
+              fotonya terbaca utuh dari atas ke bawah. md+ (layout baris) tetap. */}
+          <div className="flex flex-col md:flex-row h-[78svh] min-h-125 md:h-135 gap-4 w-full">
             {PANELS_DATA.map((panel, index) => {
               const isActive = index === activeIndex;
 
@@ -125,8 +129,8 @@ export default function GalleryCoverflowSection() {
                   <img
                     src={panel.image}
                     alt={panel.title}
-                    className={`absolute inset-0 w-full h-full object-cover mix-blend-overlay transition-all duration-700 ${
-                      isActive ? "scale-105 opacity-80" : "scale-100 opacity-40 grayscale"
+                    className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
+                      isActive ? "scale-105 opacity-100" : "scale-100 opacity-80"
                     }`}
                   />
 

@@ -30,7 +30,7 @@ export default function Navbar() {
     <header className="fixed top-4 sm:top-6 inset-x-0 z-50 flex justify-center px-4 sm:px-8 pointer-events-none">
       {/* Floating Pill-shaped Glass Container with Scrolled Dynamic Transition */}
       <nav
-        className={`pointer-events-auto max-w-[1370px] w-full h-16 sm:h-20 px-6 sm:px-10 rounded-full border transition-all duration-500 flex items-center justify-between shadow-2xl ${
+        className={`pointer-events-auto max-w-342.5 w-full h-16 sm:h-20 px-5 sm:px-10 rounded-full border transition-all duration-500 flex items-center justify-between shadow-2xl ${
           isScrolled
             ? "bg-stone-900 border-[#D49B27] shadow-[#D49B27]/10 backdrop-blur-sm"
             : "bg-stone-900/30 border-[#D49B27]/20 backdrop-blur-md shadow-lg"
@@ -42,11 +42,12 @@ export default function Navbar() {
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
           <img
-            src="/assets/LASKARVOKASI.png"
+            src="/assets/Logo.png"
             alt="Laskar Vokasi Logo"
             className="w-8 h-10 sm:w-10 sm:h-12 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-105"
           />
-          <span className="font-tropika text-xl sm:text-2xl lg:text-3xl text-white uppercase tracking-wider leading-none drop-shadow-md">
+          {/* Tanpa tracking: letter-spacing tambahan memutus ligatur Tropika. */}
+          <span className="font-tropika text-lg sm:text-2xl lg:text-3xl text-white uppercase leading-none drop-shadow-md">
             LASKARVOKASI
           </span>
         </div>
@@ -82,7 +83,7 @@ export default function Navbar() {
         {/* Right: Login Button (Pointed Hexagonal Banner with Crisp 2px Gold Border) */}
         <div className="hidden sm:flex items-center">
           <a
-            href="/login"
+            href="/signin"
             className="relative inline-flex items-center justify-center group cursor-pointer"
           >
             <svg
@@ -154,7 +155,7 @@ export default function Navbar() {
             FAQ
           </button>
           <a
-            href="/login"
+            href="/signin"
             className="mt-2 relative inline-flex items-center justify-center group cursor-pointer self-center"
           >
             <svg
