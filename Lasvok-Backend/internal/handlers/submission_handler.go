@@ -40,28 +40,43 @@ type UploadURLRequest struct {
 func (h *SubmissionHandler) RequestUploadURL(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "Pengguna tidak terautentikasi."})
 		return
 	}
 	userID := userIDVal.(uint)
 
 	var req UploadURLRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload. task_id and file_name are required."})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format permintaan tidak valid. task_id dan file_name wajib diisi."})
 		return
 	}
 
 	// 1. Verify task exists and deadline has not passed
 	var task models.Task
 	if err := database.DB.First(&task, req.TaskID).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"message": "Task not found"})
+		c.JSON(http.StatusNotFound, gin.H{"message": "Tugas tidak ditemukan."})
 		return
 	}
 
 	if time.Now().After(task.Deadline) {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Cannot upload file: The deadline for this task has passed"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Tidak dapat mengunggah file: batas waktu pengumpulan tugas telah lewat."})
 		return
 	}
+
+	// --- Security Validation: File Type Exclusion ---
+	allowedExts := map[string]bool{
+		".pdf":  true,
+		".zip":  true,
+		".png":  true,
+		".jpg":  true,
+		".jpeg": true,
+	}
+	ext := strings.ToLower(filepath.Ext(req.FileName))
+	if !allowedExts[ext] {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format dokumen tugas tidak diizinkan. Hanya file .pdf, .zip, .png, .jpg, .jpeg yang diperbolehkan."})
+		return
+	}
+	// --- End Security Validation ---
 
 	// 2. Generate a unique S3 object key
 	timestamp := time.Now().Unix()
@@ -71,13 +86,13 @@ func (h *SubmissionHandler) RequestUploadURL(c *gin.Context) {
 
 	// 3. Request pre-signed URL from storage client
 	if storage.StorageClient == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "S3 storage service is not initialized"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Layanan penyimpanan S3 belum diinisialisasi."})
 		return
 	}
 
 	uploadURL, err := storage.StorageClient.GeneratePresignedUploadURL(c.Request.Context(), objectKey, 15*time.Minute)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to generate pre-signed upload URL"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membuat URL upload. Silakan coba lagi."})
 		return
 	}
 
@@ -98,11 +113,11 @@ func (h *SubmissionHandler) processSubmission(c *gin.Context, taskID, userID uin
 	// 1. Verify task exists and deadline has not passed
 	var task models.Task
 	if err := database.DB.First(&task, taskID).Error; err != nil {
-		return nil, http.StatusNotFound, "Task not found"
+		return nil, http.StatusNotFound, "Tugas tidak ditemukan."
 	}
 
 	if time.Now().After(task.Deadline) {
-		return nil, http.StatusBadRequest, "Cannot submit: The deadline for this task has passed"
+		return nil, http.StatusBadRequest, "Batas waktu pengumpulan tugas telah lewat."
 	}
 
 	// 2. Check if a submission already exists for this task + user (for re-submitting revisions)
@@ -117,7 +132,7 @@ func (h *SubmissionHandler) processSubmission(c *gin.Context, taskID, userID uin
 		submission.Feedback = ""
 		submission.GradedByID = nil
 		if err := database.DB.Save(&submission).Error; err != nil {
-			return nil, http.StatusInternalServerError, "Failed to update submission"
+			return nil, http.StatusInternalServerError, "Gagal memperbarui data pengumpulan."
 		}
 	} else {
 		// Create a brand new submission
@@ -128,7 +143,7 @@ func (h *SubmissionHandler) processSubmission(c *gin.Context, taskID, userID uin
 			Status:  "Pending",
 		}
 		if err := database.DB.Create(&submission).Error; err != nil {
-			return nil, http.StatusInternalServerError, "Failed to register submission record"
+			return nil, http.StatusInternalServerError, "Gagal menyimpan data pengumpulan."
 		}
 	}
 
@@ -162,14 +177,14 @@ func (h *SubmissionHandler) processSubmission(c *gin.Context, taskID, userID uin
 func (h *SubmissionHandler) SubmitTask(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "Pengguna tidak terautentikasi."})
 		return
 	}
 	userID := userIDVal.(uint)
 
 	var req SubmitTaskRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload. task_id and object_key are required."})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format permintaan tidak valid. task_id dan object_key wajib diisi."})
 		return
 	}
 
@@ -180,7 +195,7 @@ func (h *SubmissionHandler) SubmitTask(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message":    "Submission successfully registered and enqueued for file validation",
+		"message":    "Tugas berhasil dikumpulkan dan sedang divalidasi.",
 		"submission": submission,
 	})
 }
@@ -202,8 +217,32 @@ func (h *SubmissionHandler) GetSubmissions(c *gin.Context) {
 		query = query.Where("status = ?", status)
 	}
 
-	if err := query.Find(&subs).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve submissions"})
+	// --- Pagination ---
+	page := 1
+	limit := 10
+
+	if pageStr := c.Query("page"); pageStr != "" {
+		if p, err := strconv.Atoi(pageStr); err == nil && p > 0 {
+			page = p
+		}
+	}
+	if limitStr := c.Query("limit"); limitStr != "" {
+		if l, err := strconv.Atoi(limitStr); err == nil && l > 0 {
+			limit = l
+		}
+	}
+	offset := (page - 1) * limit
+
+	var total int64
+	// Gunakan session clone agar modifikasi query limit tidak mempengaruhi pencatatan total count
+	tx := query.Session(&gorm.Session{})
+	if err := tx.Model(&models.Submission{}).Count(&total).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menghitung jumlah pengumpulan."})
+		return
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&subs).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengambil data pengumpulan tugas."})
 		return
 	}
 
@@ -218,7 +257,12 @@ func (h *SubmissionHandler) GetSubmissions(c *gin.Context) {
 		}
 	}
 
-	c.JSON(http.StatusOK, subs)
+	c.JSON(http.StatusOK, gin.H{
+		"data":  subs,
+		"total": total,
+		"page":  page,
+		"limit": limit,
+	})
 }
 
 // GradeSubmissionRequest defines the payload for grading a task submission
@@ -232,24 +276,24 @@ type GradeSubmissionRequest struct {
 func (h *SubmissionHandler) GradeSubmission(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid submission ID"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "ID pengumpulan tidak valid."})
 		return
 	}
 
 	var req GradeSubmissionRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload. status is required."})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format permintaan tidak valid. status wajib diisi."})
 		return
 	}
 
 	if req.Status != "Approved" && req.Status != "Rejected" && req.Status != "Revisi" {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid status value. Must be Approved, Rejected, or Revisi"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Nilai status tidak valid. Harus: Approved, Rejected, atau Revisi."})
 		return
 	}
 
 	var sub models.Submission
 	if err := database.DB.First(&sub, id).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"message": "Submission not found"})
+		c.JSON(http.StatusNotFound, gin.H{"message": "Data pengumpulan tidak ditemukan."})
 		return
 	}
 
@@ -264,12 +308,12 @@ func (h *SubmissionHandler) GradeSubmission(c *gin.Context) {
 	sub.GradedByID = &gradedByID
 
 	if err := database.DB.Save(&sub).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update grade"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menyimpan penilaian."})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message":    "Submission graded successfully",
+		"message":    "Pengumpulan berhasil dinilai.",
 		"submission": sub,
 	})
 }

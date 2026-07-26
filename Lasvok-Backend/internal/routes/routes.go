@@ -17,6 +17,10 @@ func SetupRoutes(r *gin.Engine) {
 	submissionHandler := handlers.NewSubmissionHandler()
 	announcementHandler := handlers.NewAnnouncementHandler()
 	programStudiHandler := handlers.NewProgramStudiHandler()
+	healthHandler := handlers.NewHealthCheckHandler()
+
+	// Public Health check telemetry endpoint
+	r.GET("/health", healthHandler.HealthCheck)
 
 	// Global /api/v1 Group
 	api := r.Group("/api/v1")

@@ -27,5 +27,41 @@ services:
     ports:
       - "6379:6379"
 
+  simo-backend:
+    build:
+      context: ./Lasvok-Backend
+      dockerfile: Dockerfile
+    container_name: simo_backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=lasvok
+      - DB_PASSWORD=password
+      - DB_NAME=db_lasvok
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=simo_super_secret_jwt_key_development_only
+      - ALLOWED_ORIGINS=http://localhost:3000
+    depends_on:
+      - postgres
+      - redis
+
+  simo-frontend:
+    build:
+      context: ./Lasvok-Frontend
+      dockerfile: Dockerfile
+    container_name: simo_frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1
+    depends_on:
+      - simo-backend
+
 volumes:
   postgres_data:
