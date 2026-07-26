@@ -37,12 +37,16 @@ type LoginRequest struct {
 func (h *AuthHandler) Login(c *gin.Context) {
 	var req LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload. NIM and password are required."})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format permintaan tidak valid. NIM dan password wajib diisi."})
 		return
 	}
 
 	// 0. Verify reCAPTCHA token
 	if err := captcha.VerifyRecaptcha(req.CaptchaToken); err != nil {
+		if err.Error() == "captcha token is required" {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Token CAPTCHA wajib disertakan."})
+			return
+		}
 		c.JSON(http.StatusBadRequest, gin.H{"message": "Verifikasi CAPTCHA gagal. Silakan coba lagi."})
 		return
 	}
@@ -50,28 +54,28 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	// 1. Fetch user by NIM (preload Role, Group, ProgramStudi relations)
 	var user models.User
 	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").Where("nim = ?", req.NIM).First(&user).Error; err != nil {
-		// Secure error message (do not reveal if username is wrong)
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "Invalid NIM or password"})
+		// Pesan generik — tidak mengungkapkan field mana yang salah (security best practice)
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "NIM atau password salah."})
 		return
 	}
 
 	// 2. Check if password matches
 	if !hash.VerifyPassword(req.Password, user.Password) {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "Invalid NIM or password"})
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "NIM atau password salah."})
 		return
 	}
 
 	// 3. Generate JWT access token
 	token, err := middleware.GenerateToken(user.ID, user.NIM, user.Role.Name, user.IsFirstLogin, user.IsProfileComplete)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to generate session token"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membuat sesi login. Silakan coba lagi."})
 		return
 	}
 
 	// 4. Generate refresh token
 	refreshToken, err := middleware.GenerateRefreshToken(user.ID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to generate refresh token"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membuat refresh token. Silakan coba lagi."})
 		return
 	}
 
@@ -81,7 +85,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		ttl := time.Duration(cfg.JWTRefreshExpiryDays) * 24 * time.Hour
 		redisKey := "refresh_token:" + refreshToken
 		if err := redis.RedisClient.Set(c.Request.Context(), redisKey, user.ID, ttl).Err(); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to persist refresh token"})
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menyimpan sesi. Silakan coba lagi."})
 			return
 		}
 	}
@@ -122,7 +126,7 @@ type RefreshTokenRequest struct {
 func (h *AuthHandler) RefreshToken(c *gin.Context) {
 	var req RefreshTokenRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "refresh_token is required"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "refresh_token wajib disertakan."})
 		return
 	}
 
@@ -192,13 +196,13 @@ func (h *AuthHandler) RefreshToken(c *gin.Context) {
 func (h *AuthHandler) Logout(c *gin.Context) {
 	authHeader := c.GetHeader("Authorization")
 	if authHeader == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Missing Authorization header"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Header Authorization tidak ditemukan."})
 		return
 	}
 
 	parts := strings.Split(authHeader, " ")
 	if len(parts) != 2 || strings.ToLower(parts[0]) != "bearer" {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid Authorization header format"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format header Authorization tidak valid. Gunakan format: Bearer <token>."})
 		return
 	}
 
@@ -218,7 +222,7 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 	if redis.RedisClient != nil {
 		// Blacklist access token
 		if err := redis.RedisClient.Set(ctx, "blacklist:"+tokenString, "true", ttl).Err(); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to invalidate session"})
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membatalkan sesi. Silakan coba lagi."})
 			return
 		}
 
@@ -232,5 +236,5 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 		}
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Successfully logged out"})
+	c.JSON(http.StatusOK, gin.H{"message": "Logout berhasil."})
 }
