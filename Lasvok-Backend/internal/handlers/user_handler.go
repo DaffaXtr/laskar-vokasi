@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -42,14 +43,14 @@ type CompleteProfileRequest struct {
 func (h *UserHandler) CompleteProfile(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "Pengguna tidak terautentikasi."})
 		return
 	}
 	userID := userIDVal.(uint)
 
 	var req CompleteProfileRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload. whatsapp, photo_url, and program_studi_id are required."})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format permintaan tidak valid. whatsapp, photo_url, dan program_studi_id wajib diisi."})
 		return
 	}
 
@@ -60,26 +61,26 @@ func (h *UserHandler) CompleteProfile(c *gin.Context) {
 		"program_studi_id":    req.ProgramStudiID,
 		"is_profile_complete": true,
 	}).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update profile"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui profil."})
 		return
 	}
 
 	// 2. Fetch updated user details to regenerate token
 	var user models.User
 	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").First(&user, userID).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve updated user"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengambil data profil yang diperbarui."})
 		return
 	}
 
 	// 3. Generate updated JWT token
 	token, err := middleware.GenerateToken(user.ID, user.NIM, user.Role.Name, user.IsFirstLogin, user.IsProfileComplete)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to generate updated session token"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui token sesi."})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message": "Profile completed successfully",
+		"message": "Profil berhasil dilengkapi.",
 		"token":   token,
 		"user": gin.H{
 			"id":                  user.ID,
@@ -107,14 +108,14 @@ type UpdateProfileRequest struct {
 func (h *UserHandler) UpdateProfile(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "Pengguna tidak terautentikasi."})
 		return
 	}
 	userID := userIDVal.(uint)
 
 	var req UpdateProfileRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format permintaan tidak valid."})
 		return
 	}
 
@@ -131,7 +132,7 @@ func (h *UserHandler) UpdateProfile(c *gin.Context) {
 
 	if len(updates) > 0 {
 		if err := database.DB.Model(&models.User{}).Where("id = ?", userID).Updates(updates).Error; err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update profile"})
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui profil."})
 			return
 		}
 	}
@@ -139,19 +140,19 @@ func (h *UserHandler) UpdateProfile(c *gin.Context) {
 	// Fetch updated user details to regenerate token
 	var user models.User
 	if err := database.DB.Preload("Role").Preload("Group").First(&user, userID).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve updated user"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengambil data profil yang diperbarui."})
 		return
 	}
 
 	// Regenerate JWT token
 	token, err := middleware.GenerateToken(user.ID, user.NIM, user.Role.Name, user.IsFirstLogin, user.IsProfileComplete)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to generate updated session token"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui token sesi."})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message": "Profile updated successfully",
+		"message": "Profil berhasil diperbarui.",
 		"token":   token,
 		"user": gin.H{
 			"id":                  user.ID,
@@ -176,21 +177,21 @@ type ResetPasswordRequest struct {
 func (h *UserHandler) ForceResetPassword(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "Pengguna tidak terautentikasi."})
 		return
 	}
 	userID := userIDVal.(uint)
 
 	var req ResetPasswordRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload. new_password (min 6 chars) and confirm_password must match."})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format permintaan tidak valid. new_password (min 6 karakter) dan confirm_password harus cocok."})
 		return
 	}
 
 	// 1. Hash new password
 	hashedPassword, err := hash.HashPassword(req.NewPassword)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to encrypt password"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengenkripsi password baru."})
 		return
 	}
 
@@ -199,26 +200,26 @@ func (h *UserHandler) ForceResetPassword(c *gin.Context) {
 		"password":       hashedPassword,
 		"is_first_login": false,
 	}).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update password"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui password."})
 		return
 	}
 
 	// 3. Fetch updated user details to regenerate token
 	var user models.User
 	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").First(&user, userID).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve updated user"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengambil data pengguna yang diperbarui."})
 		return
 	}
 
 	// 4. Generate updated JWT token
 	token, err := middleware.GenerateToken(user.ID, user.NIM, user.Role.Name, user.IsFirstLogin, user.IsProfileComplete)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to generate updated session token"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui token sesi."})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message": "Password updated successfully",
+		"message": "Password berhasil diperbarui.",
 		"token":   token,
 		"user": gin.H{
 			"id":                  user.ID,
@@ -250,21 +251,21 @@ type CreateUserRequest struct {
 func (h *UserHandler) CreateUser(c *gin.Context) {
 	var req CreateUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid payload. nim, name, password (min 6 chars), and role_id are required."})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format tidak valid. nim, name, password (min 6 karakter), dan role_id wajib diisi."})
 		return
 	}
 
 	// 1. Check if role exists
 	var role models.Role
 	if err := database.DB.First(&role, req.RoleID).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Role not found"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Role tidak ditemukan."})
 		return
 	}
 
 	// 2. Hash password
 	hashedPassword, err := hash.HashPassword(req.Password)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to encrypt password"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengenkripsi password."})
 		return
 	}
 
@@ -282,12 +283,12 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 	}
 
 	if err := database.DB.Create(&newUser).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to create user. NIM might already exist."})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membuat pengguna. NIM mungkin sudah digunakan."})
 		return
 	}
 
 	c.JSON(http.StatusCreated, gin.H{
-		"message": "User created successfully",
+		"message": "Pengguna berhasil dibuat.",
 		"user": gin.H{
 			"id":   newUser.ID,
 			"nim":  newUser.NIM,
@@ -318,7 +319,7 @@ func (h *UserHandler) GetUsers(c *gin.Context) {
 	var total int64
 	tx := query.Session(&gorm.Session{})
 	if err := tx.Model(&models.User{}).Count(&total).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to count users"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menghitung jumlah pengguna."})
 		return
 	}
 
@@ -334,7 +335,7 @@ func (h *UserHandler) GetUsers(c *gin.Context) {
 	offset := (page - 1) * limit
 
 	if err := query.Limit(limit).Offset(offset).Find(&users).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve users"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengambil data pengguna."})
 		return
 	}
 
@@ -359,19 +360,19 @@ type UpdateUserRequest struct {
 func (h *UserHandler) UpdateUser(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid user ID"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "ID pengguna tidak valid."})
 		return
 	}
 
 	var user models.User
 	if err := database.DB.First(&user, id).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"message": "User not found"})
+		c.JSON(http.StatusNotFound, gin.H{"message": "Pengguna tidak ditemukan."})
 		return
 	}
 
 	var req UpdateUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid request payload"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format permintaan tidak valid."})
 		return
 	}
 
@@ -383,7 +384,7 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 		// Check if new role exists
 		var role models.Role
 		if err := database.DB.First(&role, req.RoleID).Error; err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"message": "New role not found"})
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Role baru tidak ditemukan."})
 			return
 		}
 		updates["role_id"] = req.RoleID
@@ -395,40 +396,55 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 	}
 
 	if err := database.DB.Model(&user).Updates(updates).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update user"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui data pengguna."})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "User updated successfully"})
+	c.JSON(http.StatusOK, gin.H{"message": "Data pengguna berhasil diperbarui."})
 }
 
 // DeleteUser handles user soft deletion (Admin only)
 func (h *UserHandler) DeleteUser(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid user ID"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "ID pengguna tidak valid."})
 		return
 	}
 
 	if err := database.DB.Delete(&models.User{}, id).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to delete user"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menghapus pengguna."})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "User deleted successfully"})
+	c.JSON(http.StatusOK, gin.H{"message": "Pengguna berhasil dihapus."})
 }
 
 // BulkImport handles bulk user provisioning via Excel upload (Admin only)
 func (h *UserHandler) BulkImport(c *gin.Context) {
 	file, err := c.FormFile("file")
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Missing file in form data under 'file' key"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "File tidak ditemukan. Pastikan menggunakan form-data dengan key 'file'."})
 		return
 	}
 
+	// --- Security: File Validation ---
+	// 1. Check file extension (only .xlsx and .xls are allowed)
+	ext := strings.ToLower(filepath.Ext(file.Filename))
+	if ext != ".xlsx" && ext != ".xls" {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format file tidak valid. Hanya file Excel (.xlsx, .xls) yang diperbolehkan."})
+		return
+	}
+	// 2. Check file size (max 5MB)
+	const maxFileSize = 5 * 1024 * 1024 // 5 MB
+	if file.Size > maxFileSize {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Ukuran file terlalu besar. Maksimal 5MB."})
+		return
+	}
+	// --- End Security Validation ---
+
 	src, err := file.Open()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to open uploaded file"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membuka file yang diunggah."})
 		return
 	}
 	defer src.Close()
@@ -436,7 +452,7 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 	// Open Excel reader
 	f, err := excelize.OpenReader(src)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid Excel file format"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format file Excel tidak valid."})
 		return
 	}
 	defer f.Close()
@@ -444,7 +460,7 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 	sheetName := f.GetSheetName(0)
 	rows, err := f.GetRows(sheetName)
 	if err != nil || len(rows) < 2 {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Excel sheet is empty or missing headers"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Sheet Excel kosong atau tidak memiliki header."})
 		return
 	}
 
@@ -475,7 +491,7 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 	}
 
 	if len(students) == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "No valid student records (NIM, Name) found in Excel sheet"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Tidak ditemukan data mahasiswa yang valid (NIM dan Nama) di sheet Excel."})
 		return
 	}
 
@@ -489,7 +505,7 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 	}
 	payloadBytes, err := json.Marshal(payload)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to prepare background job payload"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mempersiapkan job latar belakang."})
 		return
 	}
 
@@ -497,13 +513,13 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 	task := asynq.NewTask(jobs.TypePasswordGenerate, payloadBytes)
 	info, err := jobs.AsynqClient.Enqueue(task, asynq.Queue("default"), asynq.MaxRetry(3))
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to dispatch background password generation task"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengirim job pembuatan password ke antrian."})
 		return
 	}
 	log.Printf(" [*] Enqueued background password generate task: id=%s queue=%s", info.ID, info.Queue)
 
 	c.JSON(http.StatusAccepted, gin.H{
-		"message": "Excel parsing successful. User provisioning has been dispatched in the background.",
+		"message": "File Excel berhasil diproses. Pembuatan akun mahasiswa sedang berjalan di latar belakang.",
 		"job_id":  jobID,
 		"count":   len(students),
 	})
@@ -513,7 +529,7 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 func (h *UserHandler) ExportCredentials(c *gin.Context) {
 	jobID := c.Query("job_id")
 	if jobID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "job_id query parameter is required"})
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Parameter job_id wajib disertakan."})
 		return
 	}
 
@@ -524,11 +540,13 @@ func (h *UserHandler) ExportCredentials(c *gin.Context) {
 		var err error
 		credsJSON, err = redis.RedisClient.Get(c.Request.Context(), redisKey).Result()
 		if err != nil {
-			c.JSON(http.StatusNotFound, gin.H{"message": "Credentials not found or expired. They are only available for 2 hours after import."})
+			c.JSON(http.StatusNotFound, gin.H{"message": "Kredensial tidak ditemukan atau sudah kedaluwarsa. Hanya tersedia 2 jam setelah import."})
 			return
 		}
+		// Security: One-time download. Hapus kunci Redis setelah sukses dibaca agar tidak bisa diekspor ulang.
+		redis.RedisClient.Del(c.Request.Context(), redisKey)
 	} else {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Redis cache is unavailable"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Layanan Redis cache tidak tersedia."})
 		return
 	}
 
@@ -619,10 +637,21 @@ func (h *UserHandler) GetDashboardStats(c *gin.Context) {
 	sevenDaysAgo := time.Now().AddDate(0, 0, -6)
 	startOfPeriod := time.Date(sevenDaysAgo.Year(), sevenDaysAgo.Month(), sevenDaysAgo.Day(), 0, 0, 0, 0, sevenDaysAgo.Location())
 
+	// Hubungkan dengan penyesuaian dialek database demi kompatibilitas (Co-existence / Adaptability)
+	var dateExpr string
+	switch database.DB.Dialector.Name() {
+	case "sqlite", "sqlite3":
+		dateExpr = "strftime('%Y-%m-%d', created_at)"
+	case "mysql":
+		dateExpr = "DATE_FORMAT(created_at, '%Y-%m-%d')"
+	default:
+		dateExpr = "TO_CHAR(created_at, 'YYYY-MM-DD')"
+	}
+
 	database.DB.Model(&models.Submission{}).
-		Select("TO_CHAR(created_at, 'YYYY-MM-DD') AS date_str, status, count(*) AS count").
+		Select(fmt.Sprintf("%s AS date_str, status, count(*) AS count", dateExpr)).
 		Where("created_at >= ?", startOfPeriod).
-		Group("TO_CHAR(created_at, 'YYYY-MM-DD'), status").
+		Group(fmt.Sprintf("%s, status", dateExpr)).
 		Scan(&trendRows)
 
 	uploadedMap := make(map[string]int64)
@@ -726,7 +755,7 @@ type ChangePasswordRequest struct {
 func (h *UserHandler) ChangePassword(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "Pengguna tidak terautentikasi."})
 		return
 	}
 	userID := userIDVal.(uint)
@@ -769,7 +798,7 @@ func (h *UserHandler) ChangePassword(c *gin.Context) {
 	// 5. Generate updated JWT token
 	token, err := middleware.GenerateToken(user.ID, user.NIM, user.Role.Name, false, user.IsProfileComplete)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to generate updated session token"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal memperbarui token sesi."})
 		return
 	}
 
@@ -783,7 +812,7 @@ func (h *UserHandler) ChangePassword(c *gin.Context) {
 func (h *UserHandler) GetGroupsList(c *gin.Context) {
 	var list []models.Group
 	if err := database.DB.Order("name ASC").Find(&list).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to retrieve groups"})
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengambil daftar kelompok."})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": list, "total": len(list)})

@@ -1,8 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"simo/database"
@@ -45,7 +51,6 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to start Asynq worker pool: %v", err)
 	}
-	defer asynqSrv.Shutdown()
 	log.Println("Asynq background worker pool started successfully.")
 
 	// 5. Initialize S3 Object Storage Client
@@ -67,11 +72,43 @@ func main() {
 	// 7. Configure routing and inject RBAC guards
 	routes.SetupRoutes(r)
 
-	// 8. Bind and start Gin listener
+	// 8. Configure HTTP Server custom options
 	addr := fmt.Sprintf(":%d", cfg.Port)
-	log.Printf("Server starting on HTTP %s", addr)
-	if err := r.Run(addr); err != nil {
-		log.Fatalf("Gin server failed to start: %v", err)
+	srv := &http.Server{
+		Addr:    addr,
+		Handler: r,
 	}
+
+	// 9. Start server in a background goroutine
+	go func() {
+		log.Printf("Server starting on HTTP %s", addr)
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatalf("Gin server listen error: %v", err)
+		}
+	}()
+
+	// 10. Wait for interrupt signal to gracefully shutdown the server
+	quit := make(chan os.Signal, 1)
+	// kill (no param) default sends syscall.SIGTERM
+	// kill -2 is syscall.SIGINT
+	// kill -9 is syscall.SIGKILL but can't be caught, so don't need to add it
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	log.Println("Shutdown server signal received...")
+
+	// The context is used to inform the server it has 10 seconds to finish
+	// the request it is currently handling
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Fatalf("Server forced to shutdown: %v", err)
+	}
+
+	// Shutdown Asynq worker queue server
+	log.Println("Shutting down Asynq worker pool...")
+	asynqSrv.Shutdown()
+
+	log.Println("Server exiting gracefully.")
 }
 

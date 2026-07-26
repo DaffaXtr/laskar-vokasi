@@ -35,6 +35,10 @@ type Config struct {
 	JWTExpiryHours        int
 	JWTRefreshExpiryDays  int
 	RecaptchaSecret string
+
+	// AllowedOrigins is a comma-separated list of allowed CORS origins.
+	// Example: "http://localhost:3000,https://simo.lasvok.id"
+	AllowedOrigins string
 }
 
 // AppConfig is the global configuration instance
@@ -68,6 +72,8 @@ func LoadConfig() *Config {
 		JWTExpiryHours:       getEnvAsInt("JWT_EXPIRY_HOURS", 24),
 		JWTRefreshExpiryDays: getEnvAsInt("JWT_REFRESH_EXPIRY_DAYS", 7),
 		RecaptchaSecret:      getEnv("RECAPTCHA_SECRET", ""),
+		// Default: localhost saja. Di production isi dengan origin frontend yang nyata.
+		AllowedOrigins:       getEnv("ALLOWED_ORIGINS", "http://localhost:3000"),
 	}
 
 	return AppConfig
