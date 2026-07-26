@@ -9,7 +9,6 @@ import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import Checkbox from "@/components/form/input/Checkbox";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
-// @ts-expect-error - react-google-recaptcha type declaration
 import ReCAPTCHA from "react-google-recaptcha";
 
 export default function SignInForm() {

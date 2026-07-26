@@ -6,8 +6,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gin-gonic/gin"
-	"github.com/golang-jwt/jwt/v5"
 	"simo/database"
 	"simo/internal/config"
 	"simo/internal/middleware"
@@ -15,6 +13,9 @@ import (
 	"simo/pkg/captcha"
 	"simo/pkg/hash"
 	"simo/pkg/redis"
+
+	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 // AuthHandler holds dependencies for authentication logic

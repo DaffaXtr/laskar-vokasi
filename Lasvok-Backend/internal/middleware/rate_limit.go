@@ -7,8 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gin-gonic/gin"
 	"simo/pkg/redis"
+
+	"github.com/gin-gonic/gin"
 )
 
 // ─────────────────────────────────────────────
