@@ -176,7 +176,7 @@ export default function GateVideoSection() {
             otomatis tertutup batu gerbang, tak perlu clipping tambahan. */}
         <div
           ref={fogWrapRef}
-          className="absolute inset-0 z-5 pointer-events-none"
+          className="absolute inset-0 z-50 pointer-events-none"
           aria-hidden
         >
           <div className={FOG_BOX}>
@@ -185,10 +185,10 @@ export default function GateVideoSection() {
             <div
               ref={fogVeilRef}
               className="absolute inset-[-14%] will-change-transform"
-              style={{
-                background:
-                  "radial-gradient(ellipse at center, #FBDCB8 0%, #F7C89B 48%, rgba(247,200,155,0.55) 68%, rgba(247,200,155,0) 82%)",
-              }}
+              // style={{
+              //   background:
+              //     "radial-gradient(ellipse at center, #FBDCB8 0%, #F7C89B 48%, rgba(247,200,155,0.55) 68%, rgba(247,200,155,0) 82%)",
+              // }}
             />
 
             {FOG_STRIPS.map((strip, i) => (

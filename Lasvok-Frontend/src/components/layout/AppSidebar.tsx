@@ -71,8 +71,13 @@ const BrandEmblem = ({ className = "" }: { className?: string }) => (
 
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
-  const { user } = useAuthStore();
+  const { user, isInitialized } = useAuthStore();
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Fallback role detection from URL for bypass/offline mode
   let roleFromPath = "Mahasiswa";
@@ -80,7 +85,9 @@ const AppSidebar: React.FC = () => {
   else if (pathname.includes("/siber")) roleFromPath = "Siber";
   else if (pathname.includes("/pk")) roleFromPath = "PK";
 
-  const userRoleName = user?.role ? (typeof user.role === "object" ? user.role.name : user.role) : null;
+  const userRoleName = (mounted && isInitialized && user?.role)
+    ? (typeof user.role === "object" ? user.role.name : user.role)
+    : null;
   const activeRole = userRoleName ?? roleFromPath;
   const navItems = getNavItems(activeRole);
 

@@ -8,9 +8,11 @@ interface AuthState {
   refreshToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isInitialized: boolean;
   error: string | null;
 
   // Actions
+  initAuth: () => void;
   login: (nim: string, password: string, captchaToken: string | null) => Promise<AuthResponse>;
   logout: () => Promise<void>;
   updateUser: (updatedUser: Partial<User>) => void;
@@ -54,25 +56,7 @@ export const normalizeUser = (apiUser: any): User => {
   };
 };
 
-export const useAuthStore = create<AuthState>((set) => {
-  // Inisialisasi state awal dengan memeriksa localStorage jika di browser
-  let initialUser: User | null = null;
-  let initialAccessToken: string | null = null;
-  let initialRefreshToken: string | null = null;
-
-  if (typeof window !== "undefined") {
-    initialAccessToken = localStorage.getItem("token");
-    initialRefreshToken = localStorage.getItem("refresh_token");
-    const storedUser = localStorage.getItem("user_data");
-    if (storedUser) {
-      try {
-        initialUser = JSON.parse(storedUser);
-      } catch {
-        initialUser = null;
-      }
-    }
-  }
-
+export const useAuthStore = create<AuthState>((set, get) => {
   // Dengarkan event rotasi token dari axios client
   if (typeof window !== "undefined") {
     window.addEventListener("auth-tokens-refreshed", (event: any) => {
@@ -87,6 +71,7 @@ export const useAuthStore = create<AuthState>((set) => {
         accessToken: null,
         refreshToken: null,
         isAuthenticated: false,
+        isInitialized: true,
         error: null,
       });
       if (typeof window !== "undefined") {
@@ -97,12 +82,39 @@ export const useAuthStore = create<AuthState>((set) => {
   }
 
   return {
-    user: initialUser,
-    accessToken: initialAccessToken,
-    refreshToken: initialRefreshToken,
-    isAuthenticated: !!initialAccessToken,
+    user: null,
+    accessToken: null,
+    refreshToken: null,
+    isAuthenticated: false,
     isLoading: false,
+    isInitialized: false,
     error: null,
+
+    initAuth: () => {
+      if (get().isInitialized) return;
+      if (typeof window !== "undefined") {
+        const token = localStorage.getItem("token");
+        const refreshToken = localStorage.getItem("refresh_token");
+        const storedUser = localStorage.getItem("user_data");
+        let user: User | null = null;
+        if (storedUser) {
+          try {
+            user = JSON.parse(storedUser);
+          } catch {
+            user = null;
+          }
+        }
+        set({
+          accessToken: token,
+          refreshToken: refreshToken,
+          user: user,
+          isAuthenticated: !!token,
+          isInitialized: true,
+        });
+      } else {
+        set({ isInitialized: true });
+      }
+    },
 
     login: async (nim, password, captchaToken) => {
       set({ isLoading: true, error: null });
@@ -125,12 +137,13 @@ export const useAuthStore = create<AuthState>((set) => {
           refreshToken: refresh_token || "",
           isAuthenticated: true,
           isLoading: false,
+          isInitialized: true,
         });
 
         return { token, refresh_token: refresh_token || "", user: normalizedUser };
       } catch (err: any) {
         const errorMessage = err.response?.data?.message || "NIM atau password salah.";
-        set({ error: errorMessage, isLoading: false });
+        set({ error: errorMessage, isLoading: false, isInitialized: true });
         throw new Error(errorMessage);
       }
     },
@@ -155,6 +168,7 @@ export const useAuthStore = create<AuthState>((set) => {
           refreshToken: null,
           isAuthenticated: false,
           isLoading: false,
+          isInitialized: true,
           error: null,
         });
       }

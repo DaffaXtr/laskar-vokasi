@@ -10,14 +10,22 @@ import Backdrop from "@/components/layout/Backdrop";
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     const { isExpanded, isHovered, isMobileOpen } = useSidebar();
-    const { isAuthenticated } = useAuthStore();
+    const { isAuthenticated, isInitialized } = useAuthStore();
     const router = useRouter();
 
     useEffect(() => {
-        if (!isAuthenticated) {
+        if (isInitialized && !isAuthenticated) {
             router.push("/(full-width-pages)/(auth)/signin");
         }
-    }, [isAuthenticated, router]);
+    }, [isInitialized, isAuthenticated, router]);
+
+    if (!isInitialized) {
+        return (
+            <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+                <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
+            </div>
+        );
+    }
 
     const mainContentMargin = isMobileOpen
         ? "ml-0"
