@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { runSafeAnimation } from "@/animations/helper";
@@ -128,14 +129,14 @@ export default function HeroSection() {
 
           {/* Subtitle */}
           <p className="font-spartan font-semibold text-lg sm:text-2xl md:text-3xl lg:text-4xl text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] tracking-wide">
-            Ksatria Vokasi, Siap Berdampak untuk Negeri
+            Mengabdi Menembus Durasi, Menuju Cita-Cita Negeri
           </p>
 
           {/* Action Buttons: Main CTA (Wider Width) + Disabled Guidebook Button */}
           <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-4 sm:pt-6">
             {/* Main Action Button: SIAP MENJADI KSATRIA (Spacious 290px Banner) */}
-            <a
-              href="#about"
+            <Link
+              href="/signin"
               className="relative inline-flex items-center justify-center group cursor-pointer"
             >
               <svg
@@ -160,7 +161,7 @@ export default function HeroSection() {
                   SIAP MENJADI KSATRIA
                 </text>
               </svg>
-            </a>
+            </Link>
 
             {/* Secondary Disabled Button: GUIDEBOOK */}
             <div
@@ -185,7 +186,7 @@ export default function HeroSection() {
                   textAnchor="middle"
                   className="font-spartan font-bold text-xs sm:text-sm fill-gray-400 uppercase tracking-widest select-none"
                 >
-                  GUIDEBOOK 🔒
+                  GUIDEBOOK
                 </text>
               </svg>
             </div>

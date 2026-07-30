@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -15,14 +18,27 @@ export default function Navbar() {
       }
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
+    if (pathname !== "/") {
+      router.push(`/#${id}`);
+      return;
+    }
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const handleLogoClick = () => {
+    if (pathname !== "/") {
+      router.push("/");
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -39,14 +55,13 @@ export default function Navbar() {
         {/* Left: Brand Logo & Title */}
         <div
           className="flex items-center gap-3 cursor-pointer group"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={handleLogoClick}
         >
           <img
             src="/assets/Logo.png"
             alt="Laskar Vokasi Logo"
             className="w-8 h-10 sm:w-10 sm:h-12 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-105"
           />
-          {/* Tanpa tracking: letter-spacing tambahan memutus ligatur Tropika. */}
           <span className="font-tropika text-lg sm:text-2xl lg:text-3xl text-white uppercase leading-none drop-shadow-md">
             LASKARVOKASI
           </span>
@@ -80,7 +95,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* Right: Login Button (Pointed Hexagonal Banner with Crisp 2px Gold Border) */}
+        {/* Right: Login Button */}
         <div className="hidden sm:flex items-center">
           <a
             href="/signin"
@@ -165,7 +180,7 @@ export default function Navbar() {
               className="w-48 h-11 drop-shadow-md"
             >
               <path
-                d="M 16,2 L 164,2 L 178,22 L 164,42 L 16,42 L 2,22 Z"
+                d="M 16,2 L 178,2 L 178,22 L 164,42 L 16,42 L 2,22 Z"
                 fill={isScrolled ? "#761D1D" : "none"}
                 stroke="#D49B27"
                 strokeWidth="2"

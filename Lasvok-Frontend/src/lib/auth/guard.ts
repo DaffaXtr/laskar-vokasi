@@ -10,6 +10,7 @@ function getRoleName(role: any): UserRole {
 // Rute yang dapat diakses tanpa login sama sekali
 export const PUBLIC_ROUTES = [
   "/",
+  "/about-lasvok",
   "/signin",
   "/change-password",
   "/complete-profile",
