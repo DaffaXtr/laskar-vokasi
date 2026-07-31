@@ -35,10 +35,14 @@ const removeClientCookie = (name: string) => {
 
 export const normalizeUser = (apiUser: any): User => {
   if (!apiUser) return null as any;
+  let name = apiUser.name || apiUser.nama || "User";
+  if (name.includes("SIMO")) {
+    name = name.replace(/\bSIMO\b/g, "").replace(/\s+/g, " ").trim();
+  }
   return {
     id: typeof apiUser.id === "string" ? parseInt(apiUser.id) : apiUser.id,
     nim: apiUser.nim,
-    name: apiUser.name || apiUser.nama || "User",
+    name: name,
     role_id: apiUser.role_id ?? apiUser.role?.id ?? 0,
     role: typeof apiUser.role === "object"
       ? apiUser.role
@@ -100,6 +104,10 @@ export const useAuthStore = create<AuthState>((set, get) => {
         if (storedUser) {
           try {
             user = JSON.parse(storedUser);
+            if (user && user.name && user.name.includes("SIMO")) {
+              user.name = user.name.replace(/\bSIMO\b/g, "").replace(/\s+/g, " ").trim();
+              localStorage.setItem("user_data", JSON.stringify(user));
+            }
           } catch {
             user = null;
           }

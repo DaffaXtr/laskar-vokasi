@@ -2,8 +2,8 @@ import SignInForm from "@/components/auth/SignInForm";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Masuk Akun | SIMO Laskar Vokasi UGM",
-    description: "Masuk ke platform SIMO Laskar Vokasi UGM menggunakan NIM Anda.",
+    title: "Masuk Akun | Laskar Vokasi",
+    description: "Masuk ke platform Laskar Vokasi menggunakan NIM Anda.",
 };
 
 export default function SignInPage() {
@@ -12,9 +12,9 @@ export default function SignInPage() {
             <div className="flex flex-col flex-1 lg:w-[42%] w-full p-8 sm:p-12 justify-between bg-white dark:bg-gray-dark">
                 <SignInForm />
                 <div className="w-full max-w-md mx-auto text-center text-theme-xs text-gray-300 dark:text-gray-600 mt-8">
-                    © {new Date().getFullYear()} Laskar Vokasi UGM. Hak Cipta Dilindungi.
+                    © {new Date().getFullYear()} Laskar Vokasi. Hak Cipta Dilindungi.
                 </div>
-            </div>
+            </div>  
 
             {/* Right side: Branding block (wider width to occupy more screen space) */}
             <div className="hidden lg:flex lg:w-[58%] bg-white dark:bg-gray-dark items-center justify-center p-12 relative overflow-hidden select-none">

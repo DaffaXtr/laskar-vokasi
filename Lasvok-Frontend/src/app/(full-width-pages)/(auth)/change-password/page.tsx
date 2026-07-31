@@ -84,46 +84,48 @@ export default function ResetPasswordPage() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-950 p-4 select-none">
-            <div className="w-full max-w-lg rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-8 shadow-theme-xl space-y-6">
+        <div className="flex min-h-screen items-center justify-center bg-gray-25 dark:bg-gray-950 p-4 sm:p-6 select-none font-sans">
+            <div className="w-full max-w-md rounded-2xl border-t-4 border-t-brand-500 border-x border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-dark p-6 sm:p-8 shadow-theme-xl space-y-6 transition-all duration-300">
                 <div className="text-center space-y-1">
-                    <span className="text-theme-xs tracking-wider font-semibold text-brand-500 uppercase">Keamanan Akun</span>
-                    <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">Ubah Password Wajib</h1>
-                    <p className="text-theme-sm text-gray-500 dark:text-gray-400">Harap reset kata sandi default sebelum melanjutkan.</p>
+                    <span className="text-[10px] tracking-widest font-bold text-brand-500 dark:text-brand-400 uppercase font-cinzel">Keamanan Akun</span>
+                    <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white font-cinzel leading-tight tracking-wide">Ubah Password Wajib</h1>
+                    <p className="text-theme-xs sm:text-theme-sm text-gray-500 dark:text-gray-400">Harap reset kata sandi default sebelum melanjutkan.</p>
                 </div>
 
                 {/* Read-only info */}
-                <div className="p-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl space-y-2 text-theme-sm">
-                    <div className="flex justify-between">
-                        <span className="text-gray-400 dark:text-gray-500 font-medium text-theme-xs uppercase">Nama</span>
-                        <span className="text-gray-700 dark:text-gray-200 font-medium">{mounted && user?.name ? user.name : "..."}</span>
+                <div className="p-4 bg-brand-25/55 dark:bg-brand-950/20 border-l-4 border-l-brand-red border-y border-r border-gray-200/50 dark:border-gray-800/80 rounded-xl space-y-2 text-theme-sm shadow-inner">
+                    <div className="flex justify-between items-center text-xs">
+                        <span className="text-gray-400 dark:text-gray-500 font-bold text-[10px] uppercase font-cinzel tracking-wider">Nama</span>
+                        <span className="text-gray-800 dark:text-gray-200 font-semibold truncate max-w-[200px]">{mounted && user?.name ? user.name : "..."}</span>
                     </div>
-                    <div className="flex justify-between pt-2 border-t border-gray-100 dark:border-gray-700">
-                        <span className="text-gray-400 dark:text-gray-500 font-medium text-theme-xs uppercase">NIM</span>
-                        <span className="text-gray-500 dark:text-gray-400 font-mono">{mounted && user?.nim ? user.nim : "..."}</span>
+                    <div className="flex justify-between items-center pt-2 border-t border-gray-200/50 dark:border-gray-800 text-xs">
+                        <span className="text-gray-400 dark:text-gray-500 font-bold text-[10px] uppercase font-cinzel tracking-wider">NIM</span>
+                        <span className="text-gray-700 dark:text-gray-200 font-mono font-bold">{mounted && user?.nim ? user.nim : "..."}</span>
                     </div>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <Label>Kata Sandi Baru</Label>
+                            <Label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300">Kata Sandi Baru</Label>
                             <InputField
                                 type="password"
                                 placeholder="Buat sandi baru..."
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 disabled={isLoading}
+                                className="!h-10 !text-xs"
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label>Konfirmasi Sandi Baru</Label>
+                            <Label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300">Konfirmasi Sandi Baru</Label>
                             <InputField
                                 type="password"
                                 placeholder="Ketik ulang sandi..."
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                                 disabled={isLoading}
+                                className="!h-10 !text-xs"
                             />
                         </div>
                     </div>
@@ -132,41 +134,54 @@ export default function ResetPasswordPage() {
                         <div className="flex justify-between items-center text-theme-xs font-medium">
                             <span className="text-gray-400 dark:text-gray-500">Apakah Sandi Cocok?</span>
                             {password === confirmPassword ? (
-                                <span className="text-success-600 dark:text-success-400">✓ Cocok</span>
+                                <span className="text-success-600 dark:text-success-400 font-bold text-[11px]">✓ Cocok</span>
                             ) : (
-                                <span className="text-error-600 dark:text-error-400">✗ Belum Cocok</span>
+                                <span className="text-error-600 dark:text-error-400 font-bold text-[11px]">✗ Belum Cocok</span>
                             )}
                         </div>
                     )}
 
-                    <div className="space-y-2 pt-1">
-                        <div className="flex justify-between items-center text-theme-xs font-medium">
-                            <span className="text-gray-400 dark:text-gray-500">Kekuatan Sandi</span>
-                            <span className={`font-semibold uppercase ${strength.color}`}>{strength.text}</span>
+                    <div className="space-y-2.5 pt-1">
+                        <div className="flex justify-between items-center text-theme-xs">
+                            <span className="text-gray-400 dark:text-gray-500 font-medium">Kekuatan Sandi</span>
+                            <span className={`font-bold text-[10px] uppercase tracking-wider ${strength.color}`}>{strength.text}</span>
                         </div>
-                        <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                            <div className={`h-full transition-all duration-300 ${strength.bar}`} style={{ width: `${pct}%` }} />
+                        <div className="w-full h-1.5 bg-gray-150 dark:bg-gray-800 rounded-full overflow-hidden">
+                            <div className={`h-full transition-all duration-350 ${strength.bar}`} style={{ width: `${pct}%` }} />
                         </div>
                         <div className="grid grid-cols-3 gap-2 pt-1 text-theme-xs">
-                            <div className={`p-1.5 border rounded-lg text-center text-[10px] font-medium ${hasMinLength ? "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/20 dark:text-success-400" : "bg-gray-50 border-gray-200 text-gray-400 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-500"}`}>Min. 8 Karakter</div>
-                            <div className={`p-1.5 border rounded-lg text-center text-[10px] font-medium ${hasNumber ? "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/20 dark:text-success-400" : "bg-gray-50 border-gray-200 text-gray-400 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-500"}`}>Ada Angka</div>
-                            <div className={`p-1.5 border rounded-lg text-center text-[10px] font-medium ${hasUppercase ? "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/20 dark:text-success-400" : "bg-gray-50 border-gray-200 text-gray-400 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-500"}`}>Huruf Kapital</div>
+                            <div className={`p-1.5 border rounded-xl text-center text-[9px] font-bold flex items-center justify-center gap-1 transition-all ${hasMinLength ? "bg-success-50/80 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/25 dark:text-success-400" : "bg-gray-50/50 border-gray-200 text-gray-400 dark:bg-gray-800/40 dark:border-gray-700 dark:text-gray-500"}`}>
+                                <span>{hasMinLength ? "✓" : "○"}</span>
+                                <span>Min. 8 Karakter</span>
+                            </div>
+                            <div className={`p-1.5 border rounded-xl text-center text-[9px] font-bold flex items-center justify-center gap-1 transition-all ${hasNumber ? "bg-success-50/80 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/25 dark:text-success-400" : "bg-gray-50/50 border-gray-200 text-gray-400 dark:bg-gray-800/40 dark:border-gray-700 dark:text-gray-500"}`}>
+                                <span>{hasNumber ? "✓" : "○"}</span>
+                                <span>Ada Angka</span>
+                            </div>
+                            <div className={`p-1.5 border rounded-xl text-center text-[9px] font-bold flex items-center justify-center gap-1 transition-all ${hasUppercase ? "bg-success-50/80 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/25 dark:text-success-400" : "bg-gray-50/50 border-gray-200 text-gray-400 dark:bg-gray-800/40 dark:border-gray-700 dark:text-gray-500"}`}>
+                                <span>{hasUppercase ? "✓" : "○"}</span>
+                                <span>Huruf Kapital</span>
+                            </div>
                         </div>
                     </div>
 
                     {statusMessage && (
-                        <div className={`p-3 rounded-xl border text-theme-xs font-medium leading-relaxed ${isSuccess ? "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/20 dark:text-success-400" : "bg-error-50 border-error-200 text-error-700 dark:bg-error-500/10 dark:border-error-500/20 dark:text-error-400"}`}>
+                        <div className={`p-3 rounded-xl border text-theme-xs font-semibold leading-relaxed transition-all ${isSuccess ? "bg-success-50/80 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/20 dark:text-success-400" : "bg-error-50/80 border-error-200 text-error-700 dark:bg-error-500/10 dark:border-error-500/20 dark:text-error-400"}`}>
                             {statusMessage}
                         </div>
                     )}
 
-                    <Button type="submit" className="w-full" size="sm" disabled={isLoading}>
+                    <button
+                        type="submit"
+                        disabled={isLoading}
+                        className="w-full h-11 bg-brand-500 hover:bg-brand-600 active:scale-[98%] text-white font-bold rounded-xl text-theme-sm tracking-wide transition-all shadow-md shadow-brand-500/20 disabled:bg-gray-300 disabled:shadow-none flex items-center justify-center cursor-pointer mt-2"
+                    >
                         {isLoading ? (
                             <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         ) : (
                             "Ubah Kata Sandi Sekarang"
                         )}
-                    </Button>
+                    </button>
 
                     <button
                         type="button"
@@ -178,7 +193,7 @@ export default function ResetPasswordPage() {
                                 window.location.href = "/signin";
                             }
                         }}
-                        className="w-full mt-2 py-2 text-theme-xs font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition text-center"
+                        className="w-full mt-1.5 py-2 text-theme-xs font-semibold text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition text-center cursor-pointer"
                     >
                         Batal & Keluar (Sign Out)
                     </button>

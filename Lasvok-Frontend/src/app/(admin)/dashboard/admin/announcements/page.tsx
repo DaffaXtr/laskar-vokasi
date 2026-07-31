@@ -47,7 +47,7 @@ export default function AnnouncementsPage() {
             {/* Page Header */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div>
-                    <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">
+                    <h1 className="text-title-sm font-bold text-gray-800 dark:text-white/90 font-cinzel tracking-wide">
                         Manajemen Pengumuman
                     </h1>
                     <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">

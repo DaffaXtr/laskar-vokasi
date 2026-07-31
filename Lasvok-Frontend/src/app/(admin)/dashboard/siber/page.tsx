@@ -120,17 +120,19 @@ export default function SiberDashboardPage() {
 
     return (
         <div className="space-y-6">
-            <div className="border-b border-gray-200 dark:border-gray-800 pb-4">
-                <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">Verifikasi & Penilaian Siber</h1>
-                <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Periksa berkas tugas mahasiswa baru dan berikan skor evaluasi.</p>
+            <div className="greek-banner p-6">
+                <div className="pl-2">
+                    <h1 className="font-cinzel text-title-sm font-bold tracking-wide text-gray-900 dark:text-white/95">VERIFIKASI & PENILAIAN SIBER</h1>
+                    <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-2">Periksa berkas tugas mahasiswa baru dan berikan skor evaluasi.</p>
+                </div>
             </div>
 
             {/* Filter controls panel */}
-            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 bg-gray-25 dark:bg-white/3 border border-gray-200 dark:border-gray-800 p-4 rounded-2xl shadow-theme-xs">
+            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 bg-gray-25 dark:bg-white/3 border-2 border-spartan-gold/25 dark:border-spartan-gold/15 p-4 rounded-2xl shadow-theme-xs">
                 {/* Status Tabs */}
                 <div className="flex items-center gap-1.5 overflow-x-auto bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit">
                     {["Pending", "Approved", "Rejected", "Revisi", "All"].map((f) => (
-                        <button key={f} onClick={() => setFilter(f)} className={`py-1.5 px-3 rounded-lg text-theme-xs font-semibold transition shrink-0 ${filter === f ? "bg-brand-500 text-white shadow-theme-xs" : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"}`}>
+                        <button key={f} onClick={() => setFilter(f)} className={`py-1.5 px-3 rounded-lg font-spartan text-[10px] font-bold uppercase tracking-wider transition shrink-0 ${filter === f ? "bg-brand-500 text-white shadow-theme-xs" : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"}`}>
                             {f === "All" ? "Semua Status" : f === "Pending" ? "Pending" : f === "Approved" ? "Approved" : f === "Rejected" ? "Rejected" : "Revisi"}
                         </button>
                     ))}

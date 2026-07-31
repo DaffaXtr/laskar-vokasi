@@ -2,11 +2,16 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gin-gonic/gin"
 	"simo/database"
 	"simo/internal/models"
@@ -123,6 +128,18 @@ func (h *TaskHandler) GetTasks(c *gin.Context) {
 		}
 	}
 
+	// Generate presigned URLs for all task attachments
+	for i := range tasks {
+		for j := range tasks[i].Attachments {
+			att := &tasks[i].Attachments[j]
+			if storage.StorageClient != nil && att.FileURL != "" && !strings.HasPrefix(att.FileURL, "http") {
+				if presignedURL, err := storage.StorageClient.GeneratePresignedDownloadURL(c.Request.Context(), att.FileURL, 1*time.Hour); err == nil {
+					att.FileURL = presignedURL
+				}
+			}
+		}
+	}
+
 	// If requester is a student, preload their specific submissions
 	role, exists := c.Get("role")
 	if exists && role.(string) == "Mahasiswa" {
@@ -168,6 +185,16 @@ func (h *TaskHandler) GetTaskByID(c *gin.Context) {
 	if err := database.DB.Preload("Attachments").First(&task, id).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"message": "Task not found"})
 		return
+	}
+
+	// Generate presigned URLs for task attachments
+	for j := range task.Attachments {
+		att := &task.Attachments[j]
+		if storage.StorageClient != nil && att.FileURL != "" && !strings.HasPrefix(att.FileURL, "http") {
+			if presignedURL, err := storage.StorageClient.GeneratePresignedDownloadURL(c.Request.Context(), att.FileURL, 1*time.Hour); err == nil {
+				att.FileURL = presignedURL
+			}
+		}
 	}
 
 	// If requester is Mahasiswa, check if they have submitted work
@@ -291,5 +318,70 @@ func (h *TaskHandler) DeleteTask(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Task deleted successfully"})
+}
+
+// UploadAttachment accepts a multipart form file from the admin and proxies it to S3.
+// This avoids S3 CORS issues by sending through the backend.
+func (h *TaskHandler) UploadAttachment(c *gin.Context) {
+	file, err := c.FormFile("file")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "file wajib disertakan dalam form-data."})
+		return
+	}
+
+	// Security validation: File Type
+	allowedExts := map[string]bool{
+		".pdf":  true,
+		".zip":  true,
+		".png":  true,
+		".jpg":  true,
+		".jpeg": true,
+	}
+	ext := strings.ToLower(filepath.Ext(file.Filename))
+	if !allowedExts[ext] {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Format lampiran tidak diizinkan. Gunakan .pdf, .zip, .png, .jpg, atau .jpeg."})
+		return
+	}
+
+	// Size limit 20MB
+	if file.Size > 20*1024*1024 {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Ukuran file melebihi batas 20MB."})
+		return
+	}
+
+	fileContent, err := file.Open()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membaca isi berkas."})
+		return
+	}
+	defer fileContent.Close()
+
+	// Generate unique S3 object key
+	timestamp := time.Now().UnixNano()
+	sanitizedName := strings.ReplaceAll(filepath.Base(file.Filename), " ", "_")
+	objectKey := fmt.Sprintf("attachments/%d_%s", timestamp, sanitizedName)
+
+	if storage.StorageClient == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Layanan penyimpanan S3 belum diinisialisasi."})
+		return
+	}
+
+	_, err = storage.StorageClient.Client.PutObject(c.Request.Context(), &s3.PutObjectInput{
+		Bucket:        aws.String(storage.StorageClient.Bucket),
+		Key:           aws.String(objectKey),
+		Body:          fileContent,
+		ContentType:   aws.String(file.Header.Get("Content-Type")),
+		ContentLength: aws.Int64(file.Size),
+	})
+	if err != nil {
+		log.Printf("[UploadAttachment] S3 upload failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengunggah berkas ke S3."})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"object_key": objectKey,
+		"file_name":  file.Filename,
+	})
 }
 

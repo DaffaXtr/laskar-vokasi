@@ -15,7 +15,7 @@ export default function TasksPage() {
     return (
         <div className="space-y-6">
             <div className="border-b border-gray-200 dark:border-gray-800 pb-4">
-                <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">
+                <h1 className="text-title-sm font-bold text-gray-800 dark:text-white/90 font-cinzel tracking-wide">
                     Daftar Penugasan Ospek
                 </h1>
                 <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">

@@ -30,7 +30,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     const mainContentMargin = isMobileOpen
         ? "ml-0"
         : isExpanded || isHovered
-            ? "lg:ml-[256px]"
+            ? "lg:ml-[280px]"
             : "lg:ml-[80px]";
 
     return (

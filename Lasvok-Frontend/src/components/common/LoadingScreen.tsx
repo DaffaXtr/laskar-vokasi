@@ -102,7 +102,7 @@ export default function LoadingScreen() {
       {/* Title & Percentage */}
       <div className="relative z-10 text-center mb-5 space-y-1">
         <h3 className="font-cinzel text-base sm:text-xl font-bold tracking-[0.2em] text-[#D49B27] uppercase drop-shadow-md">
-          SIMO LASKAR VOKASI
+          LASKAR VOKASI
         </h3>
         <p className="font-spartan text-[11px] sm:text-xs text-gray-400 font-medium tracking-widest uppercase">
           MEMUAT... {progress}%

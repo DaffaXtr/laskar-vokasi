@@ -92,7 +92,7 @@ export default function TaskDetailPage() {
                 {/* Left: Task Info (2/3) */}
                 <div className="lg:col-span-2 space-y-5">
                     <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs space-y-4">
-                        <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">
+                        <h1 className="text-title-sm font-bold text-gray-800 dark:text-white/90 font-cinzel tracking-wide">
                             {activeTask.title}
                         </h1>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-theme-xs text-gray-400">
@@ -113,7 +113,7 @@ export default function TaskDetailPage() {
                                     Tipe Pengumpulan
                                 </span>
                                 <span className="text-gray-650 dark:text-gray-300 font-medium mt-0.5 block">
-                                    PDF / ZIP / Gambar (S3 Storage)
+                                    PDF / ZIP / Gambar
                                 </span>
                             </div>
                         </div>

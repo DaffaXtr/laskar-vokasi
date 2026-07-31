@@ -55,7 +55,7 @@ export default function PkDashboardPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-4">
                 <div>
-                    <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">Pemantauan Progres Bimbingan (PK)</h1>
+                    <h1 className="text-title-sm font-bold text-gray-800 dark:text-white/90 font-cinzel tracking-wide">Pemantauan Progres Bimbingan (PK)</h1>
                     <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Monitoring penugasan kelompok dan hubungi mahasiswa bimbingan.</p>
                 </div>
                 {groupName !== "-" && (

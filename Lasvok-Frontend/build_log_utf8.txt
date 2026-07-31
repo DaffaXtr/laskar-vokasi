@@ -1,0 +1,53 @@
+﻿
+> lasvok-simo-frontend@0.1.0 build
+> next build
+
+Γû▓ Next.js 16.2.10 (Turbopack)
+- Environments: .env.local
+
+  Creating an optimized production build ...
+Γ£ô Compiled successfully in 15.1s
+  Running TypeScript ...
+node.exe : Failed to type check.
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : 
+NotSpecifie    d: (Failed to type 
+check.:String) [],     
+RemoteException
+    + FullyQualifiedErrorId : 
+NativeComma    ndError
+ 
+
+./src/components/auth/SignInForm.tsx:
+12:1
+Type error: Unused 
+'@ts-expect-error' directive.
+
+  [90m10 |[0m [36mimport[0m 
+[33mCheckbox[0m [36mfrom[0m [32m
+"@/components/form/input/Checkbox"[0
+m;
+  [90m11 |[0m [36mimport[0m { 
+[33mChevronLeftIcon[0m, 
+[33mEyeCloseIcon[0m, 
+[33mEyeIcon[0m } [36mfrom[0m 
+[32m"@/icons"[0m;
+[31m[1m>[0m [90m12 |[0m [90m// 
+@ts-expect-error - 
+react-google-recaptcha type 
+declaration[0m
+  [90m   |[0m [31m[1m^[0m
+  [90m13 |[0m [36mimport[0m 
+[33mReCAPTCHA[0m [36mfrom[0m 
+[32m"react-google-recaptcha"[0m;
+  [90m14 |[0m
+  [90m15 |[0m [36mexport[0m 
+[36mdefault[0m [36mfunction[0m 
+[33mSignInForm[0m() {
+Next.js build worker exited with 
+code: 1 and signal: null
