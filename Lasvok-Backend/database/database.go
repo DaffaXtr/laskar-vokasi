@@ -157,7 +157,7 @@ func Seed() error {
 			{Name: "D4 Manajemen Pemasaran Digital"},
 			{Name: "D4 Manajemen Perhotelan"},
 			{Name: "D4 Manajemen Perkantoran Digital"},
-			{Name: "D4 Pengobat Tradisional"},
+			{Name: "D4 Pengobatan Tradisional"},
 			{Name: "D4 Perbankan dan Keuangan"},
 			{Name: "D4 Teknik Informatika"},
 			{Name: "D4 Teknologi Kesehatan Gigi"},

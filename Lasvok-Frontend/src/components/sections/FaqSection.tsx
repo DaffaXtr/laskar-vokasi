@@ -82,9 +82,9 @@ const FAQ_DATA: FaqCategory[] = [
       },
       {
         id: "grp-2",
-        question: "Bagaimana jika belum dimasukkan ke dalam grup kelompok?",
+        question: "Bagaimana jika belum dimasukkan ke dalam grup kelompok atau butuh bantuan?",
         answer:
-          "Segera hubungi Contact Person (CP) Pendamping Kelompok atau panitia resmi Laskar Vokasi. Daftar kontak CP tiap kelompok (Kelompok 1 s.d. 20) dapat dilihat pada Guidebook Resmi.",
+          "Segera hubungi CP Helpdesk Laskar Vokasi:\n• CP Helpdesk: +62 857-3882-1516 (Defa)\nAtau hubungi Contact Person (CP) Pendamping Kelompok (PK) masing-masing yang tertera pada Guidebook Resmi.",
       },
       {
         id: "grp-3",
@@ -104,22 +104,11 @@ export default function FaqSection() {
   };
 
   return (
-    // lg+ jadi salah satu lapisan tumpukan sticky, jadi tingginya dikunci ke
-    // pembungkus (h-full) dan padding atas yang besar dilepas: padding itu dulu
-    // hanya untuk memberi ruang bagi hiasan.png galeri yang menjulur ke bawah,
-    // sedangkan pada mode tumpukan section ini justru menutupi galeri.
-    // overflow-y-auto cuma katup pengaman kalau satu jawaban akordeon dibuka
-    // pada layar laptop pendek — dalam keadaan normal tak ada scrollbar.
     <section
       id="faq"
       className="relative w-full min-h-screen lg:min-h-0 lg:h-full lg:overflow-y-auto bg-[#761D1D] text-white z-20 pt-28 sm:pt-36 md:pt-44 lg:pt-16 pb-16 sm:pb-24 lg:pb-14 px-6 sm:px-12 lg:px-20 flex flex-col justify-start items-center"
     >
       <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start my-auto">
-        {/* Left Column: Title, Subtitles, and Contact Button */}
-        {/* Kolom kiri sengaja diperketat di lg (judul turun satu tingkat,
-            jarak antar blok dirapatkan) karena kolom inilah yang menentukan
-            tinggi baris grid — tanpa ini isi FAQ tidak muat satu layar di
-            laptop 768px. */}
         <div className="lg:col-span-5 space-y-6 sm:space-y-8 lg:space-y-6">
           <h2 className="font-cinzel text-4xl sm:text-5xl font-bold tracking-tight text-white uppercase leading-tight">
             FREQUENTLY<br />
@@ -134,24 +123,26 @@ export default function FaqSection() {
             </p>
             <p>
               Masih bingung atau punya pertanyaan lain? Jangan ragu untuk
-              langsung menghubungi panitia!
+              langsung menghubungi panitia melalui WhatsApp!
             </p>
           </div>
 
           <div className="pt-2 sm:pt-4">
             <a
-              href="#contact"
-              className="inline-block border-2 border-[#D49B27] text-[#D49B27] hover:bg-[#D49B27] hover:text-[#761D1D] px-8 py-3 rounded-full font-spartan font-bold text-xs sm:text-sm uppercase tracking-widest transition-all duration-300 shadow-md"
+              href="https://wa.me/6285738821516"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-3 border-2 border-[#D49B27] bg-[#D49B27]/10 hover:bg-[#D49B27] text-[#D49B27] hover:text-[#761D1D] px-6 py-3 rounded-2xl font-spartan font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 shadow-md group cursor-pointer"
             >
-              CONTACT US
+              <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.705 1.754zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-1.007 3.676 3.75-1.009zm11.383-6.945c-.328-.164-1.94-.957-2.24-1.066-.3-.11-.518-.164-.737.164-.219.328-.848 1.066-1.039 1.285-.191.219-.383.246-.711.082s-1.387-.511-2.641-1.629c-.977-.87-1.637-1.945-1.828-2.273-.191-.328-.02-.505.144-.668.148-.147.328-.383.492-.574.164-.191.219-.328.328-.547.11-.219.055-.41-.027-.574-.082-.164-.737-1.777-1.011-2.436-.266-.64-.537-.552-.737-.562l-.629-.01c-.219 0-.574.082-.875.41-.301.328-1.148 1.121-1.148 2.734 0 1.613 1.175 3.172 1.339 3.391.164.219 2.311 3.529 5.599 4.952.781.338 1.39.54 1.865.691.785.249 1.499.214 2.063.13.629-.094 1.94-.793 2.213-1.559.273-.766.273-1.422.191-1.559-.082-.136-.301-.219-.629-.383z"/>
+              </svg>
+              <span>CP Helpdesk: +62 857-3882-1516 (Defa)</span>
             </a>
           </div>
         </div>
 
-        {/* Right Column: Grouped Interactive Accordions.
-            Di lg+ empat kategori dipecah jadi dua kolom sehingga tinggi kolom
-            ini kira-kira separuhnya — itu yang membuat seluruh isi FAQ muat
-            dalam satu layar saat jadi lapisan tumpukan. */}
+        {/* Right Column: Grouped Interactive Accordions */}
         <div className="lg:col-span-7 w-full space-y-8 sm:space-y-10 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-6 lg:content-start">
           {FAQ_DATA.map((catGroup) => (
             <div key={catGroup.category} className="space-y-3 lg:space-y-2">

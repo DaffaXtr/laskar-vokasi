@@ -45,6 +45,11 @@ export const metadata: Metadata = {
   title: "Laskar Vokasi - Sistem Manajemen PKKMB Fakultas Vokasi",
   description:
     "Platform resmi pengelolaan, penugasan, dan pengumuman untuk mahasiswa baru Laskar Vokasi.",
+  icons: {
+    icon: "/images/logo-emblem.png",
+    shortcut: "/images/logo-emblem.png",
+    apple: "/images/logo-emblem.png",
+  },
 };
 
 export default function RootLayout({

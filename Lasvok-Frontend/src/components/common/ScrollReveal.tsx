@@ -71,6 +71,7 @@ export default function ScrollReveal({
       ref={domRef}
       style={{ transitionDelay: `${delay}ms` }}
       className={`transition-all duration-700 ease-out transform-gpu ${getDirectionClasses()} ${className}`}
+      suppressHydrationWarning
     >
       {children}
     </div>
