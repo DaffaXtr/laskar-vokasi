@@ -139,14 +139,14 @@ const AppSidebar: React.FC = () => {
   );
 
   const renderMenuItems = (items: NavItem[], menuType: string) => (
-    <ul className={`flex flex-col gap-2 ${showLabel ? "" : "items-center"}`}>
+    <ul className={`flex flex-col gap-2.5 ${showLabel ? "" : "items-center"}`}>
       {items.map((nav, index) => {
         const submenuActive =
           openSubmenu?.type === menuType && openSubmenu?.index === index;
         const active = nav.path ? isActive(nav.path) : submenuActive;
 
         const itemBaseClasses = showLabel
-          ? "relative flex items-center gap-4 rounded-lg pl-5 pr-4 py-3 transition-colors"
+          ? "relative flex items-center gap-4 rounded-lg pl-5 pr-4 py-3.5 transition-colors"
           : "relative flex items-center justify-center rounded-xl w-14 h-14 transition-colors";
 
         const itemStateClasses = active
@@ -223,7 +223,7 @@ const AppSidebar: React.FC = () => {
   return (
     <aside
       className={`fixed mt-16 flex flex-col lg:mt-0 top-0 left-0 text-spartan-cream h-screen transition-all duration-300 ease-in-out z-50 ${showLabel ? "" : "sidebar-figma-bg-closed"
-        } ${isExpanded || isMobileOpen ? "w-[256px]" : isHovered ? "w-[256px]" : "w-[80px]"} ${isMobileOpen ? "translate-x-0" : "-translate-x-full"
+        } ${isExpanded || isMobileOpen ? "w-[280px]" : isHovered ? "w-[280px]" : "w-[80px]"} ${isMobileOpen ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
       style={{ backgroundColor: '#362E25' }}
       onMouseEnter={() => !isExpanded && setIsHovered(true)}
@@ -260,13 +260,10 @@ const AppSidebar: React.FC = () => {
             }`}
         >
           <Link href="/" className="flex items-center gap-3">
-            <BrandEmblem className={showLabel ? "h-11 w-[30px] shrink-0" : "h-9 w-6 shrink-0"} />
+            <BrandEmblem className={showLabel ? "h-22 w-18 shrink-0" : "h-9 w-6 shrink-0"} />
             {showLabel && (
-              // Tanpa tracking: letter-spacing tambahan memutus ligatur Tropika.
-              <span className="font-tropika text-[22px] leading-6 text-white">
-                LASKAR
-                <br />
-                <span className="text-spartan-gold-light">VOKASI</span>
+              <span className="font-tropika text-[26px] leading-[1.3] text-white">
+                LASKAR <span className="text-spartan-gold-light">VOKASI</span>
               </span>
             )}
           </Link>
@@ -275,7 +272,7 @@ const AppSidebar: React.FC = () => {
         {/* Nav scroll area */}
         <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar pb-12">
           <nav className="mb-6">
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-10">
               {/* Main menu */}
               <div>
                 {renderGroupLabel(showLabel ? "Menu Utama" : "Main")}

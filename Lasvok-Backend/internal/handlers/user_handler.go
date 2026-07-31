@@ -312,7 +312,8 @@ func (h *UserHandler) GetUsers(c *gin.Context) {
 
 	// Filter by Search Keyword (NIM or Name)
 	if search := c.Query("search"); search != "" {
-		query = query.Where("nim LIKE ? OR name LIKE ?", "%"+search+"%", "%"+search+"%")
+		searchLower := "%" + strings.ToLower(search) + "%"
+		query = query.Where("LOWER(nim) LIKE ? OR LOWER(name) LIKE ?", searchLower, searchLower)
 	}
 
 	// Count Total Rows matching criteria
@@ -427,6 +428,12 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 		return
 	}
 
+	importType := c.DefaultQuery("type", "mahasiswa")
+	if importType != "mahasiswa" && importType != "panitia" {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Tipe impor tidak valid. Pilih antara 'mahasiswa' atau 'panitia'."})
+		return
+	}
+
 	// --- Security: File Validation ---
 	// 1. Check file extension (only .xlsx and .xls are allowed)
 	ext := strings.ToLower(filepath.Ext(file.Filename))
@@ -465,33 +472,88 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 	}
 
 	var students []jobs.StudentRow
-	for i, row := range rows {
-		if i == 0 { // Skip header row
-			continue
-		}
-		if len(row) < 2 {
-			continue
-		}
-		nim := strings.TrimSpace(row[0])
-		name := strings.TrimSpace(row[1])
+	var committees []jobs.CommitteeRow
 
-		groupName := ""
-		if len(row) >= 3 {
-			groupName = strings.TrimSpace(row[2])
-		}
+	if importType == "panitia" {
+		for i, row := range rows {
+			if i == 0 { // Skip header row
+				continue
+			}
+			if len(row) < 4 { // Minimum needs: No (index 0), Divisi (1), Nama (2), NIM (3)
+				continue
+			}
+			division := strings.TrimSpace(row[1])
+			name := strings.TrimSpace(row[2])
+			nim := strings.TrimSpace(row[3])
 
-		if nim == "" || name == "" {
-			continue
+			if nim == "" || name == "" {
+				continue
+			}
+
+			// Filter out any divisions not explicitly matched
+			divClean := strings.ToLower(division)
+			isValidDiv := false
+			switch divClean {
+			case "screening committee", "ketua panitia", "wakil ketua panitia", "sekretaris", "bendahara", "divisi acara", "divisi pk", "divisi siber":
+				isValidDiv = true
+			}
+			if !isValidDiv {
+				continue
+			}
+
+			programStudi := ""
+			if len(row) > 4 {
+				programStudi = strings.TrimSpace(row[4])
+			}
+			whatsApp := ""
+			if len(row) > 5 {
+				whatsApp = strings.TrimSpace(row[5])
+			}
+
+			committees = append(committees, jobs.CommitteeRow{
+				Division:     division,
+				Name:         name,
+				NIM:          nim,
+				ProgramStudi: programStudi,
+				WhatsApp:     whatsApp,
+			})
 		}
-		students = append(students, jobs.StudentRow{
-			NIM:       nim,
-			Name:      name,
-			GroupName: groupName,
-		})
+	} else {
+		for i, row := range rows {
+			if i == 0 { // Skip header row
+				continue
+			}
+			if len(row) < 2 {
+				continue
+			}
+			nim := strings.TrimSpace(row[0])
+			name := strings.TrimSpace(row[1])
+
+			groupName := ""
+			if len(row) >= 3 {
+				groupName = strings.TrimSpace(row[2])
+			}
+
+			if nim == "" || name == "" {
+				continue
+			}
+			students = append(students, jobs.StudentRow{
+				NIM:       nim,
+				Name:      name,
+				GroupName: groupName,
+			})
+		}
 	}
 
-	if len(students) == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Tidak ditemukan data mahasiswa yang valid (NIM dan Nama) di sheet Excel."})
+	var count int
+	if importType == "panitia" {
+		count = len(committees)
+	} else {
+		count = len(students)
+	}
+
+	if count == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"message": fmt.Sprintf("Tidak ditemukan data %s yang valid (NIM dan Nama) di sheet Excel.", importType)})
 		return
 	}
 
@@ -500,8 +562,10 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 
 	// Prepare payload for Asynq job
 	payload := jobs.PasswordGeneratePayload{
-		JobID:    jobID,
-		Students: students,
+		JobID:      jobID,
+		ImportType: importType,
+		Students:   students,
+		Committees: committees,
 	}
 	payloadBytes, err := json.Marshal(payload)
 	if err != nil {
@@ -519,9 +583,9 @@ func (h *UserHandler) BulkImport(c *gin.Context) {
 	log.Printf(" [*] Enqueued background password generate task: id=%s queue=%s", info.ID, info.Queue)
 
 	c.JSON(http.StatusAccepted, gin.H{
-		"message": "File Excel berhasil diproses. Pembuatan akun mahasiswa sedang berjalan di latar belakang.",
+		"message": fmt.Sprintf("File Excel berhasil diproses. Pembuatan akun %s sedang berjalan di latar belakang.", importType),
 		"job_id":  jobID,
-		"count":   len(students),
+		"count":   count,
 	})
 }
 
@@ -543,8 +607,7 @@ func (h *UserHandler) ExportCredentials(c *gin.Context) {
 			c.JSON(http.StatusNotFound, gin.H{"message": "Kredensial tidak ditemukan atau sudah kedaluwarsa. Hanya tersedia 2 jam setelah import."})
 			return
 		}
-		// Security: One-time download. Hapus kunci Redis setelah sukses dibaca agar tidak bisa diekspor ulang.
-		redis.RedisClient.Del(c.Request.Context(), redisKey)
+		// Kunci Redis akan terhapus otomatis setelah 2 jam TTL habis.
 	} else {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Layanan Redis cache tidak tersedia."})
 		return

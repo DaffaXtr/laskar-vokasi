@@ -99,7 +99,7 @@ export default function SettingsPage() {
     return (
         <div className="space-y-6 max-w-4xl">
             <div className="border-b border-gray-200 dark:border-gray-800 pb-4">
-                <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">Pengaturan & Profil</h1>
+                <h1 className="text-title-sm font-bold text-gray-800 dark:text-white/90 font-cinzel tracking-wide">Pengaturan & Profil</h1>
                 <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Kelola data profil pribadi Anda, preferensi aplikasi, dan sinkronisasi.</p>
             </div>
 
@@ -133,7 +133,7 @@ export default function SettingsPage() {
                             <label htmlFor="profile-photo-upload" className="absolute inset-0 cursor-pointer" />
                         </div>
                         <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-theme-lg text-gray-800 dark:text-white/90 truncate">{user?.name || "Pengguna SIMO"}</h3>
+                            <h3 className="font-semibold text-theme-lg text-gray-800 dark:text-white/90 truncate">{user?.name || "Pengguna"}</h3>
                             <span className="text-[11px] font-mono text-gray-400 dark:text-gray-505 block mt-0.5">{user?.nim || "-"}</span>
                             <div className="inline-block mt-2 text-[10px] font-bold uppercase tracking-wider bg-brand-50 border border-brand-100 text-brand-600 dark:bg-brand-500/10 dark:border-brand-500/20 dark:text-brand-400 px-3 py-1 rounded-full">
                                 Peran: {typeof user?.role === 'object' ? user.role.name : user?.role || "Mahasiswa"}

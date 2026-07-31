@@ -63,11 +63,11 @@ export default function StudentDashboardPage() {
             <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-gray-dark p-6 shadow-theme-xs">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">
+                        <h1 className="text-title-sm font-bold text-gray-800 dark:text-white/90 font-cinzel tracking-wide">
                             Halo, {user?.name || "Mahasiswa"}!
                         </h1>
                         <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1 max-w-xl">
-                            Selamat datang di SIMO Laskar Vokasi. Pantau tugas, pengumuman, dan ikuti rangkaian acara ospek secara tertib.
+                            Selamat datang di Laskar Vokasi. Pantau tugas, pengumuman, dan ikuti rangkaian acara PKKMB secara tertib.
                         </p>
                     </div>
                     {(user as any)?.group?.name && (

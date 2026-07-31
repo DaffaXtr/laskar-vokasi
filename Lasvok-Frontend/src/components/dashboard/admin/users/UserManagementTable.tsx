@@ -8,6 +8,7 @@ interface UserItem {
     role: { id?: number; name: string } | string;
     group?: { id?: number; name: string } | null;
     kelompok?: string;
+    photo_url?: string;
 }
 
 interface UserManagementTableProps {
@@ -50,8 +51,23 @@ export default function UserManagementTable({
                     <tbody className="divide-y divide-gray-100 dark:divide-gray-800 text-theme-xs text-gray-700 dark:text-gray-300">
                         {users.map((user) => (
                             <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition">
-                                <td className="py-4 px-5 font-semibold text-gray-800 dark:text-white/90">
-                                    {typeof user.name === 'string' ? user.name : (user as any).nama ?? '-'}
+                                <td className="py-4 px-5">
+                                    <div className="flex items-center gap-3">
+                                        {user.photo_url ? (
+                                            <img
+                                                src={user.photo_url}
+                                                alt={typeof user.name === 'string' ? user.name : (user as any).nama ?? 'User'}
+                                                className="w-9 h-9 rounded-full object-cover shrink-0"
+                                            />
+                                        ) : (
+                                            <div className="w-9 h-9 rounded-full bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 flex items-center justify-center font-bold text-[13px] shrink-0 font-sans">
+                                                {(typeof user.name === 'string' ? user.name : (user as any).nama ?? 'U').charAt(0).toUpperCase()}
+                                            </div>
+                                        )}
+                                        <span className="font-semibold text-gray-800 dark:text-white/90">
+                                            {typeof user.name === 'string' ? user.name : (user as any).nama ?? '-'}
+                                        </span>
+                                    </div>
                                 </td>
                                 <td className="py-4 px-5 font-mono text-gray-450 dark:text-gray-400">
                                     {user.nim}

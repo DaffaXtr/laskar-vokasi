@@ -47,13 +47,7 @@ export default function SubmissionTarget({
                         show: false,
                     },
                     value: {
-                        fontSize: "36px",
-                        fontWeight: "600",
-                        offsetY: -30,
-                        color: "#1D2939",
-                        formatter: function (val) {
-                            return val + "%";
-                        },
+                        show: false,
                     },
                 },
             },
@@ -93,12 +87,17 @@ export default function SubmissionTarget({
                         height={300}
                     />
                 </div>
-                <span className={`absolute bottom-6 rounded-full px-3 py-1 text-xs font-semibold ${isMelampaui ? "bg-success-50 dark:bg-success-500/10 text-success-600 dark:text-success-400" : "bg-error-50 dark:bg-error-500/10 text-error-600 dark:text-error-400"}`}>
-                    {isMelampaui ? `+${diff.toFixed(1)}% Melampaui` : `${diff.toFixed(1)}% Kurang`}
-                </span>
+                <div className="absolute flex flex-col items-center justify-center" style={{ transform: "translateY(15px)" }}>
+                    <span className="text-3xl font-semibold text-gray-800 dark:text-white/90">
+                        {ratio.toFixed(1)}%
+                    </span>
+                    <span className={`mt-2.5 rounded-full px-3 py-1 text-xs font-semibold ${isMelampaui ? "bg-success-50 dark:bg-success-500/10 text-success-600 dark:text-success-400" : "bg-error-50 dark:bg-error-500/10 text-error-600 dark:text-error-400"}`}>
+                        {isMelampaui ? `+${diff.toFixed(1)}% Melampaui` : `${diff.toFixed(1)}% Kurang`}
+                    </span>
+                </div>
             </div>
 
-            <div className="flex items-center justify-around gap-4 pt-6 border-t border-gray-100 dark:border-gray-805 mt-6 text-center">
+            <div className="flex items-center justify-around gap-4 pt-6 border-t border-gray-100 dark:border-gray-800 mt-6 text-center">
                 <div>
                     <p className="text-theme-xs text-gray-500 dark:text-gray-400">Target Rasio</p>
                     <p className="text-theme-lg font-bold text-gray-800 dark:text-white/90 mt-0.5">80.0%</p>
@@ -111,7 +110,7 @@ export default function SubmissionTarget({
                 <div className="w-px bg-gray-200 h-7 dark:bg-gray-800" />
                 <div>
                     <p className="text-theme-xs text-gray-500 dark:text-gray-400">Belum Kumpul</p>
-                    <p className="text-theme-lg font-bold text-gray-550 dark:text-gray-400 mt-0.5">{studentsPending} Mhs</p>
+                    <p className="text-theme-lg font-bold text-gray-500 dark:text-gray-400 mt-0.5">{studentsPending} Mhs</p>
                 </div>
             </div>
         </div>

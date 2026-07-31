@@ -77,6 +77,7 @@ func SetupRoutes(r *gin.Engine) {
 		admin.GET("/groups", userHandler.GetGroupsList)
 		admin.GET("/stats", userHandler.GetDashboardStats)
 		admin.POST("/tasks", taskHandler.CreateTask)
+		admin.POST("/tasks/upload-url", taskHandler.UploadAttachment)
 		admin.PUT("/tasks/:id", taskHandler.UpdateTask)
 		admin.DELETE("/tasks/:id", taskHandler.DeleteTask)
 		admin.POST("/announcements", announcementHandler.CreateAnnouncement)

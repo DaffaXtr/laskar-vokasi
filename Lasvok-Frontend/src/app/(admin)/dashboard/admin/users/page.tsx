@@ -32,6 +32,39 @@ export default function UserManagementPage() {
     const [editProgramStudiId, setEditProgramStudiId] = useState<number | null>(null);
     const [editSaving, setEditSaving] = useState(false);
     const [lastImportJobId, setLastImportJobId] = useState<string | null>(null);
+    const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null);
+    const [isDownloadingCredentials, setIsDownloadingCredentials] = useState(false);
+
+    // Persist last import job ID in local storage for 2 hours
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const stored = localStorage.getItem("last_import_job");
+            if (stored) {
+                try {
+                    const { jobId, timestamp } = JSON.parse(stored);
+                    // Check if 2 hours (2 * 60 * 60 * 1000 ms) have passed
+                    if (Date.now() - timestamp < 2 * 60 * 60 * 1000) {
+                        setLastImportJobId(jobId);
+                    } else {
+                        localStorage.removeItem("last_import_job");
+                    }
+                } catch (e) {
+                    localStorage.removeItem("last_import_job");
+                }
+            }
+        }
+    }, []);
+
+    const updateLastImportJobId = (jobId: string | null) => {
+        setLastImportJobId(jobId);
+        if (typeof window !== "undefined") {
+            if (jobId) {
+                localStorage.setItem("last_import_job", JSON.stringify({ jobId, timestamp: Date.now() }));
+            } else {
+                localStorage.removeItem("last_import_job");
+            }
+        }
+    };
 
     // Pembuatan pengguna baru
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -46,7 +79,12 @@ export default function UserManagementPage() {
     const fetchUsers = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await getUsers({ page, limit: 10, search: search || undefined });
+            const res = await getUsers({
+                page,
+                limit: 10,
+                search: search || undefined,
+                role_id: selectedRoleId ?? undefined
+            });
             setUsers(res.data);
             setTotal(res.total);
         } catch (err) {
@@ -54,7 +92,7 @@ export default function UserManagementPage() {
         } finally {
             setLoading(false);
         }
-    }, [page, search]);
+    }, [page, search, selectedRoleId]);
 
     useEffect(() => {
         fetchUsers();
@@ -126,15 +164,32 @@ export default function UserManagementPage() {
         }
     };
 
-    const handleBulkImport = async (file: File) => {
+    const pollExportCredentials = async (jobId: string, maxAttempts = 60, intervalMs = 2000): Promise<Blob> => {
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                const blob = await exportCredentials(jobId);
+                return blob;
+            } catch (err: any) {
+                // If it is 404 and not the last attempt, wait and retry
+                if (err.response?.status === 404 && attempt < maxAttempts) {
+                    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+                    continue;
+                }
+                throw err;
+            }
+        }
+        throw new Error("Waktu tunggu habis. Kredensial belum siap.");
+    };
+
+    const handleBulkImport = async (file: File, type: "mahasiswa" | "panitia") => {
         try {
-            const result = await bulkImportUsers(file);
-            setLastImportJobId(result.job_id);
-            alert(`Impor berhasil! ${result.count} akun diproses.\n\nFile CSV berisi NIM, Nama, dan Password akun akan otomatis diunduh oleh browser.`);
+            const result = await bulkImportUsers(file, type);
+            updateLastImportJobId(result.job_id);
+            alert(`Impor berhasil diproses! ${result.count} akun antre untuk dibuat.\n\nProses pembuatan akun berjalan di latar belakang. Browser akan otomatis mengunduh CSV password setelah siap.`);
 
             // Trigger auto-download
             try {
-                const blob = await exportCredentials(result.job_id);
+                const blob = await pollExportCredentials(result.job_id);
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
@@ -145,7 +200,7 @@ export default function UserManagementPage() {
                 window.URL.revokeObjectURL(url);
             } catch (err) {
                 console.error("Auto download failed", err);
-                alert("Browser memblokir unduhan otomatis, silakan unduh manual menggunakan tombol yang muncul di laman.");
+                alert("Unduhan otomatis kredensial gagal atau memakan waktu terlalu lama. Silakan unduh manual menggunakan tombol di bawah.");
             }
 
             fetchUsers();
@@ -158,8 +213,8 @@ export default function UserManagementPage() {
         <div className="space-y-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-200 dark:border-gray-800 pb-4">
                 <div>
-                    <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">Kelola Pengguna Ospek</h1>
-                    <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Tambahkan, ubah Data, hapus, dan impor massal pengguna SIMO.</p>
+                    <h1 className="text-title-sm font-bold text-gray-800 dark:text-white/90 font-cinzel tracking-wide">Kelola Pengguna Ospek</h1>
+                    <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Tambahkan, ubah Data, hapus, dan impor massal pengguna.</p>
                 </div>
                 <div className="flex gap-2 items-center">
                     <input
@@ -169,6 +224,17 @@ export default function UserManagementPage() {
                         onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                         className="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
+                    <select
+                        value={selectedRoleId ?? ""}
+                        onChange={(e) => { setSelectedRoleId(e.target.value ? Number(e.target.value) : null); setPage(1); }}
+                        className="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
+                    >
+                        <option value="">Semua Peran</option>
+                        <option value={1}>Admin</option>
+                        <option value={4}>Mahasiswa</option>
+                        <option value={2}>Siber</option>
+                        <option value={3}>PK (Pembina)</option>
+                    </select>
                     <button
                         onClick={() => {
                             setCreateNim("");
@@ -199,9 +265,11 @@ export default function UserManagementPage() {
                             <p className="text-[11px] text-gray-500 dark:text-gray-400">Silakan unduh file berkas password mahasiswa untuk disebarkan. Kedaluwarsa dalam 2 jam.</p>
                         </div>
                         <button
+                            disabled={isDownloadingCredentials}
                             onClick={async () => {
+                                setIsDownloadingCredentials(true);
                                 try {
-                                    const blob = await exportCredentials(lastImportJobId);
+                                    const blob = await pollExportCredentials(lastImportJobId);
                                     const url = window.URL.createObjectURL(blob);
                                     const a = document.createElement("a");
                                     a.href = url;
@@ -211,15 +279,23 @@ export default function UserManagementPage() {
                                     a.remove();
                                     window.URL.revokeObjectURL(url);
                                 } catch (err) {
-                                    alert("Gagal mengunduh file kredensial.");
+                                    alert("Gagal mengunduh file kredensial. Pastikan proses impor selesai atau coba lagi.");
+                                } finally {
+                                    setIsDownloadingCredentials(false);
                                 }
                             }}
-                            className="h-9 px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-medium rounded-lg transition flex items-center gap-1.5 self-start sm:self-center"
+                            className="h-9 px-4 bg-brand-500 hover:bg-brand-600 disabled:bg-gray-300 text-white text-theme-xs font-medium rounded-lg transition flex items-center gap-1.5 self-start sm:self-center"
                         >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                            </svg>
-                            Unduh Password (.CSV)
+                            {isDownloadingCredentials ? (
+                                <span>Mengunduh...</span>
+                            ) : (
+                                <>
+                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>
+                                    Unduh Password (.CSV)
+                                </>
+                            )}
                         </button>
                     </div>
                 )}
@@ -367,7 +443,7 @@ export default function UserManagementPage() {
                         </button>
                         <div>
                             <h3 className="font-semibold text-theme-xl text-gray-800 dark:text-white/90">Tambah Pengguna Baru</h3>
-                            <p className="text-gray-400 dark:text-gray-500 text-theme-xs mt-0.5">Buat kredensial akun baru untuk sistem SIMO</p>
+                            <p className="text-gray-400 dark:text-gray-500 text-theme-xs mt-0.5">Buat kredensial akun baru untuk sistem</p>
                         </div>
                         <form onSubmit={handleCreateUser} className="space-y-4 pt-2">
                             <div className="space-y-1.5">

@@ -50,7 +50,7 @@ const AppHeader: React.FC = () => {
         <div className="flex items-center justify-between grow z-10 w-full px-3 py-3 lg:px-6 lg:py-0 lg:h-full gap-2">
           {/* Sidebar toggle */}
           <button
-            className="flex items-center justify-center w-10 h-10 text-spartan-cream border-spartan-outline rounded-lg z-40 lg:h-11 lg:w-11 lg:border hover:bg-spartan-wood/40 transition shrink-0"
+            className="flex items-center justify-center w-10 h-10 text-spartan-gold-light border-spartan-gold/50 rounded-lg z-40 lg:h-11 lg:w-11 lg:border hover:bg-spartan-wood/40 transition shrink-0"
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
           >

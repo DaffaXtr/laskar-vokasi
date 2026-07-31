@@ -39,7 +39,7 @@ export default function NotFoundPage() {
                 {/* Divider */}
                 <div className="flex items-center gap-3">
                     <div className="flex-1 h-px bg-gray-200 dark:bg-gray-800" />
-                    <span className="text-theme-xs text-gray-400 dark:text-gray-500">SIMO · Laskar Vokasi</span>
+                    <span className="text-theme-xs text-gray-400 dark:text-gray-500">· Laskar Vokasi</span>
                     <div className="flex-1 h-px bg-gray-200 dark:bg-gray-800" />
                 </div>
 

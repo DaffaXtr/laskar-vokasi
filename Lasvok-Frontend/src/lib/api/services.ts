@@ -126,11 +126,12 @@ export interface BulkImportResponse {
 }
 
 export const bulkImportUsers = async (
-    file: File
+    file: File,
+    type: "mahasiswa" | "panitia" = "mahasiswa"
 ): Promise<BulkImportResponse> => {
     const formData = new FormData();
     formData.append("file", file);
-    const res = await apiClient.post("/admin/users/bulk-import", formData, {
+    const res = await apiClient.post(`/admin/users/bulk-import?type=${type}`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
     });
     return res.data;
@@ -196,6 +197,22 @@ export const updateTask = async (
 
 export const deleteTask = async (id: number): Promise<void> => {
     await apiClient.delete(`/admin/tasks/${id}`);
+};
+
+export interface AttachmentUploadURLResponse {
+    object_key: string;
+    file_name: string;
+}
+
+export const requestAttachmentUploadUrl = async (
+    file: File
+): Promise<AttachmentUploadURLResponse> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await apiClient.post("/admin/tasks/upload-url", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+    });
+    return res.data;
 };
 
 // ─── Submissions ─────────────────────────────────────────────────────────────

@@ -44,7 +44,7 @@ export default function AdminTasksPage() {
         setIsFormOpen(true);
     };
 
-    const handleFormSubmit = async (data: { title: string; description: string; deadline: string }) => {
+    const handleFormSubmit = async (data: { title: string; description: string; deadline: string; attachments?: any[] }) => {
         setSaving(true);
         try {
             if (editingTask) {
@@ -52,12 +52,14 @@ export default function AdminTasksPage() {
                     title: data.title,
                     description: data.description,
                     deadline: new Date(data.deadline).toISOString(),
+                    attachments: data.attachments,
                 });
             } else {
                 await createTask({
                     title: data.title,
                     description: data.description,
                     deadline: new Date(data.deadline).toISOString(),
+                    attachments: data.attachments,
                 });
             }
             setIsFormOpen(false);

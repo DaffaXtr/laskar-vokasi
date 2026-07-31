@@ -95,11 +95,11 @@ export default function SignInForm() {
             <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
                 <div>
                     <div className="mb-5 sm:mb-8">
-                        <h1 className="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
+                        <h1 className="mb-2 font-bold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md font-cinzel tracking-wide">
                             Masuk Akun
                         </h1>
                         <p className="text-sm text-gray-500 dark:text-gray-400">
-                            Masukkan NIM dan kata sandi Anda untuk mengakses platform SIMO.
+                            Masukkan NIM dan kata sandi Anda untuk mengakses platform Laskar Vokasi.
                         </p>
                     </div>
                     <div>
@@ -110,7 +110,7 @@ export default function SignInForm() {
                                         NIM / Nomor Identitas <span className="text-error-500">*</span>
                                     </Label>
                                     <InputField
-                                        placeholder="cth: 23/499999/SV/22222"
+                                        placeholder="434241890"
                                         type="text"
                                         value={nim}
                                         onChange={(e) => setNim(e.target.value)}

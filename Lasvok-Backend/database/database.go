@@ -122,7 +122,7 @@ func Seed() error {
 
 		adminUser := models.User{
 			NIM:               "admin",
-			Name:              "Administrator SIMO",
+			Name:              "Administrator",
 			Password:          string(hashedPassword),
 			RoleID:            adminRole.ID,
 			IsFirstLogin:      false, // Admin doesn't need to force change password
