@@ -42,9 +42,14 @@ const tropikaExtras = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "SIMO Laskar Vokasi - Sistem Manajemen Ospek Fakultas",
+  title: "Laskar Vokasi",
   description:
     "Platform resmi pengelolaan, penugasan, dan pengumuman untuk mahasiswa baru Laskar Vokasi.",
+  icons: {
+    icon: "/images/logo-emblem.png",
+    shortcut: "/images/logo-emblem.png",
+    apple: "/images/logo-emblem.png",
+  },
 };
 
 export default function RootLayout({
