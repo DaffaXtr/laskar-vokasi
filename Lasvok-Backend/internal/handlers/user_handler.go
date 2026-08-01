@@ -626,7 +626,12 @@ func (h *UserHandler) ExportCredentials(c *gin.Context) {
 
 	// Set CSV Response headers
 	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=credentials-%s.csv", jobID))
-	c.Header("Content-Type", "text/csv")
+	c.Header("Content-Type", "text/csv; charset=utf-8")
+
+	// Write UTF-8 BOM to support UTF-8 characters in Excel
+	c.Writer.Write([]byte{0xEF, 0xBB, 0xBF})
+	// Write separator hint to force Excel to use comma delimiter regardless of OS regional settings
+	c.Writer.Write([]byte("sep=,\n"))
 
 	writer := csv.NewWriter(c.Writer)
 	// Write header row
