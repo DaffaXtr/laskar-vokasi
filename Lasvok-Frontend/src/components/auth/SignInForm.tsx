@@ -114,10 +114,12 @@ export default function SignInForm() {
                         <form onSubmit={handleSubmit}>
                             <div className="space-y-6">
                                 <div>
-                                    <Label>
+                                    <Label htmlFor="nim">
                                         NIM / Nomor Identitas <span className="text-error-500">*</span>
                                     </Label>
                                     <InputField
+                                        id="nim"
+                                        name="nim"
                                         placeholder="434241890"
                                         type="text"
                                         value={nim}
@@ -126,11 +128,13 @@ export default function SignInForm() {
                                     />
                                 </div>
                                 <div>
-                                    <Label>
+                                    <Label htmlFor="password">
                                         Kata Sandi <span className="text-error-500">*</span>
                                     </Label>
                                     <div className="relative">
                                         <InputField
+                                            id="password"
+                                            name="password"
                                             type={showPassword ? "text" : "password"}
                                             placeholder="Masukkan kata sandi..."
                                             value={password}
