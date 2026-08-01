@@ -44,8 +44,8 @@ services:
       - DB_NAME=db_lasvok
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - JWT_SECRET=simo_super_secret_jwt_key_development_only
-      - ALLOWED_ORIGINS=http://localhost:3000
+      - JWT_SECRET=lzrYn4imzZhQv52Zhnr59VehJDj4H4Zi0yp+33Z0N2Y=
+      - ALLOWED_ORIGINS=https://daffamasihbelajar.my.id,http://localhost:3000
     depends_on:
       - postgres
       - redis
