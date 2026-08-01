@@ -22,8 +22,13 @@ export default function SignInForm() {
     const [validationError, setValidationError] = useState<string | null>(null);
     const [isLocalLoading, setIsLocalLoading] = useState(false);
     const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+    const [isMounted, setIsMounted] = useState(false);
 
     const recaptchaRef = useRef<ReCAPTCHA>(null);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
 
     useEffect(() => {
         if (isAuthenticated && user) {
@@ -143,20 +148,26 @@ export default function SignInForm() {
                                 </div>
 
                                 {/* reCAPTCHA v2 Checkbox Widget */}
-                                <div className="flex justify-center py-1">
-                                    <ReCAPTCHA
-                                        ref={recaptchaRef}
-                                        sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"}
-                                        onChange={(token: string | null) => {
-                                            setCaptchaToken(token);
-                                            if (token) setValidationError(null);
-                                        }}
-                                        onExpired={() => setCaptchaToken(null)}
-                                        onError={() => {
-                                            setCaptchaToken(null);
-                                            setValidationError("Gagal memuat CAPTCHA. Periksa koneksi internet Anda.");
-                                        }}
-                                    />
+                                <div className="flex justify-center py-1 min-h-[78px]">
+                                    {isMounted ? (
+                                        <ReCAPTCHA
+                                            ref={recaptchaRef}
+                                            sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"}
+                                            onChange={(token: string | null) => {
+                                                setCaptchaToken(token);
+                                                if (token) setValidationError(null);
+                                            }}
+                                            onExpired={() => setCaptchaToken(null)}
+                                            onError={() => {
+                                                setCaptchaToken(null);
+                                                setValidationError("Gagal memuat CAPTCHA. Periksa koneksi internet Anda.");
+                                            }}
+                                        />
+                                    ) : (
+                                        <div className="w-[304px] h-[78px] bg-gray-100 dark:bg-gray-800 animate-pulse rounded-lg flex items-center justify-center text-xs text-gray-400 font-outfit">
+                                            Memuat CAPTCHA...
+                                        </div>
+                                    )}
                                 </div>
 
                                 {(validationError || apiError) && (
