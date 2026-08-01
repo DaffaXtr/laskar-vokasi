@@ -12,7 +12,7 @@ import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import ReCAPTCHA from "react-google-recaptcha";
 
 // Google reCAPTCHA v2 Site Key untuk daffamasihbelajar.my.id
-const SITE_KEY = "6LcGxnAtAAAAAMr2B24s_aB67DaBvnIKyJwPQGvh";
+const SITE_KEY = "6LcGxnAtAAAAAMr2B24s_aB67DaBvnlKyJwPQGvh";
 
 export default function SignInForm() {
     const { isAuthenticated, user, login, isLoading, error: apiError, clearError } = useAuthStore();
