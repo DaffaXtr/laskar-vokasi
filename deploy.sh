@@ -20,7 +20,9 @@ fi
 # 2. Re-build & jalankan container
 echo "📦 Melakukan build & restart Docker containers..."
 docker compose down --remove-orphans || true
+docker rm -f lasvok_redis lasvok_postgres simo_backend simo_frontend 2>/dev/null || true
 docker compose up -d --build
+
 
 # 3. Verifikasi status kesehatan container
 echo "🔍 Memeriksa status kesehatan container..."
