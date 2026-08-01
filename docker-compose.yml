@@ -46,6 +46,7 @@ services:
       - REDIS_PORT=6379
       - JWT_SECRET=lzrYn4imzZhQv52Zhnr59VehJDj4H4Zi0yp+33Z0N2Y=
       - ALLOWED_ORIGINS=https://daffamasihbelajar.my.id,http://localhost:3000
+      - RECAPTCHA_SECRET=6LcGxnAtAAAAAluJ8bIWfIr3oMLav5g7ONIyUZ1n
     depends_on:
       - postgres
       - redis

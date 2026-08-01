@@ -11,9 +11,8 @@ import Checkbox from "@/components/form/input/Checkbox";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import ReCAPTCHA from "react-google-recaptcha";
 
-// Google reCAPTCHA v2 Test Key — selalu lolos verifikasi (untuk development/staging).
-// Ganti dengan sitekey produksi kamu jika sudah memiliki key dari https://www.google.com/recaptcha/admin
-const SITE_KEY = "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+// Google reCAPTCHA v2 Site Key untuk daffamasihbelajar.my.id
+const SITE_KEY = "6LcGxnAtAAAAAMr2B24s_aB67DaBvnIKyJwPQGvh";
 
 export default function SignInForm() {
     const { isAuthenticated, user, login, isLoading, error: apiError, clearError } = useAuthStore();
