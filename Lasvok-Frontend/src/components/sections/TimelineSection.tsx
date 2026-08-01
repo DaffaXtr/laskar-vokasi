@@ -139,7 +139,7 @@ export default function TimelineSection() {
       {/* Top Hiasan Layer */}
       <div className="absolute top-[-5vw] sm:top-[-11vw] md:top-[-16vw] inset-x-0 w-full pointer-events-none z-30 flex justify-center">
         <img
-          src="/assets/hiasan.png"
+          src="/assets/hiasan.webp"
           alt=""
           className="w-[120%] h-auto object-contain block pointer-events-none max-w-none"
         />
@@ -151,7 +151,7 @@ export default function TimelineSection() {
           TIMELINE
         </h2>
         <img
-          src="/assets/LASKARVOKASI.png"
+          src="/assets/LASKARVOKASI.webp"
           alt="Laskar Vokasi"
           className="h-10 sm:h-12 md:h-14 w-auto object-contain drop-shadow-md"
         />
@@ -269,7 +269,7 @@ export default function TimelineSection() {
       {/* Bottom Hiasan Layer */}
       <div className="absolute bottom-[-6vw] sm:bottom-[-10vw] md:bottom-[-14vw] inset-x-0 w-full pointer-events-none z-30 flex justify-center">
         <img
-          src="/assets/hiasan.png"
+          src="/assets/hiasan.webp"
           alt=""
           className="w-[120%] h-auto object-contain block pointer-events-none max-w-none"
         />
@@ -319,11 +319,10 @@ export default function TimelineSection() {
                     setActiveSession("hima");
                     setSearchQuery("");
                   }}
-                  className={`py-2.5 px-4 rounded-xl font-cinzel text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 cursor-pointer ${
-                    activeSession === "hima"
+                  className={`py-2.5 px-4 rounded-xl font-cinzel text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 cursor-pointer ${activeSession === "hima"
                       ? "bg-gradient-to-r from-[#D49B27] to-[#b37f1b] text-neutral-950 shadow-md"
                       : "text-gray-400 hover:text-white hover:bg-white/5"
-                  }`}
+                    }`}
                 >
                   Sesi HIMA (Per Prodi)
                 </button>
@@ -333,11 +332,10 @@ export default function TimelineSection() {
                     setActiveSession("bem_blm");
                     setSearchQuery("");
                   }}
-                  className={`py-2.5 px-4 rounded-xl font-cinzel text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 cursor-pointer ${
-                    activeSession === "bem_blm"
+                  className={`py-2.5 px-4 rounded-xl font-cinzel text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 cursor-pointer ${activeSession === "bem_blm"
                       ? "bg-gradient-to-r from-[#D49B27] to-[#b37f1b] text-neutral-950 shadow-md"
                       : "text-gray-400 hover:text-white hover:bg-white/5"
-                  }`}
+                    }`}
                 >
                   Sesi BEM & BLM (Per Kelompok)
                 </button>

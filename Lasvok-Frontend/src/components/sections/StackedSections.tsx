@@ -8,7 +8,7 @@ export default function StackedSections() {
       {/* Section 5: Black Background Section (#000000) */}
       <section className="sticky top-0 w-full h-screen bg-[#000000] z-10 overflow-hidden">
         <img
-          src="/assets/Bawahan.png"
+          src="/assets/Bawahan.webp"
           alt=""
           className="absolute bottom-0 left-0 w-full h-auto object-contain pointer-events-none block z-10"
         />

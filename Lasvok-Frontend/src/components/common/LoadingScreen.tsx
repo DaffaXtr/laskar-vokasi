@@ -14,7 +14,7 @@ export default function LoadingScreen() {
     // Only preload essential branding assets for maximum speed
     const essentialAssets = [
       "/assets/Frame 2.gif",
-      "/assets/LASKARVOKASI.png",
+      "/assets/LASKARVOKASI.webp",
     ];
 
     let loaded = 0;
@@ -82,9 +82,8 @@ export default function LoadingScreen() {
 
   return (
     <div
-      className={`fixed inset-0 z-[99999] bg-[#0A0504] text-white flex flex-col items-center justify-center p-6 transition-opacity duration-500 ease-out select-none transform-gpu ${
-        isFinished ? "opacity-0 pointer-events-none" : "opacity-100"
-      }`}
+      className={`fixed inset-0 z-[99999] bg-[#0A0504] text-white flex flex-col items-center justify-center p-6 transition-opacity duration-500 ease-out select-none transform-gpu ${isFinished ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
     >
       {/* Background Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-[420px] h-[280px] sm:h-[420px] bg-red-950/20 rounded-full blur-3xl pointer-events-none" />

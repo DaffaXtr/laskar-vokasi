@@ -17,133 +17,133 @@ const MEMBERS: TeamMember[] = [
     name: "Ramadhika Restufati",
     role: "Ketua OC",
     subtext: "DESPAR '25",
-    image: "/assets/bpi-bph/ramadhika.jpg",
+    image: "/assets/bpi-bph/ramadhika.webp",
   },
   {
     id: 2,
     name: "Ocha Della",
     role: "Wakil Ketua OC",
     subtext: "TI '24",
-    image: "/assets/bpi-bph/ocha.png",
+    image: "/assets/bpi-bph/ocha.webp",
   },
   {
     id: 3,
     name: "Ridha Maulidya",
     role: "Sekretaris 1",
     subtext: "MPD '25",
-    image: "/assets/bpi-bph/ridha.jpg",
+    image: "/assets/bpi-bph/ridha.webp",
   },
   {
     id: 4,
     name: "Aurora Novens",
     role: "Sekretaris 2",
     subtext: "TRP '25",
-    image: "/assets/bpi-bph/aurora.jpg",
+    image: "/assets/bpi-bph/aurora.webp",
   },
   {
     id: 5,
     name: "Muhammad Safa",
     role: "Bendahara 1",
     subtext: "MPD '25",
-    image: "/assets/bpi-bph/muhammad.jpg",
+    image: "/assets/bpi-bph/muhammad.webp",
   },
   {
     id: 6,
     name: "Aurellia Salwa",
     role: "Bendahara 2",
     subtext: "MPD '25",
-    image: "/assets/bpi-bph/aurellia.jpg",
+    image: "/assets/bpi-bph/aurellia.webp",
   },
   {
     id: 7,
     name: "Abraham Dwi",
     role: "Steering Committee",
     subtext: "FISIO '23",
-    image: "/assets/bpi-bph/abraham.jpg",
+    image: "/assets/bpi-bph/abraham.webp",
   },
   {
     id: 8,
     name: "M Daffa Athaya",
     role: "Steering Committee",
     subtext: "MH '24",
-    image: "/assets/bpi-bph/daffa.jpg",
+    image: "/assets/bpi-bph/daffa.webp",
   },
   {
     id: 9,
     name: "M Gunawan Wibisono",
     role: "Steering Committee",
     subtext: "TEKVET '24",
-    image: "/assets/bpi-bph/gunawan.jpg",
+    image: "/assets/bpi-bph/gunawan.webp",
   },
   {
     id: 10,
     name: "Hesty Kurnia",
     role: "Steering Committee",
     subtext: "KEP '24",
-    image: "/assets/bpi-bph/hesty.jpg",
+    image: "/assets/bpi-bph/hesty.webp",
   },
   {
     id: 11,
     name: "Radithya Nafi",
     role: "Koordinator Acara",
     subtext: "MP '25",
-    image: "/assets/bpi-bph/radithya.jpg",
+    image: "/assets/bpi-bph/radithya.webp",
   },
   {
     id: 12,
     name: "Fatahranu Rizqin",
     role: "Koordinator Medinfo",
     subtext: "TRIK '24",
-    image: "/assets/bpi-bph/fatahranu.jpg",
+    image: "/assets/bpi-bph/fatahranu.webp",
   },
   {
     id: 13,
     name: "Reyhan Maulana",
     role: "Koordinator Logistik",
     subtext: "K3 '25",
-    image: "/assets/bpi-bph/reyhan.jpg",
+    image: "/assets/bpi-bph/reyhan.webp",
   },
   {
     id: 14,
     name: "Ali Syadzily",
     role: "Koordinator Spondan",
     subtext: "K3 '25",
-    image: "/assets/bpi-bph/ali.jpg",
+    image: "/assets/bpi-bph/ali.webp",
   },
   {
     id: 15,
     name: "Zaki Nashwan",
     role: "Koordinator Korlap",
     subtext: "K3 '25",
-    image: "/assets/bpi-bph/zaki.jpg",
+    image: "/assets/bpi-bph/zaki.webp",
   },
   {
     id: 16,
     name: "Galuh Athaya",
     role: "Koordinator Kamzin",
     subtext: "DESPAR '24",
-    image: "/assets/bpi-bph/galuh.jpg",
+    image: "/assets/bpi-bph/galuh.webp",
   },
   {
     id: 17,
     name: "Suci Rizkia",
     role: "Koordinator Medis",
     subtext: "TEKVET '25",
-    image: "/assets/bpi-bph/suci.jpg",
+    image: "/assets/bpi-bph/suci.webp",
   },
   {
     id: 18,
     name: "Ega Pratista",
     role: "Koordinator PK",
     subtext: "EDSO '25",
-    image: "/assets/bpi-bph/ega.jpg",
+    image: "/assets/bpi-bph/ega.webp",
   },
   {
     id: 19,
     name: "Sofi Aribi",
     role: "Koordinator Siber",
     subtext: "TI '24",
-    image: "/assets/bpi-bph/sofi.jpg",
+    image: "/assets/bpi-bph/sofi.webp",
   },
 ];
 
@@ -187,7 +187,7 @@ function MemberCard({
 
         {/* Bingkai Frame Overlay */}
         <img
-          src="/assets/bingkai.png"
+          src="/assets/bingkai.webp"
           alt=""
           className="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-xl"
         />
@@ -210,7 +210,7 @@ export default function VolunteerMarqueeSection() {
   return (
     <section
       id="volunteer"
-      className="relative w-full md:min-h-screen bg-[#1B1C21] text-white z-20 overflow-hidden flex flex-col justify-center items-center py-16 px-4 font-spartan font-medium"
+      className="relative w-full md:min-h-screen bg-[#1B1C21] text-white z-20 overflow-hidden flex flex-col justify-center items-center pt-[10vw] sm:pt-[12vw] md:pt-[15vw] pb-[8vw] sm:pb-[10vw] md:pb-[12vw] px-4 font-spartan font-medium"
     >
       {/* Background Image Layer */}
       <img

@@ -94,7 +94,7 @@ export default function HeroSection() {
         className="absolute inset-0 sm:static sm:inset-auto will-change-transform"
       >
         <img
-          src="/assets/Background.png"
+          src="/assets/Background.webp"
           alt="Hero Background"
           onLoad={handleAssetLoad}
           className="w-full h-full sm:h-auto object-cover block pointer-events-none sm:translate-y-[-12vw] md:translate-y-[-16vw]"
@@ -198,7 +198,7 @@ export default function HeroSection() {
       <div className="absolute inset-0 w-full h-full pointer-events-none flex items-end translate-y-[-3vw] sm:translate-y-[-5vw] md:translate-y-[-7vw] z-10">
         <div ref={fgRef} className="relative w-full will-change-transform">
           <img
-            src="/assets/Frame 1 (3).png"
+            src="/assets/Frame 1 (3).webp"
             alt="Hero Foreground"
             onLoad={handleAssetLoad}
             className="w-full h-auto object-contain block max-w-none pointer-events-none"

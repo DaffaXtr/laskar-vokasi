@@ -37,7 +37,7 @@ export default function Home() {
           <GalleryCoverflowSection />
         </div>
 
-        <div className="lg:sticky lg:top-0 lg:h-svh lg:z-20 lg:overflow-hidden lg:rounded-t-4xl lg:shadow-[0_-30px_60px_-15px_rgba(0,0,0,0.7)]">
+        <div className="lg:sticky lg:top-0 lg:min-h-svh lg:h-auto lg:z-20 lg:overflow-hidden lg:rounded-t-4xl lg:shadow-[0_-30px_60px_-15px_rgba(0,0,0,0.7)]">
           <FaqSection />
         </div>
 
