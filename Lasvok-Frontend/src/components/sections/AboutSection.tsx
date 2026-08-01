@@ -16,7 +16,7 @@ export default function AboutSection() {
     >
       {/* Background Image Layer */}
       <img
-        src="/assets/About-bg.png"
+        src="/assets/About-bg.webp"
         alt="About Background"
         className="absolute inset-0 h-full object-cover sm:relative sm:inset-auto sm:h-auto sm:object-contain w-full block pointer-events-none"
       />
@@ -29,7 +29,7 @@ export default function AboutSection() {
               GET TO KNOW
             </h3>
             <img
-              src="/assets/LASKARVOKASI.png"
+              src="/assets/LASKARVOKASI.webp"
               alt="Laskar Vokasi"
               className="w-[80%] sm:w-[70%] md:w-[65%] lg:w-[60%] h-auto object-contain block drop-shadow-md pointer-events-none -mt-1 sm:-mt-2"
             />

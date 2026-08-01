@@ -21,7 +21,7 @@ const FOG_STRIPS = [
 export default function GateVideoSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const gateRef = useRef<HTMLDivElement | null>(null);
-  const videoRef = useRef<HTMLImageElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const kabutRef = useRef<HTMLImageElement | null>(null);
   const rocksRef = useRef<HTMLImageElement | null>(null);
   const fogWrapRef = useRef<HTMLDivElement | null>(null);
@@ -161,13 +161,16 @@ export default function GateVideoSection() {
         ref={gateRef}
         className="relative w-[170%] max-w-none overflow-visible flex justify-center items-center will-change-transform"
       >
-        {/* Dalam Video.gif: Positioned behind Gate Video.png frame and centered */}
-        <img
+        {/* TEASER 2026.mp4: Positioned behind Gate Video.webp frame and centered */}
+        <video
           ref={videoRef}
-          src="/assets/Dalam Video.gif"
-          alt=""
-          onLoad={handleAssetLoad}
-          className="absolute inset-0 z-0 w-[37%] h-auto m-auto object-contain pointer-events-none block will-change-transform"
+          src="/assets/TEASER 2026.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          onLoadedMetadata={handleAssetLoad}
+          className="absolute z-0 w-[59%] h-auto top-[28.8%] left-1/2 -translate-x-1/2 object-contain pointer-events-none block will-change-transform"
         />
 
         {/* Kabut penutup portal.
@@ -185,10 +188,10 @@ export default function GateVideoSection() {
             <div
               ref={fogVeilRef}
               className="absolute inset-[-14%] will-change-transform"
-              // style={{
-              //   background:
-              //     "radial-gradient(ellipse at center, #FBDCB8 0%, #F7C89B 48%, rgba(247,200,155,0.55) 68%, rgba(247,200,155,0) 82%)",
-              // }}
+            // style={{
+            //   background:
+            //     "radial-gradient(ellipse at center, #FBDCB8 0%, #F7C89B 48%, rgba(247,200,155,0.55) 68%, rgba(247,200,155,0) 82%)",
+            // }}
             />
 
             {FOG_STRIPS.map((strip, i) => (
@@ -196,7 +199,7 @@ export default function GateVideoSection() {
                 key={i}
                 data-fog-strip=""
                 data-dir={strip.dir}
-                src="/assets/Kabut.png"
+                src="/assets/Kabut.webp"
                 alt=""
                 onLoad={i === 0 ? handleAssetLoad : undefined}
                 style={{ top: strip.top }}
@@ -208,7 +211,7 @@ export default function GateVideoSection() {
 
         {/* Gate Video.png: Ancient Stone Arch Gate Frame */}
         <img
-          src="/assets/Gate Video.png"
+          src="/assets/Gate Video.webp"
           alt=""
           onLoad={handleAssetLoad}
           className="relative z-10 w-full h-auto object-contain pointer-events-none max-w-none block"
@@ -220,7 +223,7 @@ export default function GateVideoSection() {
         {/* Kabut.png (z-30) */}
         <img
           ref={kabutRef}
-          src="/assets/Kabut.png"
+          src="/assets/Kabut.webp"
           alt=""
           onLoad={handleAssetLoad}
           className="relative z-30 w-full h-auto object-contain pointer-events-none max-w-none block will-change-transform"
@@ -229,7 +232,7 @@ export default function GateVideoSection() {
         {/* image 11.png: Positioned over Kabut with smaller size and higher z-index (z-40) */}
         <img
           ref={rocksRef}
-          src="/assets/image 11.png"
+          src="/assets/image 11.webp"
           alt=""
           onLoad={handleAssetLoad}
           className="absolute inset-0 z-40 w-[70%] h-auto m-auto object-contain pointer-events-none max-w-none block will-change-transform"

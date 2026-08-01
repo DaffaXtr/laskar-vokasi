@@ -29,7 +29,7 @@ const PANELS_DATA: StylePanel[] = [
       "Kaos Kaki Putih; dan",
       "Sepatu Hitam (Model Bebas)",
     ],
-    image: "/assets/DAY 1.JPG",
+    image: "/assets/DAY 1.webp",
     radialGradient:
       "radial-gradient(circle, rgba(227, 169, 41, 0.25) 0%, #121212 100%)",
     accentColor: "#E3A929",
@@ -48,7 +48,7 @@ const PANELS_DATA: StylePanel[] = [
       "Kaos kaki Putih; dan",
       "Sepatu olahraga (model bebas).",
     ],
-    image: "/assets/DAY 2.JPG",
+    image: "/assets/DAY 2.webp",
     radialGradient:
       "radial-gradient(circle, rgba(213, 95, 82, 0.25) 0%, #121212 100%)",
     accentColor: "#D55F52",
@@ -67,7 +67,7 @@ const PANELS_DATA: StylePanel[] = [
       "Kaos kaki putih, dan",
       "Sepatu Hitam (Model bebas).",
     ],
-    image: "/assets/DAY 3.JPG",
+    image: "/assets/DAY 3.webp",
     radialGradient:
       "radial-gradient(circle, rgba(125, 198, 126, 0.25) 0%, #121212 100%)",
     accentColor: "#7DC67E",
@@ -97,7 +97,7 @@ export default function GalleryCoverflowSection() {
       {/* Top Hiasan Layer */}
       <div className="absolute top-[-5vw] sm:top-[-11vw] md:top-[-16vw] inset-x-0 w-full pointer-events-none z-30 flex justify-center">
         <img
-          src="/assets/hiasan.png"
+          src="/assets/hiasan.webp"
           alt=""
           className="w-[120%] h-auto object-contain block pointer-events-none max-w-none"
         />
@@ -112,11 +112,10 @@ export default function GalleryCoverflowSection() {
           </div>
 
           <div
-            className={`space-y-4 transition-all duration-300 ${
-              isFading
+            className={`space-y-4 transition-all duration-300 ${isFading
                 ? "opacity-0 translate-y-2"
                 : "opacity-100 translate-y-0"
-            }`}
+              }`}
           >
             <h2 className="font-cinzel text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
               {activePanel.title}
@@ -160,21 +159,19 @@ export default function GalleryCoverflowSection() {
                   style={{
                     background: panel.radialGradient,
                   }}
-                  className={`relative rounded-3xl overflow-hidden cursor-pointer border transition-all duration-500 cubic-bezier(0.25, 1, 0.5, 1) flex flex-col justify-end p-6 select-none ${
-                    isActive
+                  className={`relative rounded-3xl overflow-hidden cursor-pointer border transition-all duration-500 cubic-bezier(0.25, 1, 0.5, 1) flex flex-col justify-end p-6 select-none ${isActive
                       ? "flex-[3.5] border-white/30 shadow-2xl"
                       : "flex-1 border-white/10 hover:border-white/25 opacity-70 hover:opacity-100"
-                  }`}
+                    }`}
                 >
                   {/* Panel Background Image */}
                   <img
                     src={panel.image}
                     alt={panel.title}
-                    className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
-                      isActive
+                    className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${isActive
                         ? "scale-105 opacity-100"
                         : "scale-100 opacity-80"
-                    }`}
+                      }`}
                   />
 
                   {/* Dark Radial Gradient Overlay */}
@@ -215,7 +212,7 @@ export default function GalleryCoverflowSection() {
       {/* Bottom Hiasan Layer */}
       <div className="absolute bottom-[-6vw] sm:bottom-[-10vw] md:bottom-[-14vw] inset-x-0 w-full pointer-events-none z-30 flex justify-center">
         <img
-          src="/assets/hiasan.png"
+          src="/assets/hiasan.webp"
           alt=""
           className="w-[120%] h-auto object-contain block pointer-events-none max-w-none"
         />

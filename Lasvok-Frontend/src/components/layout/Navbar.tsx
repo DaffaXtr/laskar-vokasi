@@ -46,11 +46,10 @@ export default function Navbar() {
     <header className="fixed top-4 sm:top-6 inset-x-0 z-50 flex justify-center px-4 sm:px-8 pointer-events-none">
       {/* Floating Pill-shaped Glass Container with Scrolled Dynamic Transition */}
       <nav
-        className={`pointer-events-auto max-w-342.5 w-full h-16 sm:h-20 px-5 sm:px-10 rounded-full border transition-all duration-500 flex items-center justify-between shadow-2xl ${
-          isScrolled
+        className={`pointer-events-auto max-w-342.5 w-full h-16 sm:h-20 px-5 sm:px-10 rounded-full border transition-all duration-500 flex items-center justify-between shadow-2xl ${isScrolled
             ? "bg-stone-900 border-[#D49B27] shadow-[#D49B27]/10 backdrop-blur-sm"
             : "bg-stone-900/30 border-[#D49B27]/20 backdrop-blur-md shadow-lg"
-        }`}
+          }`}
       >
         {/* Left: Brand Logo & Title */}
         <div
@@ -58,7 +57,7 @@ export default function Navbar() {
           onClick={handleLogoClick}
         >
           <img
-            src="/assets/Logo.png"
+            src="/assets/Logo.webp"
             alt="Laskar Vokasi Logo"
             className="w-8 h-10 sm:w-10 sm:h-12 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-105"
           />

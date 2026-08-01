@@ -84,7 +84,7 @@ export default function AboutLasvokPage() {
         <ScrollReveal direction="left" delay={200} className="lg:col-span-5 flex flex-col items-center justify-center lg:sticky lg:top-28">
           <div className="relative group p-4">
             <img
-              src="/assets/Logo.png"
+              src="/assets/Logo.webp"
               alt="Logo Laskar Vokasi"
               className="w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[480px] h-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:scale-105"
             />
