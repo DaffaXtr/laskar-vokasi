@@ -11,6 +11,10 @@ import Checkbox from "@/components/form/input/Checkbox";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import ReCAPTCHA from "react-google-recaptcha";
 
+const SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY.trim() !== "")
+    ? process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+    : "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+
 export default function SignInForm() {
     const { isAuthenticated, user, login, isLoading, error: apiError, clearError } = useAuthStore();
     const router = useRouter();
@@ -149,10 +153,10 @@ export default function SignInForm() {
 
                                 {/* reCAPTCHA v2 Checkbox Widget */}
                                 <div className="flex justify-center py-1 min-h-[78px]">
-                                    {isMounted ? (
+                                    {isMounted && SITE_KEY ? (
                                         <ReCAPTCHA
                                             ref={recaptchaRef}
-                                            sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"}
+                                            sitekey={SITE_KEY}
                                             onChange={(token: string | null) => {
                                                 setCaptchaToken(token);
                                                 if (token) setValidationError(null);
