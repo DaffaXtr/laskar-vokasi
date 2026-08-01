@@ -73,7 +73,7 @@ const HIMA_ROOMS: HimaRoomItem[] = [
   { no: 9, room: "C-201", prodi: "D4 Fisioterapi" },
   { no: 10, room: "C-204", prodi: "D4 Kearsipan dan Informasi Digital" },
   { no: 11, room: "C-317", prodi: "D4 Teknologi Rekayasa Instrumentasi dan Kontrol" },
-  { no: 12, room: "C-207", prodi: "D3 Manajemen Pemasaran" },
+  { no: 12, room: "C-207", prodi: "D4 Manajemen Komunikasi Pemasaran" },
   { no: 13, room: "C-301-302", prodi: "D4 Teknologi Laboratorium Medis" },
   { no: 14, room: "C-315, C-316", prodi: "D4 Teknik Informatika" },
   { no: 15, room: "C-304, C-306", prodi: "D3 Perpajakan" },
@@ -84,20 +84,20 @@ const HIMA_ROOMS: HimaRoomItem[] = [
 ];
 
 const BEM_BLM_ROOMS: BemBlmRoomItem[] = [
-  { room: "A-205", group: "Kelompok 1" },
-  { room: "A-206", group: "Kelompok 2" },
-  { room: "A-301", group: "Kelompok 3, 4" },
-  { room: "A-302", group: "Kelompok 5, 6" },
-  { room: "A-303", group: "Kelompok 7" },
-  { room: "A-207", group: "Kelompok 8" },
-  { room: "A-208", group: "Kelompok 9" },
-  { room: "A-AULA", group: "Kelompok 10, 11, 12" },
-  { room: "C-202", group: "Kelompok 13" },
-  { room: "C-204", group: "Kelompok 14" },
-  { room: "C-205", group: "Kelompok 15" },
-  { room: "C-207", group: "Kelompok 16" },
-  { room: "C-301-302", group: "Kelompok 17, 18" },
-  { room: "C-AULA", group: "Kelompok 19, 20" },
+  { room: "A-205", group: "Kelompok 1: Manokwari Menari" },
+  { room: "A-206", group: "Kelompok 2: Sentani Menanti" },
+  { room: "A-301", group: "Kelompok 3: Bingkai Mentawai, Kelompok 4: Berirama Bima" },
+  { room: "A-302", group: "Kelompok 5: Mappi Berapi, Kelompok 6: Teriak Biak" },
+  { room: "A-303", group: "Kelompok 7: Fakfak Beranjak" },
+  { room: "A-207", group: "Kelompok 8: Menyongsong Sorong" },
+  { room: "A-208", group: "Kelompok 9: Bersinar Tanimbar" },
+  { room: "A-AULA", group: "Kelompok 10: Senja Mimika, Kelompok 11: Lentera Lembata, Kelompok 12: Sorai Waisai" },
+  { room: "C-202", group: "Kelompok 13: Maybrat Hebat" },
+  { room: "C-204", group: "Kelompok 14: Harmoni Halmahera" },
+  { room: "C-205", group: "Kelompok 15: Terikat Asmat" },
+  { room: "C-207", group: "Kelompok 16: Asa Jayapura" },
+  { room: "C-301-302", group: "Kelompok 17: Senada Ngada, Kelompok 18: Galang Galela" },
+  { room: "C-AULA", group: "Kelompok 19: Mengukir Samosir, Kelompok 20: Kilau Kaimana" },
 ];
 
 export default function TimelineSection() {
