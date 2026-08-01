@@ -8,8 +8,9 @@ Panduan ini berisi langkah-langkah lengkap untuk menayangkan (deploy) aplikasi *
 
 1. **OS**: Ubuntu 20.04 / 22.04 / 24.04 LTS (atau Debian 11/12).
 2. **Domain**: 
-   * `daffamasihbelajar.my.id` (A Record mengarah ke IP VPS).
-   * `api.daffamasihbelajar.my.id` (A Record mengarah ke IP VPS).
+   * `laskarvokasi.com` & `www.laskarvokasi.com` (A Record mengarah ke IP VPS).
+   * `api.laskarvokasi.com` (A Record mengarah ke IP VPS).
+
 3. **Software Terinstall di VPS**:
    * Docker & Docker Compose
    * Nginx
