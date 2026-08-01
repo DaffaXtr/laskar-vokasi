@@ -11,9 +11,9 @@ import Checkbox from "@/components/form/input/Checkbox";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import ReCAPTCHA from "react-google-recaptcha";
 
-const SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY.trim() !== "")
-    ? process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
-    : "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+// Google reCAPTCHA v2 Test Key — selalu lolos verifikasi (untuk development/staging).
+// Ganti dengan sitekey produksi kamu jika sudah memiliki key dari https://www.google.com/recaptcha/admin
+const SITE_KEY = "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
 
 export default function SignInForm() {
     const { isAuthenticated, user, login, isLoading, error: apiError, clearError } = useAuthStore();
