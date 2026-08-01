@@ -175,9 +175,10 @@ function MemberCard({
               di sana cuma menggandakan cache optimizer demi selisih ukuran yang
               tak berarti — sumbernya sudah turun dari belasan MB ke belasan KB. */}
           <Image
-            src={member.image}
+            src={encodeURI(member.image)}
             alt={member.name}
             fill
+            unoptimized
             sizes="(max-width: 639px) 160px, 208px"
             loading={eager ? "eager" : "lazy"}
             className="object-cover"
