@@ -11,6 +11,10 @@ import Checkbox from "@/components/form/input/Checkbox";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import ReCAPTCHA from "react-google-recaptcha";
 
+// Google reCAPTCHA v2 Site Key
+const SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "6LcGxnAtAAAAAMr2B24s_aB67DaBvnlKyJwPQGvh";
+
+
 export default function SignInForm() {
     const { isAuthenticated, user, login, isLoading, error: apiError, clearError } = useAuthStore();
     const router = useRouter();
@@ -22,8 +26,13 @@ export default function SignInForm() {
     const [validationError, setValidationError] = useState<string | null>(null);
     const [isLocalLoading, setIsLocalLoading] = useState(false);
     const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+    const [isMounted, setIsMounted] = useState(false);
 
     const recaptchaRef = useRef<ReCAPTCHA>(null);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
 
     useEffect(() => {
         if (isAuthenticated && user) {
@@ -106,10 +115,12 @@ export default function SignInForm() {
                         <form onSubmit={handleSubmit}>
                             <div className="space-y-6">
                                 <div>
-                                    <Label>
+                                    <Label htmlFor="nim">
                                         NIM / Nomor Identitas <span className="text-error-500">*</span>
                                     </Label>
                                     <InputField
+                                        id="nim"
+                                        name="nim"
                                         placeholder="434241890"
                                         type="text"
                                         value={nim}
@@ -118,11 +129,13 @@ export default function SignInForm() {
                                     />
                                 </div>
                                 <div>
-                                    <Label>
+                                    <Label htmlFor="password">
                                         Kata Sandi <span className="text-error-500">*</span>
                                     </Label>
                                     <div className="relative">
                                         <InputField
+                                            id="password"
+                                            name="password"
                                             type={showPassword ? "text" : "password"}
                                             placeholder="Masukkan kata sandi..."
                                             value={password}
@@ -143,20 +156,26 @@ export default function SignInForm() {
                                 </div>
 
                                 {/* reCAPTCHA v2 Checkbox Widget */}
-                                <div className="flex justify-center py-1">
-                                    <ReCAPTCHA
-                                        ref={recaptchaRef}
-                                        sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? ""}
-                                        onChange={(token: string | null) => {
-                                            setCaptchaToken(token);
-                                            if (token) setValidationError(null);
-                                        }}
-                                        onExpired={() => setCaptchaToken(null)}
-                                        onError={() => {
-                                            setCaptchaToken(null);
-                                            setValidationError("Gagal memuat CAPTCHA. Periksa koneksi internet Anda.");
-                                        }}
-                                    />
+                                <div className="flex justify-center py-1 min-h-[78px]">
+                                    {isMounted && SITE_KEY ? (
+                                        <ReCAPTCHA
+                                            ref={recaptchaRef}
+                                            sitekey={SITE_KEY}
+                                            onChange={(token: string | null) => {
+                                                setCaptchaToken(token);
+                                                if (token) setValidationError(null);
+                                            }}
+                                            onExpired={() => setCaptchaToken(null)}
+                                            onError={() => {
+                                                setCaptchaToken(null);
+                                                setValidationError("Gagal memuat CAPTCHA. Periksa koneksi internet Anda.");
+                                            }}
+                                        />
+                                    ) : (
+                                        <div className="w-[304px] h-[78px] bg-gray-100 dark:bg-gray-800 animate-pulse rounded-lg flex items-center justify-center text-xs text-gray-400 font-outfit">
+                                            Memuat CAPTCHA...
+                                        </div>
+                                    )}
                                 </div>
 
                                 {(validationError || apiError) && (
