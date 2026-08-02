@@ -53,8 +53,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 	// 1. Fetch user by NIM (preload Role, Group, ProgramStudi relations)
 	var user models.User
-	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").Where("nim = ?", req.NIM).First(&user).Error; err != nil {
-		// Pesan generik — tidak mengungkapkan field mana yang salah (security best practice)
+	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").Where("LOWER(nim) = LOWER(?)", strings.TrimSpace(req.NIM)).First(&user).Error; err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"message": "NIM atau password salah."})
 		return
 	}
@@ -64,6 +63,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"message": "NIM atau password salah."})
 		return
 	}
+
 
 	// 3. Generate JWT access token
 	token, err := middleware.GenerateToken(user.ID, user.NIM, user.Role.Name, user.IsFirstLogin, user.IsProfileComplete)
