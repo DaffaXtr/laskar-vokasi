@@ -81,25 +81,15 @@ func Migrate() error {
 func Seed() error {
 	log.Println("Checking database seeds...")
 
-	// 1. Seed Roles
-	var roleCount int64
-	if err := DB.Model(&models.Role{}).Count(&roleCount).Error; err != nil {
-		return fmt.Errorf("failed to count roles: %w", err)
+	// 1. Seed Roles (Ensure default roles exist)
+	roleNames := []string{"Admin", "Siber", "PK", "Mahasiswa"}
+	for _, name := range roleNames {
+		var r models.Role
+		if err := DB.Where("name = ?", name).FirstOrCreate(&r, models.Role{Name: name}).Error; err != nil {
+			return fmt.Errorf("failed to seed role %s: %w", name, err)
+		}
 	}
 
-	if roleCount == 0 {
-		log.Println("Seeding default roles (Admin, Siber, PK, Mahasiswa)...")
-		roles := []models.Role{
-			{Name: "Admin"},
-			{Name: "Siber"},
-			{Name: "PK"},
-			{Name: "Mahasiswa"},
-		}
-		if err := DB.Create(&roles).Error; err != nil {
-			return fmt.Errorf("failed to seed roles: %w", err)
-		}
-		log.Println("Default roles seeded successfully.")
-	}
 
 	// 2. Seed Default Admin User
 	var adminRole models.Role
