@@ -37,12 +37,16 @@ type LoginRequest struct {
 func (h *AuthHandler) Login(c *gin.Context) {
 	var req LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
+		log.Printf("[LOGIN DEBUG] JSON bind error: %v", err)
 		c.JSON(http.StatusBadRequest, gin.H{"message": "Format permintaan tidak valid. NIM dan password wajib diisi."})
 		return
 	}
 
+	log.Printf("[LOGIN DEBUG] Attempting login for NIM: '%s'", req.NIM)
+
 	// 0. Verify reCAPTCHA token
 	if err := captcha.VerifyRecaptcha(req.CaptchaToken); err != nil {
+		log.Printf("[LOGIN DEBUG] CAPTCHA verification failed for NIM '%s': %v", req.NIM, err)
 		if err.Error() == "captcha token is required" {
 			c.JSON(http.StatusBadRequest, gin.H{"message": "Token CAPTCHA wajib disertakan."})
 			return
@@ -54,15 +58,19 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	// 1. Fetch user by NIM (preload Role, Group, ProgramStudi relations)
 	var user models.User
 	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").Where("LOWER(nim) = LOWER(?)", strings.TrimSpace(req.NIM)).First(&user).Error; err != nil {
+		log.Printf("[LOGIN DEBUG] User DB lookup failed for NIM '%s': %v", req.NIM, err)
 		c.JSON(http.StatusUnauthorized, gin.H{"message": "NIM atau password salah."})
 		return
 	}
 
 	// 2. Check if password matches
 	if !hash.VerifyPassword(req.Password, user.Password) {
+		log.Printf("[LOGIN DEBUG] Password match failed for NIM '%s' (DB hash: %s)", req.NIM, user.Password)
 		c.JSON(http.StatusUnauthorized, gin.H{"message": "NIM atau password salah."})
 		return
 	}
+	log.Printf("[LOGIN DEBUG] Login SUCCESS for NIM '%s'", req.NIM)
+
 
 
 	// 3. Generate JWT access token
