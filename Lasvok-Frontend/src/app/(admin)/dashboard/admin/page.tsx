@@ -8,6 +8,7 @@ import SubmissionChart from "@/components/dashboard/admin/SubmissionChart";
 import { getAdminStats, getSubmissions, type DashboardStats } from "@/lib/api/services";
 import type { Submission } from "@/lib/api/types";
 import { getStatusBadgeClass } from "@/lib/statusBadge";
+import { formatSafeDate } from "@/lib/dateUtils";
 
 export default function AdminDashboardPage() {
     const { user } = useAuthStore();
@@ -126,7 +127,7 @@ export default function AdminDashboardPage() {
                                             {sub.status}
                                         </span>
                                         <span className="text-[10px] text-gray-400 dark:text-gray-500 block">
-                                            {new Date(sub.updated_at).toLocaleDateString("id-ID")}
+                                            {formatSafeDate(sub.updated_at, { dateStyle: "short" })}
                                         </span>
                                     </div>
                                 </div>

@@ -3,6 +3,15 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
+  allowedDevOrigins: [
+    "192.168.1.8",
+    "192.168.1.8:3000",
+    "192.168.1.8:1234",
+    "localhost:3000",
+    "*.loca.lt",
+    "*.ngrok-free.app",
+    "*.trycloudflare.com",
+  ],
   images: {
     unoptimized: true,
     remotePatterns: [

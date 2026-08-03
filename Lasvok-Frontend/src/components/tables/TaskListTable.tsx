@@ -3,6 +3,7 @@ import React from "react";
 import Link from "next/link";
 import { Task, Submission } from "@/lib/api/types";
 import { getStatusBadgeClass, getStatusLabel } from "@/lib/statusBadge";
+import { formatSafeDate } from "@/lib/dateUtils";
 
 interface TaskListTableProps {
     tasks: Task[];
@@ -57,10 +58,7 @@ export default function TaskListTable({ tasks, submissions }: TaskListTableProps
                                         </span>
                                     </td>
                                     <td className="py-4 px-5 font-medium text-gray-650 dark:text-gray-300">
-                                        {new Date(task.deadline).toLocaleString("id-ID", {
-                                            dateStyle: "medium",
-                                            timeStyle: "short",
-                                        })}
+                                        {formatSafeDate(task.deadline)}
                                     </td>
                                     <td className="py-4 px-5">
                                         <div className="flex flex-col gap-1 items-start">

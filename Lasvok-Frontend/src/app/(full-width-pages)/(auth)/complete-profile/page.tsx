@@ -199,7 +199,8 @@ export default function CompleteProfilePage() {
             const normalizedUser = normalizeUser(apiUser);
             localStorage.setItem("token", token);
             localStorage.setItem("user_data", JSON.stringify(normalizedUser));
-            document.cookie = `token=${token}; path=/; max-age=604800; SameSite=Lax; Secure`;
+            const isSecure = typeof window !== "undefined" && window.location.protocol === "https:";
+            document.cookie = `token=${token}; path=/; max-age=604800; SameSite=Lax${isSecure ? "; Secure" : ""}`;
             useAuthStore.setState({ user: normalizedUser, accessToken: token, isAuthenticated: true });
             setStatusMessage("Profil lengkap! Selamat datang di Laskar Vokasi.");
             setTimeout(() => { router.push("/dashboard/mahasiswa"); }, 1000);

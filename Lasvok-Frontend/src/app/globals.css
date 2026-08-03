@@ -851,3 +851,36 @@ span.flatpickr-weekday,
   opacity: 0.8;
   cursor: grabbing;
 }
+
+/* ==========================================
+   iOS (Safari / WebKit) Compatibility Fixes
+   ========================================== */
+
+/* 1. Font Smoothing for iOS WebKit */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 2. Mencegah Auto-Zoom Paksa iOS Safari pada Form Input (< 16px font size) */
+@supports (-webkit-touch-callout: none) {
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="url"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* 3. Menghapus tap highlight bawaan iOS Safari */
+input,
+textarea,
+select,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+

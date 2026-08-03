@@ -18,14 +18,18 @@ func CORSMiddleware() gin.HandlerFunc {
 		// Build the whitelist from config on each request (supports hot reload if needed)
 		allowedOrigins := strings.Split(config.AppConfig.AllowedOrigins, ",")
 		isAllowed := false
-		for _, allowed := range allowedOrigins {
-			if strings.TrimSpace(allowed) == origin {
-				isAllowed = true
-				break
+		if config.AppConfig.Env == "development" {
+			isAllowed = true
+		} else {
+			for _, allowed := range allowedOrigins {
+				if strings.TrimSpace(allowed) == origin || strings.TrimSpace(allowed) == "*" {
+					isAllowed = true
+					break
+				}
 			}
 		}
 
-		if isAllowed {
+		if isAllowed && origin != "" {
 			c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
 			c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
 		}

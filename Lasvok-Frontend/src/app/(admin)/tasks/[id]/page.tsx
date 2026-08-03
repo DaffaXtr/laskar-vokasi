@@ -7,6 +7,7 @@ import Link from "next/link";
 import React from "react";
 import TaskUploadDropzone from "@/components/form/TaskUploadDropzone";
 import { getStatusBadgeClass, getStatusLabel } from "@/lib/statusBadge";
+import { formatSafeDate } from "@/lib/dateUtils";
 
 export default function TaskDetailPage() {
     const { id } = useParams() as { id: string };
@@ -101,10 +102,7 @@ export default function TaskDetailPage() {
                                     Tenggat Waktu
                                 </span>
                                 <span className="text-warning-600 dark:text-warning-400 font-semibold mt-0.5 block">
-                                    {new Date(activeTask.deadline).toLocaleString("id-ID", {
-                                        dateStyle: "medium",
-                                        timeStyle: "short",
-                                    })}
+                                    {formatSafeDate(activeTask.deadline)}
                                 </span>
                             </div>
                             <div className="hidden sm:block h-6 w-px bg-gray-200 dark:bg-gray-700" />

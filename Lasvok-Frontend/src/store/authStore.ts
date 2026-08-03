@@ -23,13 +23,17 @@ interface AuthState {
 // Helper untuk mengatur cookie di sisi client agar terbaca oleh Next.js Middleware
 const setClientCookie = (name: string, value: string, maxAgeInSeconds = 7 * 24 * 60 * 60) => {
   if (typeof window !== "undefined") {
-    document.cookie = `${name}=${value}; path=/; max-age=${maxAgeInSeconds}; SameSite=Lax; Secure`;
+    const isSecure = window.location.protocol === "https:";
+    const secureFlag = isSecure ? "; Secure" : "";
+    document.cookie = `${name}=${value}; path=/; max-age=${maxAgeInSeconds}; SameSite=Lax${secureFlag}`;
   }
 };
 
 const removeClientCookie = (name: string) => {
   if (typeof window !== "undefined") {
-    document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT; SameSite=Lax; Secure`;
+    const isSecure = window.location.protocol === "https:";
+    const secureFlag = isSecure ? "; Secure" : "";
+    document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT; SameSite=Lax${secureFlag}`;
   }
 };
 

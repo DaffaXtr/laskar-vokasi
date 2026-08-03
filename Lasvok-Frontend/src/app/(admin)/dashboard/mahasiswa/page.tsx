@@ -7,6 +7,7 @@ import StudentMetrics from "@/components/dashboard/mahasiswa/StudentMetrics";
 import AnnouncementList from "@/components/dashboard/mahasiswa/AnnouncementList";
 import { getTasks, getAnnouncements } from "@/lib/api/services";
 import type { Task, Announcement } from "@/lib/api/types";
+import { formatSafeDate } from "@/lib/dateUtils";
 
 export default function StudentDashboardPage() {
     const { user } = useAuthStore();
@@ -47,7 +48,7 @@ export default function StudentDashboardPage() {
         id: a.id,
         title: a.title,
         content: a.content,
-        date: new Date(a.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }),
+        date: formatSafeDate(a.created_at, { day: "numeric", month: "long", year: "numeric" }),
         className: idx % 2 === 0
             ? "border-brand-100 bg-brand-50 dark:border-brand-500/20 dark:bg-brand-500/10"
             : "border-warning-100 bg-warning-50 dark:border-warning-500/20 dark:bg-warning-500/10",

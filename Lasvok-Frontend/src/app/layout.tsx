@@ -1,6 +1,6 @@
 import { Outfit, League_Spartan, Cinzel } from "next/font/google";
 import localFont from "next/font/local";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { SidebarProvider } from "@/context/SidebarContext";
@@ -42,14 +42,77 @@ const tropikaExtras = localFont({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
-  title: "Laskar Vokasi - Sistem Manajemen PKKMB Fakultas Vokasi",
+  metadataBase: new URL("https://lasvok.id"),
+  title: {
+    default: "Laskar Vokasi - Platform Resmi PKKMB Fakultas Vokasi UNAIR",
+    template: "%s | Laskar Vokasi UNAIR",
+  },
   description:
-    "Platform resmi pengelolaan, penugasan, dan pengumuman untuk mahasiswa baru Laskar Vokasi.",
+    "Platform resmi pengelolaan ospek, penugasan, pengumuman, dan sistem informasi mahasiswa baru Laskar Vokasi Fakultas Vokasi Universitas Airlangga.",
+  keywords: [
+    "Laskar Vokasi",
+    "Laskar Vokasi UNAIR",
+    "PKKMB Vokasi UNAIR",
+    "Fakultas Vokasi UNAIR",
+    "Lasvok",
+    "Lasvok UNAIR",
+    "SIMO Lasvok",
+    "Universitas Airlangga",
+    "Ospek Vokasi UNAIR",
+  ],
+  authors: [{ name: "Laskar Vokasi UNAIR" }],
+  creator: "Tim Siber Laskar Vokasi",
+  publisher: "Fakultas Vokasi Universitas Airlangga",
+  formatDetection: {
+    telephone: false,
+  },
   icons: {
     icon: "/images/logo-emblem.png",
     shortcut: "/images/logo-emblem.png",
     apple: "/images/logo-emblem.png",
+  },
+  openGraph: {
+    title: "Laskar Vokasi - Platform Resmi PKKMB Fakultas Vokasi UNAIR",
+    description:
+      "Platform resmi pengelolaan ospek, penugasan, pengumuman, dan sistem informasi mahasiswa baru Laskar Vokasi Fakultas Vokasi Universitas Airlangga.",
+    url: "https://lasvok.id",
+    siteName: "Laskar Vokasi UNAIR",
+    images: [
+      {
+        url: "/images/logo-emblem.png",
+        width: 800,
+        height: 800,
+        alt: "Logo Emblem Laskar Vokasi UNAIR",
+      },
+    ],
+    locale: "id_ID",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Laskar Vokasi - Platform Resmi PKKMB Fakultas Vokasi UNAIR",
+    description:
+      "Platform resmi pengelolaan ospek, penugasan, dan pengumuman Laskar Vokasi Universitas Airlangga.",
+    images: ["/images/logo-emblem.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 };
 

@@ -93,7 +93,7 @@ export default function LoadingScreen() {
         <img
           src="/assets/Frame 2.gif"
           alt="Loading Animation"
-          className="w-full h-auto max-h-[240px] sm:max-h-[300px] object-contain drop-shadow-[0_10px_25px_rgba(0,0,0,0.8)]"
+          className="w-full h-auto max-h-[240px] sm:max-h-[300px] object-contain mix-blend-screen"
           loading="eager"
         />
       </div>

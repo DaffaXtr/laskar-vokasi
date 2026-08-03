@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { formatSafeDate } from "@/lib/dateUtils";
 
 interface TaskItem {
     id: string;
@@ -41,10 +42,7 @@ export default function TaskManagementTable({
                                     {task.description}
                                 </td>
                                 <td className="py-4 px-5 font-medium text-warning-600 dark:text-warning-400">
-                                    {new Date(task.deadline).toLocaleString("id-ID", {
-                                        dateStyle: "medium",
-                                        timeStyle: "short",
-                                    })}
+                                    {formatSafeDate(task.deadline)}
                                 </td>
                                 <td className="py-4 px-5">
                                     <div className="flex items-center justify-center gap-2">

@@ -236,14 +236,14 @@ export default function VolunteerMarqueeSection() {
       </div>
 
       {/* Marquee Outer Container with Edge Masking Fade */}
-      <div className="lasvok-marquee relative z-10 w-full overflow-hidden py-12 mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-        {/* Infinite Scrolling Track.
-            Track = TEPAT dua salinan identik, masing-masing memakai gap dan
-            padding-kanan yang sama besar. Dengan begitu translate -50% jatuh
-            persis di batas salinan pertama sehingga loop-nya mulus. Versi lama
-            memakai satu flex berisi 4 salinan: -50% meleset setengah gap dan
-            menghasilkan lompatan tiap putaran, sekaligus memaksa browser
-            merender 76 foto beresolusi penuh sekaligus. */}
+      <div
+        className="lasvok-marquee relative z-10 w-full overflow-hidden py-12"
+        style={{
+          WebkitMaskImage: "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
+          maskImage: "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
+        }}
+      >
+        {/* Infinite Scrolling Track. */}
         <div className="lasvok-marquee-track flex w-max items-center">
           {[0, 1].map((copy) => (
             <div
@@ -265,23 +265,39 @@ export default function VolunteerMarqueeSection() {
 
       {/* Hardware Accelerated Keyframes */}
       <style jsx global>{`
-        @keyframes marqueeScroll {
-          from {
+        @-webkit-keyframes marqueeScroll {
+          0% {
+            -webkit-transform: translate3d(0, 0, 0);
             transform: translate3d(0, 0, 0);
           }
-          to {
+          100% {
+            -webkit-transform: translate3d(-50%, 0, 0);
+            transform: translate3d(-50%, 0, 0);
+          }
+        }
+
+        @keyframes marqueeScroll {
+          0% {
+            -webkit-transform: translate3d(0, 0, 0);
+            transform: translate3d(0, 0, 0);
+          }
+          100% {
+            -webkit-transform: translate3d(-50%, 0, 0);
             transform: translate3d(-50%, 0, 0);
           }
         }
 
         .lasvok-marquee-track {
+          -webkit-animation: marqueeScroll 60s linear infinite;
           animation: marqueeScroll 60s linear infinite;
           will-change: transform;
+          -webkit-backface-visibility: hidden;
           backface-visibility: hidden;
         }
 
         @media (prefers-reduced-motion: reduce) {
           .lasvok-marquee-track {
+            -webkit-animation: none;
             animation: none;
           }
         }

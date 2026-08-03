@@ -82,7 +82,7 @@ export default function AdminTasksPage() {
                 {!isFormOpen && (
                     <button
                         onClick={() => { setEditingTask(null); setIsFormOpen(true); }}
-                        className="py-2.5 px-5 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-semibold rounded-xl shadow-theme-xs transition whitespace-nowrap shrink-0"
+                        className="py-2.5 px-5 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-semibold rounded-xl shadow-theme-xs transition whitespace-nowrap shrink-0 cursor-pointer"
                     >
                         Buat Tugas Baru
                     </button>

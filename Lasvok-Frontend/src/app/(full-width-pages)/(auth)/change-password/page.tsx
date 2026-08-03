@@ -76,7 +76,8 @@ export default function ResetPasswordPage() {
             const normalizedUser = normalizeUser(apiUser);
             localStorage.setItem("token", token);
             localStorage.setItem("user_data", JSON.stringify(normalizedUser));
-            document.cookie = `token=${token}; path=/; max-age=604800; SameSite=Lax; Secure`;
+            const isSecure = typeof window !== "undefined" && window.location.protocol === "https:";
+            document.cookie = `token=${token}; path=/; max-age=604800; SameSite=Lax${isSecure ? "; Secure" : ""}`;
             useAuthStore.setState({ user: normalizedUser, accessToken: token, isAuthenticated: true });
             setStatusMessage("Sandi berhasil diperbarui! Mengalihkan ke onboarding profil...");
             setTimeout(() => { router.push("/complete-profile"); }, 1000);

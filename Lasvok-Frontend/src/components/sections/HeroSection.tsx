@@ -178,16 +178,16 @@ export default function HeroSection() {
               >
                 <path
                   d="M 18,2 L 172,2 L 188,27 L 172,52 L 18,52 L 2,27 Z"
-                  fill="rgba(212, 155, 39, 0.2)"
-                  stroke="#D49B27"
-                  strokeWidth="2"
-                  className="transition-colors duration-300 group-hover:fill-[rgba(212,155,39,0.35)]"
+                  fill="#D49B27"
+                  stroke="#4A1212"
+                  strokeWidth="2.5"
+                  className="transition-colors duration-300 group-hover:fill-[#E0B15B]"
                 />
                 <text
                   x="95"
                   y="32"
                   textAnchor="middle"
-                  className="font-spartan font-bold text-xs sm:text-sm fill-[#D49B27] group-hover:fill-[#E3A929] uppercase tracking-widest transition-colors select-none"
+                  className="font-spartan font-extrabold text-xs sm:text-sm fill-[#4A1212] group-hover:fill-[#2B0A0A] uppercase tracking-widest transition-colors select-none"
                 >
                   GUIDEBOOK
                 </text>

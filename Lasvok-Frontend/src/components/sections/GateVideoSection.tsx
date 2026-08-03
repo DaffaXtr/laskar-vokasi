@@ -152,15 +152,37 @@ export default function GateVideoSection() {
           end: "bottom 40%",
           onEnter: () => {
             if (videoRef.current) {
-              videoRef.current.muted = false;
-              videoRef.current.play().catch(() => { });
+              const playPromise = videoRef.current.play();
+              if (playPromise !== undefined) {
+                playPromise
+                  .then(() => {
+                    if (videoRef.current) videoRef.current.muted = false;
+                  })
+                  .catch(() => {
+                    if (videoRef.current) {
+                      videoRef.current.muted = true;
+                      videoRef.current.play().catch(() => {});
+                    }
+                  });
+              }
             }
             setIsBgmDucked(true);
           },
           onEnterBack: () => {
             if (videoRef.current) {
-              videoRef.current.muted = false;
-              videoRef.current.play().catch(() => { });
+              const playPromise = videoRef.current.play();
+              if (playPromise !== undefined) {
+                playPromise
+                  .then(() => {
+                    if (videoRef.current) videoRef.current.muted = false;
+                  })
+                  .catch(() => {
+                    if (videoRef.current) {
+                      videoRef.current.muted = true;
+                      videoRef.current.play().catch(() => {});
+                    }
+                  });
+              }
             }
             setIsBgmDucked(true);
           },

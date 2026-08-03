@@ -19,8 +19,18 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
     const { user } = useAuthStore();
     const [step, setStep] = useState<'LOOP' | 'OPENING' | 'FINISHED'>('LOOP');
     const [showText, setShowText] = useState(false);
+    const [isIOS, setIsIOS] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
     const { playClick, playOpening, playLoopBox, stopLoopBox } = useAudio();
+
+    // Deteksi jika berjalan di iOS / iPadOS Safari (karena AVPlayer iOS memblokir mix-blend-mode pada tag video)
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const ua = window.navigator.userAgent;
+            const isApple = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            setIsIOS(isApple);
+        }
+    }, []);
 
     // Manage loop box audio loop based on the step state
     useEffect(() => {
@@ -33,6 +43,23 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
             stopLoopBox();
         };
     }, [step, playLoopBox, stopLoopBox]);
+
+    // Timer fallback khusus untuk GIF di iOS Safari
+    useEffect(() => {
+        if (isIOS && step === 'OPENING') {
+            const textTimer = setTimeout(() => {
+                setShowText(true);
+            }, 1400);
+            const finishTimer = setTimeout(() => {
+                setStep('FINISHED');
+                setShowText(true);
+            }, 2600);
+            return () => {
+                clearTimeout(textTimer);
+                clearTimeout(finishTimer);
+            };
+        }
+    }, [isIOS, step]);
 
     // Ambil data kelompok dari Skenario A (Auth Store) / Fallback mock untuk testing
     const groupName = user?.group?.name || mockGroupName || "KELOMPOK ARCHIMEDES";
@@ -92,10 +119,10 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
         }
       `}</style>
 
-            {/* Pembungkus Video Fullscreen seutuhnya */}
+            {/* Pembungkus Video/GIF Fullscreen seutuhnya */}
             <div className="relative w-full h-full flex items-center justify-center pointer-events-none">
 
-                {/* STEP 1: Loop Box (WebM peti loop transparan secara native + object-contain untuk Handphone/Tablet agar pas, lg:object-cover untuk fullscreen di Web Laptop/Desktop) */}
+                {/* STEP 1: Loop Box (Di iOS menggunakan GIF + mix-blend-screen; Di Desktop menggunakan MP4/WebM) */}
                 {step === 'LOOP' && (
                     <div
                         className="absolute inset-0 flex items-center justify-center cursor-pointer pointer-events-auto"
@@ -104,20 +131,30 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                             handleOpenClick();
                         }}
                     >
-                        <video
-                            src="/animation/loop_box.webm"
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            className="w-full h-full object-contain lg:object-cover"
-                            style={{ backgroundColor: "transparent" }}
-                        />
+                        {isIOS ? (
+                            <img
+                                src="/animation/loop_box.gif"
+                                alt="Loop Box"
+                                className="w-full h-full object-contain max-w-[500px] mix-blend-screen"
+                                style={{ mixBlendMode: "screen", backgroundColor: "transparent" }}
+                            />
+                        ) : (
+                            <video
+                                autoPlay
+                                loop
+                                muted
+                                playsInline
+                                className="w-full h-full object-contain lg:object-cover mix-blend-screen"
+                                style={{ backgroundColor: "transparent", mixBlendMode: "screen" }}
+                            >
+                                <source src="/animation/loop_box.mp4" type="video/mp4" />
+                                <source src="/animation/loop_box.webm" type="video/webm" />
+                            </video>
+                        )}
                     </div>
                 )}
 
-                {/* STEP 2 & 3: Opening Animation (WebM transisi transparan & buka parchment) */}
-                {/* Menggunakan object-contain di HP/Tablet agar grafis tidak terpotong tepi layarnya, lg:object-cover di Web Desktop */}
+                {/* STEP 2 & 3: Opening Animation (Di iOS menggunakan GIF + mix-blend-screen) */}
                 {(step === 'OPENING' || step === 'FINISHED') && (
                     <div
                         className={`absolute inset-0 flex items-center justify-center ${step === 'FINISHED' ? 'pointer-events-none' : 'pointer-events-auto'
@@ -126,17 +163,28 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                             e.stopPropagation();
                         }}
                     >
-                        <video
-                            ref={videoRef}
-                            src="/animation/opening.webm"
-                            autoPlay
-                            muted
-                            playsInline
-                            onTimeUpdate={handleTimeUpdate}
-                            onEnded={handleVideoEnded}
-                            className="w-full h-full object-contain lg:object-cover"
-                            style={{ backgroundColor: "transparent" }}
-                        />
+                        {isIOS ? (
+                            <img
+                                src={step === 'FINISHED' ? "/animation/reveal_paper.png" : "/animation/opening.gif"}
+                                alt="Opening Animation"
+                                className="w-full h-full object-contain max-w-[520px] mix-blend-screen"
+                                style={{ mixBlendMode: "screen", backgroundColor: "transparent" }}
+                            />
+                        ) : (
+                            <video
+                                ref={videoRef}
+                                autoPlay
+                                muted
+                                playsInline
+                                onTimeUpdate={handleTimeUpdate}
+                                onEnded={handleVideoEnded}
+                                className="w-full h-full object-contain lg:object-cover mix-blend-screen"
+                                style={{ backgroundColor: "transparent", mixBlendMode: "screen" }}
+                            >
+                                <source src="/animation/opening.mp4" type="video/mp4" />
+                                <source src="/animation/opening.webm" type="video/webm" />
+                            </video>
+                        )}
                     </div>
                 )}
 
