@@ -50,7 +50,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://lasvok.id"),
+  metadataBase: new URL("https://laskarvokasi.com"),
   title: {
     default: "Laskar Vokasi - Platform Resmi PKKMB Fakultas Vokasi UNAIR",
     template: "%s | Laskar Vokasi UNAIR",
@@ -64,6 +64,7 @@ export const metadata: Metadata = {
     "Fakultas Vokasi UNAIR",
     "Lasvok",
     "Lasvok UNAIR",
+    "laskarvokasi.com",
     "SIMO Lasvok",
     "Universitas Airlangga",
     "Ospek Vokasi UNAIR",
@@ -83,7 +84,7 @@ export const metadata: Metadata = {
     title: "Laskar Vokasi - Platform Resmi PKKMB Fakultas Vokasi UNAIR",
     description:
       "Platform resmi pengelolaan ospek, penugasan, pengumuman, dan sistem informasi mahasiswa baru Laskar Vokasi Fakultas Vokasi Universitas Airlangga.",
-    url: "https://lasvok.id",
+    url: "https://laskarvokasi.com",
     siteName: "Laskar Vokasi UNAIR",
     images: [
       {
