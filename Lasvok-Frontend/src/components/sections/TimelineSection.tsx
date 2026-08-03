@@ -90,8 +90,8 @@ const BEM_BLM_ROOMS: BemBlmRoomItem[] = [
   { room: "A-302", group: "Kelompok 5: Mappi Berapi, Kelompok 6: Teriak Biak" },
   { room: "A-303", group: "Kelompok 7: Fakfak Beranjak" },
   { room: "A-207", group: "Kelompok 8: Menyongsong Sorong" },
-  { room: "A-208", group: "Kelompok 9: Bersinar Tanimbar" },
-  { room: "A-AULA", group: "Kelompok 10: Senja Mimika, Kelompok 11: Lentera Lembata, Kelompok 12: Sorai Waisai" },
+  { room: "A-AULA", group: "Kelompok 9: Bersinar Tanimbar, Kelompok 10: Senja Mimika, Kelompok 11: Lentera Lembata" },
+  { room: "A-208", group: "Kelompok 12: Sorai Waisai" },
   { room: "C-202", group: "Kelompok 13: Maybrat Hebat" },
   { room: "C-204", group: "Kelompok 14: Harmoni Halmahera" },
   { room: "C-205", group: "Kelompok 15: Terikat Asmat" },
@@ -390,7 +390,7 @@ export default function TimelineSection() {
                         <thead>
                           <tr className="border-b border-white/10 bg-neutral-900 text-xs font-cinzel tracking-wider text-[#D49B27] uppercase">
                             <th className="py-3 px-4 w-12 text-center">No</th>
-                            <th className="py-3 px-4">Ruang / Gedung</th>
+                            <th className="py-3 px-4">Gedung / Ruang</th>
                             <th className="py-3 px-4">Program Studi</th>
                           </tr>
                         </thead>
@@ -436,7 +436,7 @@ export default function TimelineSection() {
                       <table className="w-full text-left border-collapse">
                         <thead>
                           <tr className="border-b border-white/10 bg-neutral-900 text-xs font-cinzel tracking-wider text-[#D49B27] uppercase">
-                            <th className="py-3 px-4 w-40">Ruang / Gedung</th>
+                            <th className="py-3 px-4 w-40">Gedung / Ruang</th>
                             <th className="py-3 px-4">Daftar Kelompok</th>
                           </tr>
                         </thead>
