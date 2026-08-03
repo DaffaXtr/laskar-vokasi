@@ -19,7 +19,8 @@ type User struct {
 	ProgramStudiID    *uint          `gorm:"index" json:"program_studi_id,omitempty"`
 	ProgramStudi      *ProgramStudi  `gorm:"foreignKey:ProgramStudiID" json:"program_studi,omitempty"`
 	WhatsApp          string         `gorm:"size:20" json:"whatsapp"`
-	PhotoURL          string         `gorm:"size:512" json:"photo_url"`
+	PhotoURL          string         `gorm:"type:text" json:"photo_url"`
+
 	IsFirstLogin      bool           `gorm:"default:true;not null" json:"is_first_login"`
 	IsProfileComplete bool           `gorm:"default:false;not null" json:"is_profile_complete"`
 	CreatedAt         time.Time      `json:"created_at"`

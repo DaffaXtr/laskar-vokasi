@@ -63,11 +63,14 @@ export default function SettingsPage() {
         setStatusText("Menyimpan pengaturan...");
         setIsSuccess(true);
         try {
-            let actualPhotoUrl = user?.photo_url || "";
+            let actualPhotoUrl = photoPreview || user?.photo_url || "";
             if (photoFile) {
-                // If a real S3 pre-signed URL was configured we would call it, 
-                // but currently /complete-profile uses fallback URLs. We match that here.
-                actualPhotoUrl = photoPreview || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150";
+                actualPhotoUrl = await new Promise<string>((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result as string);
+                    reader.onerror = (error) => reject(error);
+                    reader.readAsDataURL(photoFile);
+                });
             }
 
             const updatedUser = await updateProfile({
@@ -75,6 +78,7 @@ export default function SettingsPage() {
                 whatsapp,
                 photo_url: actualPhotoUrl
             });
+
 
             // Synchronize with Zustand state store and local storage
             const normalized = normalizeUser(updatedUser);

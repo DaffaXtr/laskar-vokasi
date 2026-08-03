@@ -91,10 +91,13 @@ func (h *UserHandler) CompleteProfile(c *gin.Context) {
 			"group":               user.Group,
 			"program_studi_id":    user.ProgramStudiID,
 			"program_studi":       user.ProgramStudi,
+			"whatsapp":            user.WhatsApp,
+			"photo_url":           user.PhotoURL,
 			"is_first_login":      user.IsFirstLogin,
 			"is_profile_complete": user.IsProfileComplete,
 		},
 	})
+
 }
 
 // UpdateProfileRequest defines payload for user-self update profile settings
@@ -161,9 +164,10 @@ func (h *UserHandler) UpdateProfile(c *gin.Context) {
 			"role":                user.Role.Name,
 			"is_first_login":      user.IsFirstLogin,
 			"is_profile_complete": user.IsProfileComplete,
-			"whats_app":           user.WhatsApp,
+			"whatsapp":            user.WhatsApp,
 			"photo_url":           user.PhotoURL,
 		},
+
 	})
 }
 
@@ -303,12 +307,20 @@ func (h *UserHandler) GetUsers(c *gin.Context) {
 	var users []models.User
 	query := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi")
 
-	// Filter by Role ID
+	// Filter by Role ID or Role Name (supports both numeric ID and role name matching)
 	if roleIDStr := c.Query("role_id"); roleIDStr != "" {
 		if roleID, err := strconv.Atoi(roleIDStr); err == nil {
-			query = query.Where("role_id = ?", roleID)
+			var roleNames = map[int]string{1: "Admin", 2: "Siber", 3: "PK", 4: "Mahasiswa"}
+			if name, ok := roleNames[roleID]; ok {
+				query = query.Where("users.role_id = ? OR users.role_id IN (SELECT id FROM roles WHERE LOWER(name) = LOWER(?))", roleID, name)
+			} else {
+				query = query.Where("users.role_id = ?", roleID)
+			}
+		} else {
+			query = query.Where("users.role_id IN (SELECT id FROM roles WHERE LOWER(name) = LOWER(?))", roleIDStr)
 		}
 	}
+
 
 	// Filter by Search Keyword (NIM or Name)
 	if search := c.Query("search"); search != "" {

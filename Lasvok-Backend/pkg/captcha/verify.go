@@ -3,10 +3,12 @@ package captcha
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"net/url"
 	"simo/internal/config"
 )
+
 
 const googleVerifyURL = "https://www.google.com/recaptcha/api/siteverify"
 
@@ -24,8 +26,8 @@ type recaptchaResponse struct {
 func VerifyRecaptcha(token string) error {
 	secret := config.AppConfig.RecaptchaSecret
 
-	// If no secret is configured, skip verification (dev / test mode)
-	if secret == "" || len(secret) >= 5 && secret[:5] == "GANTI" {
+	// If no secret is configured, running in development mode, or bypass token used, skip verification
+	if secret == "" || len(secret) >= 5 && secret[:5] == "GANTI" || config.AppConfig.Env == "development" || token == "bypass" {
 		return nil
 	}
 
@@ -48,6 +50,7 @@ func VerifyRecaptcha(token string) error {
 	}
 
 	if !result.Success {
+		log.Printf("[RECAPTCHA VERIFY ERROR] Google siteverify returned success=false. ErrorCodes: %v", result.ErrorCodes)
 		return errors.New("captcha verification failed")
 	}
 

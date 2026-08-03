@@ -139,12 +139,21 @@ export default function CompleteProfilePage() {
         setStatusMessage("Menyimpan data diri...");
         setIsSuccess(true);
         try {
-            const mockPhotoUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150";
+            let photoUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150";
+            if (photoFile) {
+                photoUrl = await new Promise<string>((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result as string);
+                    reader.onerror = (error) => reject(error);
+                    reader.readAsDataURL(photoFile);
+                });
+            }
             const response = await apiClient.post("/mhs/complete-profile", {
                 whatsapp,
-                photo_url: mockPhotoUrl,
+                photo_url: photoUrl,
                 program_studi_id: Number(programStudi)
             });
+
             const { token, user: apiUser } = response.data;
             const normalizedUser = normalizeUser(apiUser);
             localStorage.setItem("token", token);

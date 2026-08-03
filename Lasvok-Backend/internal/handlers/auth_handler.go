@@ -121,10 +121,13 @@ func (h *AuthHandler) Login(c *gin.Context) {
 			"group":               groupResponse,
 			"program_studi_id":    user.ProgramStudiID,
 			"program_studi":       user.ProgramStudi,
+			"whatsapp":            user.WhatsApp,
+			"photo_url":           user.PhotoURL,
 			"is_first_login":      user.IsFirstLogin,
 			"is_profile_complete": user.IsProfileComplete,
 		},
 	})
+
 }
 
 // RefreshTokenRequest defines the payload for token rotation
