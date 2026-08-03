@@ -163,33 +163,36 @@ export default function HeroSection() {
               </svg>
             </Link>
 
-            {/* Secondary Disabled Button: GUIDEBOOK */}
-            <div
-              className="relative inline-flex items-center justify-center cursor-not-allowed opacity-65 transition-opacity"
-              title="Guidebook Belum Tersedia"
+            {/* Secondary Action Button: GUIDEBOOK */}
+            <a
+              href="https://drive.google.com/file/d/1DpMsLUFTYDdPb0ciimZaIPg8k68l42P_/view?usp=drivesdk"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative inline-flex items-center justify-center group cursor-pointer"
             >
               <svg
                 width="190"
                 height="54"
                 viewBox="0 0 190 54"
-                className="w-44 sm:w-52 lg:w-56 h-12 sm:h-14 lg:h-15 drop-shadow-md"
+                className="w-44 sm:w-52 lg:w-56 h-12 sm:h-14 lg:h-15 drop-shadow-xl transition-transform duration-300 group-hover:scale-105"
               >
                 <path
                   d="M 18,2 L 172,2 L 188,27 L 172,52 L 18,52 L 2,27 Z"
-                  fill="#262626"
-                  stroke="#737373"
+                  fill="rgba(212, 155, 39, 0.2)"
+                  stroke="#D49B27"
                   strokeWidth="2"
+                  className="transition-colors duration-300 group-hover:fill-[rgba(212,155,39,0.35)]"
                 />
                 <text
                   x="95"
                   y="32"
                   textAnchor="middle"
-                  className="font-spartan font-bold text-xs sm:text-sm fill-gray-400 uppercase tracking-widest select-none"
+                  className="font-spartan font-bold text-xs sm:text-sm fill-[#D49B27] group-hover:fill-[#E3A929] uppercase tracking-widest transition-colors select-none"
                 >
                   GUIDEBOOK
                 </text>
               </svg>
-            </div>
+            </a>
           </div>
         </div>
       </div>
