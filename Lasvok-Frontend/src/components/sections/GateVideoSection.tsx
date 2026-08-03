@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { runSafeAnimation } from "@/animations/helper";
+import { useAudio } from "@/context/AudioContext";
 
 // Posisi lubang arch di dalam Gate Video.png (diukur dari asetnya):
 // x 39%-65,5% dan y 33%-80%. Kotak kabut penutup dibuat sedikit lebih besar
@@ -26,6 +27,8 @@ export default function GateVideoSection() {
   const rocksRef = useRef<HTMLImageElement | null>(null);
   const fogWrapRef = useRef<HTMLDivElement | null>(null);
   const fogVeilRef = useRef<HTMLDivElement | null>(null);
+
+  const { setIsBgmDucked } = useAudio();
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -140,6 +143,39 @@ export default function GateVideoSection() {
           ease: "sine.inOut",
           yoyo: true,
           repeat: -1,
+        });
+
+        // Trigger to unmute teaser and duck BGM on viewport scroll
+        ScrollTrigger.create({
+          trigger: section,
+          start: "top 60%",
+          end: "bottom 40%",
+          onEnter: () => {
+            if (videoRef.current) {
+              videoRef.current.muted = false;
+              videoRef.current.play().catch(() => { });
+            }
+            setIsBgmDucked(true);
+          },
+          onEnterBack: () => {
+            if (videoRef.current) {
+              videoRef.current.muted = false;
+              videoRef.current.play().catch(() => { });
+            }
+            setIsBgmDucked(true);
+          },
+          onLeave: () => {
+            if (videoRef.current) {
+              videoRef.current.muted = true;
+            }
+            setIsBgmDucked(false);
+          },
+          onLeaveBack: () => {
+            if (videoRef.current) {
+              videoRef.current.muted = true;
+            }
+            setIsBgmDucked(false);
+          },
         });
       });
     }, section);

@@ -5,6 +5,8 @@ interface UiState {
   theme: "light" | "dark";
   isReducedMotion: boolean;
   performanceMode: "low-end" | "high-end";
+  bgmMuted: boolean;
+  sfxMuted: boolean;
 
   // Actions
   toggleSidebar: () => void;
@@ -13,6 +15,10 @@ interface UiState {
   setTheme: (theme: "light" | "dark") => void;
   setReducedMotion: (reduced: boolean) => void;
   setPerformanceMode: (mode: "low-end" | "high-end") => void;
+  toggleBgm: () => void;
+  toggleSfx: () => void;
+  setBgmMuted: (muted: boolean) => void;
+  setSfxMuted: (muted: boolean) => void;
   detectSystemPreferences: () => void;
 }
 
@@ -21,6 +27,8 @@ export const useUiStore = create<UiState>((set) => ({
   theme: "light", // default theme
   isReducedMotion: false,
   performanceMode: "high-end",
+  bgmMuted: false,
+  sfxMuted: false,
 
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
 
@@ -54,8 +62,52 @@ export const useUiStore = create<UiState>((set) => ({
 
   setPerformanceMode: (mode) => set({ performanceMode: mode }),
 
+  toggleBgm: () =>
+    set((state) => {
+      const nextMuted = !state.bgmMuted;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("bgmMuted", String(nextMuted));
+      }
+      return { bgmMuted: nextMuted };
+    }),
+
+  toggleSfx: () =>
+    set((state) => {
+      const nextMuted = !state.sfxMuted;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("sfxMuted", String(nextMuted));
+      }
+      return { sfxMuted: nextMuted };
+    }),
+
+  setBgmMuted: (muted) =>
+    set(() => {
+      if (typeof window !== "undefined") {
+        localStorage.setItem("bgmMuted", String(muted));
+      }
+      return { bgmMuted: muted };
+    }),
+
+  setSfxMuted: (muted) =>
+    set(() => {
+      if (typeof window !== "undefined") {
+        localStorage.setItem("sfxMuted", String(muted));
+      }
+      return { sfxMuted: muted };
+    }),
+
   detectSystemPreferences: () => {
     if (typeof window === "undefined") return;
+
+    // Load saved BGM/SFX preferences
+    const storedBgmMuted = localStorage.getItem("bgmMuted");
+    if (storedBgmMuted !== null) {
+      set({ bgmMuted: storedBgmMuted === "true" });
+    }
+    const storedSfxMuted = localStorage.getItem("sfxMuted");
+    if (storedSfxMuted !== null) {
+      set({ sfxMuted: storedSfxMuted === "true" });
+    }
 
     // Detect prefers-reduced-motion
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");

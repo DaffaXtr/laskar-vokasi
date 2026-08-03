@@ -1,4 +1,5 @@
 import Navbar from "@/components/layout/Navbar";
+import AudioFloatingToggle from "@/components/layout/AudioFloatingToggle";
 import HeroSection from "@/components/sections/HeroSection";
 import GateVideoSection from "@/components/sections/GateVideoSection";
 import AboutSection from "@/components/sections/AboutSection";
@@ -49,6 +50,9 @@ export default function Home() {
           <FooterSection />
         </div>
       </div>
+
+      {/* Floating Audio Toggle Button */}
+      <AudioFloatingToggle />
     </main>
   );
 }

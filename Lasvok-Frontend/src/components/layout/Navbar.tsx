@@ -47,8 +47,8 @@ export default function Navbar() {
       {/* Floating Pill-shaped Glass Container with Scrolled Dynamic Transition */}
       <nav
         className={`pointer-events-auto max-w-342.5 w-full h-16 sm:h-20 px-5 sm:px-10 rounded-full border transition-all duration-500 flex items-center justify-between shadow-2xl ${isScrolled
-            ? "bg-stone-900 border-[#D49B27] shadow-[#D49B27]/10 backdrop-blur-sm"
-            : "bg-stone-900/30 border-[#D49B27]/20 backdrop-blur-md shadow-lg"
+          ? "bg-stone-900 border-[#D49B27] shadow-[#D49B27]/10 backdrop-blur-sm"
+          : "bg-stone-900/30 border-[#D49B27]/20 backdrop-blur-md shadow-lg"
           }`}
       >
         {/* Left: Brand Logo & Title */}

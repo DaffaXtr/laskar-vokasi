@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useAuthStore } from "@/store/authStore";
+import { useAudio } from "@/context/AudioContext";
 
 // =========================================================================
 // KONFIGURASI TIMING ANIMASI WEB M (SESUAIKAN DI SINI)
@@ -19,6 +20,19 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
     const [step, setStep] = useState<'LOOP' | 'OPENING' | 'FINISHED'>('LOOP');
     const [showText, setShowText] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const { playClick, playOpening, playLoopBox, stopLoopBox } = useAudio();
+
+    // Manage loop box audio loop based on the step state
+    useEffect(() => {
+        if (step === 'LOOP') {
+            playLoopBox();
+        } else {
+            stopLoopBox();
+        }
+        return () => {
+            stopLoopBox();
+        };
+    }, [step, playLoopBox, stopLoopBox]);
 
     // Ambil data kelompok dari Skenario A (Auth Store) / Fallback mock untuk testing
     const groupName = user?.group?.name || mockGroupName || "KELOMPOK ARCHIMEDES";
@@ -37,6 +51,8 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
     };
 
     const handleOpenClick = () => {
+        playClick();
+        playOpening();
         setStep('OPENING');
     };
 
@@ -142,7 +158,7 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                                 {/* B) ADJUST UKURAN TEKS "Selamat Bergabung!": */}
                                 <span className="text-[5px] sm:text-xs font-black tracking-widest uppercase text-brand-900/60 mb-0.5 font-cinzel">
                                     Selamat Bergabung!
-                                </span>
+                                </span> 
 
                                 {/* C) ADJUST UKURAN TEKS "LASKAR VOKASI": */}
                                 <h2 className="text-[6px] sm:text-sm md:text-base font-extrabold tracking-widest font-cinzel mb-1.5 sm:mb-4 text-brand-900 border-b border-amber-950/15 pb-1 w-[80%] mx-auto">
