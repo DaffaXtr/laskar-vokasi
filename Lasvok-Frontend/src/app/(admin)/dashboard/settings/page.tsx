@@ -65,23 +65,69 @@ export default function SettingsPage() {
         try {
             let actualPhotoUrl = photoPreview || user?.photo_url || "";
             if (photoFile) {
-                actualPhotoUrl = await new Promise<string>((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(reader.result as string);
-                    reader.onerror = (error) => reject(error);
-                    reader.readAsDataURL(photoFile);
-                });
+                try {
+                    actualPhotoUrl = await new Promise<string>((resolve, reject) => {
+                        const img = document.createElement("img");
+                        const objectUrl = URL.createObjectURL(photoFile);
+                        img.onload = () => {
+                            let width = img.width;
+                            let height = img.height;
+                            const maxDim = 400;
+                            if (width > height) {
+                                if (width > maxDim) {
+                                    height = Math.round((height * maxDim) / width);
+                                    width = maxDim;
+                                }
+                            } else {
+                                if (height > maxDim) {
+                                    width = Math.round((width * maxDim) / height);
+                                    height = maxDim;
+                                }
+                            }
+                            const canvas = document.createElement("canvas");
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext("2d");
+                            if (ctx) {
+                                ctx.drawImage(img, 0, 0, width, height);
+                                const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+                                URL.revokeObjectURL(objectUrl);
+                                resolve(dataUrl);
+                            } else {
+                                URL.revokeObjectURL(objectUrl);
+                                reject(new Error("Canvas context failed"));
+                            }
+                        };
+                        img.onerror = (err) => {
+                            URL.revokeObjectURL(objectUrl);
+                            reject(err);
+                        };
+                        img.src = objectUrl;
+                    });
+                } catch {
+                    // Fallback to raw FileReader if canvas fails
+                    actualPhotoUrl = await new Promise<string>((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result as string);
+                        reader.onerror = (err) => reject(err);
+                        reader.readAsDataURL(photoFile);
+                    });
+                }
             }
 
-            const updatedUser = await updateProfile({
+            const response = await updateProfile({
                 name,
                 whatsapp,
                 photo_url: actualPhotoUrl
             });
 
+            if (response.token) {
+                localStorage.setItem("token", response.token);
+                document.cookie = `token=${response.token}; path=/; max-age=604800; SameSite=Lax; Secure`;
+            }
 
             // Synchronize with Zustand state store and local storage
-            const normalized = normalizeUser(updatedUser);
+            const normalized = normalizeUser(response.user || response);
             localStorage.setItem("user_data", JSON.stringify(normalized));
             useAuthStore.setState({ user: normalized });
 

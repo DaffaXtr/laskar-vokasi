@@ -141,12 +141,53 @@ export default function CompleteProfilePage() {
         try {
             let photoUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150";
             if (photoFile) {
-                photoUrl = await new Promise<string>((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(reader.result as string);
-                    reader.onerror = (error) => reject(error);
-                    reader.readAsDataURL(photoFile);
-                });
+                try {
+                    photoUrl = await new Promise<string>((resolve, reject) => {
+                        const img = document.createElement("img");
+                        const objectUrl = URL.createObjectURL(photoFile);
+                        img.onload = () => {
+                            let width = img.width;
+                            let height = img.height;
+                            const maxDim = 400;
+                            if (width > height) {
+                                if (width > maxDim) {
+                                    height = Math.round((height * maxDim) / width);
+                                    width = maxDim;
+                                }
+                            } else {
+                                if (height > maxDim) {
+                                    width = Math.round((width * maxDim) / height);
+                                    height = maxDim;
+                                }
+                            }
+                            const canvas = document.createElement("canvas");
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext("2d");
+                            if (ctx) {
+                                ctx.drawImage(img, 0, 0, width, height);
+                                const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+                                URL.revokeObjectURL(objectUrl);
+                                resolve(dataUrl);
+                            } else {
+                                URL.revokeObjectURL(objectUrl);
+                                reject(new Error("Canvas context failed"));
+                            }
+                        };
+                        img.onerror = (err) => {
+                            URL.revokeObjectURL(objectUrl);
+                            reject(err);
+                        };
+                        img.src = objectUrl;
+                    });
+                } catch {
+                    photoUrl = await new Promise<string>((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result as string);
+                        reader.onerror = (error) => reject(error);
+                        reader.readAsDataURL(photoFile);
+                    });
+                }
             }
             const response = await apiClient.post("/mhs/complete-profile", {
                 whatsapp,

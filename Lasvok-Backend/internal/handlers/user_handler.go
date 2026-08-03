@@ -142,7 +142,7 @@ func (h *UserHandler) UpdateProfile(c *gin.Context) {
 
 	// Fetch updated user details to regenerate token
 	var user models.User
-	if err := database.DB.Preload("Role").Preload("Group").First(&user, userID).Error; err != nil {
+	if err := database.DB.Preload("Role").Preload("Group").Preload("ProgramStudi").First(&user, userID).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal mengambil data profil yang diperbarui."})
 		return
 	}
@@ -162,6 +162,10 @@ func (h *UserHandler) UpdateProfile(c *gin.Context) {
 			"nim":                 user.NIM,
 			"name":                user.Name,
 			"role":                user.Role.Name,
+			"group_id":            user.GroupID,
+			"group":               user.Group,
+			"program_studi_id":    user.ProgramStudiID,
+			"program_studi":       user.ProgramStudi,
 			"is_first_login":      user.IsFirstLogin,
 			"is_profile_complete": user.IsProfileComplete,
 			"whatsapp":            user.WhatsApp,

@@ -112,11 +112,17 @@ export interface UpdateProfilePayload {
     photo_url?: string;
 }
 
+export interface UpdateProfileResponse {
+    message: string;
+    token?: string;
+    user: User;
+}
+
 export const updateProfile = async (
     data: UpdateProfilePayload
-): Promise<User> => {
+): Promise<UpdateProfileResponse> => {
     const res = await apiClient.put("/profile", data);
-    return res.data.user;
+    return res.data;
 };
 
 export interface BulkImportResponse {
