@@ -2,7 +2,7 @@
 
 import { useAuthStore, normalizeUser } from "@/store/authStore";
 import React, { useState } from "react";
-import { updateProfile } from "@/lib/api/services";
+import { updateProfile, changePassword } from "@/lib/api/services";
 
 export default function SettingsPage() {
     const { user } = useAuthStore();
@@ -14,6 +14,14 @@ export default function SettingsPage() {
     const [isSuccess, setIsSuccess] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
     const [mounted, setMounted] = useState(false);
+
+    // Ubah Kata Sandi state
+    const [oldPassword, setOldPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [pwdStatusText, setPwdStatusText] = useState<string | null>(null);
+    const [isPwdSuccess, setIsPwdSuccess] = useState(true);
+    const [isPwdLoading, setIsPwdLoading] = useState(false);
 
     React.useEffect(() => {
         setMounted(true);
@@ -142,6 +150,65 @@ export default function SettingsPage() {
         }
     };
 
+    const handlePasswordUpdate = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setPwdStatusText(null);
+
+        if (!oldPassword || !newPassword || !confirmPassword) {
+            setPwdStatusText("Semua kolom kata sandi wajib diisi.");
+            setIsPwdSuccess(false);
+            return;
+        }
+
+        if (newPassword.length < 6) {
+            setPwdStatusText("Kata sandi baru minimal harus 6 karakter.");
+            setIsPwdSuccess(false);
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            setPwdStatusText("Konfirmasi kata sandi baru tidak cocok.");
+            setIsPwdSuccess(false);
+            return;
+        }
+
+        const isBypass = typeof window !== "undefined" && localStorage.getItem("token") === "mock-access-token";
+        if (isBypass) {
+            setIsPwdLoading(true);
+            setPwdStatusText("Bypass mode: memproses perubahan kata sandi...");
+            setIsPwdSuccess(true);
+            setTimeout(() => {
+                setPwdStatusText("Kata sandi berhasil diperbarui (Bypass)!");
+                setIsPwdLoading(false);
+                setOldPassword("");
+                setNewPassword("");
+                setConfirmPassword("");
+                setTimeout(() => setPwdStatusText(null), 3000);
+            }, 1000);
+            return;
+        }
+
+        setIsPwdLoading(true);
+        try {
+            await changePassword({
+                old_password: oldPassword,
+                new_password: newPassword,
+                confirm_password: confirmPassword,
+            });
+            setPwdStatusText("Kata sandi berhasil diperbarui!");
+            setIsPwdSuccess(true);
+            setOldPassword("");
+            setNewPassword("");
+            setConfirmPassword("");
+        } catch (err: any) {
+            setPwdStatusText(err.response?.data?.message || "Gagal memperbarui kata sandi.");
+            setIsPwdSuccess(false);
+        } finally {
+            setIsPwdLoading(false);
+            setTimeout(() => setPwdStatusText(null), 4000);
+        }
+    };
+
     if (!mounted) {
         return <div className="text-brand-500 text-theme-sm animate-pulse py-6">Memuat pengaturan...</div>;
     }
@@ -223,7 +290,7 @@ export default function SettingsPage() {
                                     type="text"
                                     disabled
                                     value={user?.nim || ""}
-                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-800/50 px-3 text-theme-xs text-gray-400 dark:text-gray-505 cursor-not-allowed"
+                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-800/50 px-3 text-theme-xs text-gray-400 dark:text-gray-550 cursor-not-allowed"
                                 />
                             </div>
                             <div className="space-y-1.5">
@@ -242,7 +309,7 @@ export default function SettingsPage() {
                                 type="text"
                                 disabled
                                 value={typeof user?.role === 'object' ? user.role.name : (user?.role || "Mahasiswa")}
-                                className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-800/50 px-3 text-theme-xs text-gray-400 dark:text-gray-550 cursor-not-allowed"
+                                className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-800/50 px-3 text-theme-xs text-gray-400 dark:text-gray-555 cursor-not-allowed"
                             />
                         </div>
                         <div className="flex justify-end pt-2">
@@ -259,6 +326,59 @@ export default function SettingsPage() {
                     {statusText && (
                         <div className={`text-theme-xs p-3 rounded-lg border font-medium ${isSuccess ? "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/20 dark:text-success-400" : "bg-error-50 border-error-200 text-error-700 dark:bg-error-500/10 dark:border-error-500/20 dark:text-error-400"}`}>
                             {statusText}
+                        </div>
+                    )}
+
+                    <hr className="border-gray-200 dark:border-gray-800 my-6" />
+
+                    <h3 className="font-semibold text-theme-xl text-gray-800 dark:text-white/90 border-b border-gray-100 dark:border-gray-800 pb-3">Keamanan Akun</h3>
+                    <form onSubmit={handlePasswordUpdate} className="space-y-4">
+                        <div className="space-y-1.5">
+                            <label className="text-theme-xs font-semibold text-gray-750 dark:text-gray-300 block">Kata Sandi Saat Ini</label>
+                            <input
+                                type="password"
+                                required
+                                value={oldPassword}
+                                onChange={(e) => setOldPassword(e.target.value)}
+                                className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-250 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                            />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="space-y-1.5">
+                                <label className="text-theme-xs font-semibold text-gray-750 dark:text-gray-300 block">Kata Sandi Baru</label>
+                                <input
+                                    type="password"
+                                    required
+                                    value={newPassword}
+                                    onChange={(e) => setNewPassword(e.target.value)}
+                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-250 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-theme-xs font-semibold text-gray-750 dark:text-gray-300 block">Konfirmasi Kata Sandi Baru</label>
+                                <input
+                                    type="password"
+                                    required
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    className="w-full h-10 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-250 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                />
+                            </div>
+                        </div>
+                        <div className="flex justify-end pt-2">
+                            <button
+                                type="submit"
+                                disabled={isPwdLoading}
+                                className="py-2.5 px-6 bg-brand-500 hover:bg-brand-600 disabled:bg-brand-400 text-white text-theme-xs font-semibold rounded-xl shadow-theme-xs transition flex items-center gap-2"
+                            >
+                                {isPwdLoading && <span className="h-3 w-3 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+                                Perbarui Kata Sandi
+                            </button>
+                        </div>
+                    </form>
+                    {pwdStatusText && (
+                        <div className={`text-theme-xs p-3 rounded-lg border font-medium ${isPwdSuccess ? "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/20 dark:text-success-400" : "bg-error-50 border-error-200 text-error-700 dark:bg-error-500/10 dark:border-error-500/20 dark:text-error-400"}`}>
+                            {pwdStatusText}
                         </div>
                     )}
                 </div>

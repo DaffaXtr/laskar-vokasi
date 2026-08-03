@@ -259,14 +259,17 @@ const AppSidebar: React.FC = () => {
           className={`flex items-center py-8 ${showLabel ? "justify-start gap-3 px-2" : "justify-center"
             }`}
         >
-          <Link href="/" className="flex items-center gap-3">
+          <button
+            onClick={() => window.location.reload()}
+            className="flex items-center gap-3 focus:outline-none cursor-pointer"
+          >
             <BrandEmblem className={showLabel ? "h-22 w-18 shrink-0" : "h-9 w-6 shrink-0"} />
             {showLabel && (
-              <span className="font-tropika text-[26px] leading-[1.3] text-white">
+              <span className="font-tropika text-[26px] leading-[1.3] text-white text-left">
                 LASKAR <span className="text-spartan-gold-light">VOKASI</span>
               </span>
             )}
-          </Link>
+          </button>
         </div>
 
         {/* Nav scroll area */}
