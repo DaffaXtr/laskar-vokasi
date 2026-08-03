@@ -5,6 +5,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { SidebarProvider } from "@/context/SidebarContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { AudioProvider } from "@/context/AudioContext";
 import LoadingScreen from "@/components/common/LoadingScreen";
 
 const outfit = Outfit({
@@ -66,7 +67,9 @@ export default function RootLayout({
         <ThemeProvider>
           <LoadingScreen />
           <SidebarProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              <AudioProvider>{children}</AudioProvider>
+            </AuthProvider>
           </SidebarProvider>
         </ThemeProvider>
       </body>
