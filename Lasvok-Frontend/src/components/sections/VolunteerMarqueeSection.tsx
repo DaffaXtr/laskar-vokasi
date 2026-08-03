@@ -14,13 +14,6 @@ interface TeamMember {
 const MEMBERS: TeamMember[] = [
   // SC (Steering Committee)
   {
-    id: 1,
-    name: "Abraham Dwi",
-    role: "Steering Committee",
-    subtext: "FISIO '23",
-    image: "/assets/bpi-bph/abraham.webp",
-  },
-  {
     id: 2,
     name: "M Gunawan Wibisono",
     role: "Steering Committee",
@@ -33,6 +26,13 @@ const MEMBERS: TeamMember[] = [
     role: "Steering Committee",
     subtext: "MH '24",
     image: "/assets/bpi-bph/daffa.webp",
+  },
+  {
+    id: 1,
+    name: "Abraham Dwi",
+    role: "Steering Committee",
+    subtext: "FISIO '23",
+    image: "/assets/bpi-bph/abraham.webp",
   },
   {
     id: 4,
@@ -143,7 +143,7 @@ const MEMBERS: TeamMember[] = [
   },
   {
     id: 19,
-    name: "Sofi Aribi",
+    name: "Sovia Aribi",
     role: "Koordinator Siber",
     subtext: "TI '24",
     image: "/assets/bpi-bph/sofi.webp",

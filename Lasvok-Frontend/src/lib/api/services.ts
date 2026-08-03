@@ -342,3 +342,17 @@ export const updateProgramStudi = async (
 export const deleteProgramStudi = async (id: number): Promise<void> => {
     await apiClient.delete(`/admin/program-studi/${id}`);
 };
+
+// ─── Change Password (Authenticated User) ───────────────────────────
+
+export interface ChangePasswordPayload {
+    old_password: string;
+    new_password: string;
+    confirm_password: string;
+}
+
+export const changePassword = async (
+    data: ChangePasswordPayload
+): Promise<void> => {
+    await apiClient.post("/auth/change-password", data);
+};
