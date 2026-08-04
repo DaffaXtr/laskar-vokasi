@@ -39,7 +39,7 @@ export default function SponsorSection() {
         <ScrollReveal direction="up" delay={250} className="w-full flex justify-center">
           <div className="w-full max-w-4xl flex items-center justify-center">
             <img
-              src="/assets/Sponsor-2.png"
+              src="/assets/sponsor-new.png"
               alt="Official Sponsors Laskar Vokasi 2026"
               className="w-full h-auto max-h-[48vh] sm:max-h-[55vh] object-contain block mx-auto drop-shadow-lg"
             />
