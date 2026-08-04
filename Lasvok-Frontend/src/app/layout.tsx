@@ -77,11 +77,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icon.png", sizes: "512x512", type: "image/png" },
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/images/logo-emblem.png", sizes: "192x192", type: "image/png" },
+      { url: "/images/logo-emblem.png", sizes: "512x512", type: "image/png" },
+      { url: "/icon.png", type: "image/png" },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: "/images/logo-emblem.png",
     apple: [
       { url: "/images/logo-emblem.png", sizes: "180x180", type: "image/png" },
     ],
