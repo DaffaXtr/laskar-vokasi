@@ -176,10 +176,10 @@ export default function Navbar() {
               width="180"
               height="44"
               viewBox="0 0 180 44"
-              className="w-48 h-11 drop-shadow-md"
+              className="w-48 h-11 drop-shadow-md transition-transform duration-300 group-hover:scale-105"
             >
               <path
-                d="M 16,2 L 178,2 L 178,22 L 164,42 L 16,42 L 2,22 Z"
+                d="M 16,2 L 164,2 L 178,22 L 164,42 L 16,42 L 2,22 Z"
                 fill={isScrolled ? "#761D1D" : "none"}
                 stroke="#D49B27"
                 strokeWidth="2"
@@ -189,7 +189,7 @@ export default function Navbar() {
                 x="90"
                 y="26"
                 textAnchor="middle"
-                className="font-spartan font-medium text-sm fill-[#D49B27] uppercase tracking-widest select-none"
+                className="font-spartan font-medium text-sm fill-[#D49B27] group-hover:fill-[#E3A929] uppercase tracking-widest transition-colors select-none"
               >
                 LOGIN
               </text>
