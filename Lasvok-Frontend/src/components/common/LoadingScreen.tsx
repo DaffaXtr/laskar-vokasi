@@ -89,11 +89,18 @@ export default function LoadingScreen() {
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-[420px] h-[280px] sm:h-[420px] bg-red-950/20 rounded-full blur-3xl pointer-events-none" />
 
       {/* Center Animation GIF Graphic */}
-      <div className="relative z-10 flex items-center justify-center mb-5 sm:mb-6 max-w-xs sm:max-w-md w-full">
+      <div className="relative z-10 flex items-center justify-center mb-5 sm:mb-6 max-w-xs sm:max-w-md w-full" style={{ isolation: "isolate" }}>
         <img
           src="/assets/Frame 2.gif"
           alt="Loading Animation"
           className="w-full h-auto max-h-[240px] sm:max-h-[300px] object-contain mix-blend-screen"
+          style={{
+            mixBlendMode: "screen",
+            backgroundColor: "transparent",
+            transform: "translateZ(0)",
+            WebkitTransform: "translateZ(0)",
+            willChange: "transform",
+          }}
           loading="eager"
         />
       </div>

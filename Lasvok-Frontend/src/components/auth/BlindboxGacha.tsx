@@ -92,6 +92,7 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs select-none transition-all duration-500 cursor-pointer"
+            style={{ isolation: "isolate" }}
             onClick={handleOverlayClick}
         >
 
@@ -120,12 +121,13 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
       `}</style>
 
             {/* Pembungkus Video/GIF Fullscreen seutuhnya */}
-            <div className="relative w-full h-full flex items-center justify-center pointer-events-none">
+            <div className="relative w-full h-full flex items-center justify-center pointer-events-none" style={{ isolation: "isolate" }}>
 
                 {/* STEP 1: Loop Box (Di Mobile menggunakan GIF + mix-blend-screen; Di Desktop menggunakan MP4/WebM) */}
                 {step === 'LOOP' && (
                     <div
                         className="absolute inset-0 flex items-center justify-center cursor-pointer pointer-events-auto"
+                        style={{ isolation: "isolate" }}
                         onClick={(e) => {
                             e.stopPropagation();
                             handleOpenClick();
@@ -136,7 +138,13 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                                 src="/animation/loop_box.gif"
                                 alt="Loop Box"
                                 className="w-full h-full object-contain max-w-[500px] mix-blend-screen"
-                                style={{ mixBlendMode: "screen", backgroundColor: "transparent" }}
+                                style={{
+                                    mixBlendMode: "screen",
+                                    backgroundColor: "transparent",
+                                    transform: "translateZ(0)",
+                                    WebkitTransform: "translateZ(0)",
+                                    willChange: "transform",
+                                }}
                             />
                         ) : (
                             <video
@@ -145,7 +153,13 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                                 muted
                                 playsInline
                                 className="w-full h-full object-contain lg:object-cover mix-blend-screen"
-                                style={{ backgroundColor: "transparent", mixBlendMode: "screen" }}
+                                style={{
+                                    backgroundColor: "transparent",
+                                    mixBlendMode: "screen",
+                                    transform: "translateZ(0)",
+                                    WebkitTransform: "translateZ(0)",
+                                    willChange: "transform",
+                                }}
                             >
                                 <source src="/animation/loop_box.mp4" type="video/mp4" />
                                 <source src="/animation/loop_box.webm" type="video/webm" />
@@ -159,6 +173,7 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                     <div
                         className={`absolute inset-0 flex items-center justify-center ${step === 'FINISHED' ? 'pointer-events-none' : 'pointer-events-auto'
                             }`}
+                        style={{ isolation: "isolate" }}
                         onClick={(e) => {
                             e.stopPropagation();
                         }}
@@ -168,7 +183,13 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                                 src={step === 'FINISHED' ? "/animation/reveal_paper.png" : "/animation/opening.gif"}
                                 alt="Opening Animation"
                                 className="w-full h-full object-contain max-w-[520px] mix-blend-screen"
-                                style={{ mixBlendMode: "screen", backgroundColor: "transparent" }}
+                                style={{
+                                    mixBlendMode: "screen",
+                                    backgroundColor: "transparent",
+                                    transform: "translateZ(0)",
+                                    WebkitTransform: "translateZ(0)",
+                                    willChange: "transform",
+                                }}
                             />
                         ) : (
                             <video
@@ -179,7 +200,13 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                                 onTimeUpdate={handleTimeUpdate}
                                 onEnded={handleVideoEnded}
                                 className="w-full h-full object-contain lg:object-cover mix-blend-screen"
-                                style={{ backgroundColor: "transparent", mixBlendMode: "screen" }}
+                                style={{
+                                    backgroundColor: "transparent",
+                                    mixBlendMode: "screen",
+                                    transform: "translateZ(0)",
+                                    WebkitTransform: "translateZ(0)",
+                                    willChange: "transform",
+                                }}
                             >
                                 <source src="/animation/opening.mp4" type="video/mp4" />
                                 <source src="/animation/opening.webm" type="video/webm" />
