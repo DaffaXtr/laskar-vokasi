@@ -13,6 +13,7 @@ import {
     getProgramStudiList,
     getGroupsList,
 } from "@/lib/api/services";
+import Alert from "@/components/ui/alert/Alert";
 import type { User, ProgramStudi } from "@/lib/api/types";
 
 export default function UserManagementPage() {
@@ -75,6 +76,24 @@ export default function UserManagementPage() {
     const [createProgramStudiId, setCreateProgramStudiId] = useState<number | null>(null);
     const [createGroupId, setCreateGroupId] = useState<number | null>(null);
     const [createSaving, setCreateSaving] = useState(false);
+    const [createError, setCreateError] = useState<string | null>(null);
+
+    // State Notifikasi
+    const [notification, setNotification] = useState<{
+        type: "success" | "error";
+        title: string;
+        message: string;
+    } | null>(null);
+
+    // Auto-dismiss notification after 5 seconds
+    useEffect(() => {
+        if (notification) {
+            const timer = setTimeout(() => {
+                setNotification(null);
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [notification]);
 
     const fetchUsers = useCallback(async () => {
         setLoading(true);
@@ -146,7 +165,10 @@ export default function UserManagementPage() {
     const handleCreateUser = async (e: React.FormEvent) => {
         e.preventDefault();
         setCreateSaving(true);
+        setCreateError(null);
         try {
+            const savedName = createName;
+            const savedNim = createNim;
             await createUser({
                 nim: createNim,
                 name: createName,
@@ -156,9 +178,27 @@ export default function UserManagementPage() {
                 group_id: createGroupId,
             });
             setIsCreateModalOpen(false);
+            setNotification({
+                type: "success",
+                title: "Berhasil Menambahkan Pengguna",
+                message: `Pengguna ${savedName} (${savedNim}) telah berhasil ditambahkan!`,
+            });
+            setCreateNim("");
+            setCreateName("");
+            setCreatePassword("");
+            setCreateRoleId(4);
+            setCreateProgramStudiId(null);
+            setCreateGroupId(null);
+            setCreateError(null);
             fetchUsers();
         } catch (err: any) {
-            alert("Gagal menambahkan pengguna: " + (err.response?.data?.message || err.message || "Terjadi kesalahan."));
+            const errMsg = err.response?.data?.message || err.message || "Terjadi kesalahan saat menambahkan pengguna.";
+            setCreateError(errMsg);
+            setNotification({
+                type: "error",
+                title: "Gagal Menambahkan Pengguna",
+                message: errMsg,
+            });
         } finally {
             setCreateSaving(false);
         }
@@ -216,18 +256,25 @@ export default function UserManagementPage() {
                     <h1 className="text-title-sm font-bold text-gray-800 dark:text-white/90 font-cinzel tracking-wide">Kelola Pengguna Ospek</h1>
                     <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Tambahkan, ubah Data, hapus, dan impor massal pengguna.</p>
                 </div>
-                <div className="flex flex-col sm:flex-row flex-wrap sm:flex-nowrap gap-2.5 items-stretch sm:items-center w-full lg:w-auto">
-                    <input
-                        type="text"
-                        placeholder="Cari NIM / Nama..."
-                        value={search}
-                        onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                        className="h-10 sm:h-9 w-full sm:w-48 flex-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
-                    />
+                <div className="flex flex-col sm:flex-row flex-wrap sm:flex-nowrap gap-3 items-stretch sm:items-center w-full lg:w-auto">
+                    <div className="relative w-full sm:w-56 md:w-64 flex-1">
+                        <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400 dark:text-gray-500">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </span>
+                        <input
+                            type="text"
+                            placeholder="Cari NIM / Nama..."
+                            value={search}
+                            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                            className="h-11 sm:h-10 w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 pl-10 pr-4 text-sm text-gray-700 dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
+                        />
+                    </div>
                     <select
                         value={selectedRoleId ?? ""}
                         onChange={(e) => { setSelectedRoleId(e.target.value ? Number(e.target.value) : null); setPage(1); }}
-                        className="h-10 sm:h-9 w-full sm:w-36 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
+                        className="h-11 sm:h-10 w-full sm:w-40 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3.5 text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
                     >
                         <option value="">Semua Peran</option>
                         <option value={1}>Admin</option>
@@ -243,17 +290,27 @@ export default function UserManagementPage() {
                             setCreateRoleId(4);
                             setCreateProgramStudiId(null);
                             setCreateGroupId(null);
+                            setCreateError(null);
                             setIsCreateModalOpen(true);
                         }}
-                        className="h-10 sm:h-9 w-full sm:w-auto px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-medium rounded-lg transition flex items-center justify-center gap-1.5 shrink-0"
+                        className="h-11 sm:h-10 w-full sm:w-auto px-5 bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2 shrink-0 shadow-sm"
                     >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
                         </svg>
                         Tambah Pengguna
                     </button>
                 </div>
             </div>
+
+            {/* Inline Alert Banner */}
+            {notification && (
+                <Alert
+                    variant={notification.type}
+                    title={notification.title}
+                    message={notification.message}
+                />
+            )}
 
             {/* Bulk Import Section */}
             <div className="space-y-3">
@@ -446,6 +503,13 @@ export default function UserManagementPage() {
                             <p className="text-gray-400 dark:text-gray-500 text-theme-xs mt-0.5">Buat kredensial akun baru untuk sistem</p>
                         </div>
                         <form onSubmit={handleCreateUser} className="space-y-4 pt-2">
+                            {createError && (
+                                <Alert
+                                    variant="error"
+                                    title="Gagal Menambahkan Pengguna"
+                                    message={createError}
+                                />
+                            )}
                             <div className="space-y-1.5">
                                 <label className="text-theme-xs font-semibold text-gray-700 dark:text-gray-300 block">Username / NIM</label>
                                 <input
