@@ -19,16 +19,16 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
     const { user } = useAuthStore();
     const [step, setStep] = useState<'LOOP' | 'OPENING' | 'FINISHED'>('LOOP');
     const [showText, setShowText] = useState(false);
-    const [isIOS, setIsIOS] = useState(false);
+    const [isMobile, setIsMobile] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
     const { playClick, playOpening, playLoopBox, stopLoopBox } = useAudio();
 
-    // Deteksi jika berjalan di iOS / iPadOS Safari (karena AVPlayer iOS memblokir mix-blend-mode pada tag video)
+    // Deteksi jika berjalan di peranti mobile iOS/Android (karena mobile GPU layer & AVPlayer memblokir mix-blend-mode pada tag video)
     useEffect(() => {
         if (typeof window !== "undefined") {
             const ua = window.navigator.userAgent;
-            const isApple = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            setIsIOS(isApple);
+            const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            setIsMobile(isMobileDevice);
         }
     }, []);
 
@@ -44,9 +44,9 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
         };
     }, [step, playLoopBox, stopLoopBox]);
 
-    // Timer fallback khusus untuk GIF di iOS Safari
+    // Timer fallback khusus untuk GIF di perangkat mobile (iOS & Android)
     useEffect(() => {
-        if (isIOS && step === 'OPENING') {
+        if (isMobile && step === 'OPENING') {
             const textTimer = setTimeout(() => {
                 setShowText(true);
             }, 1400);
@@ -59,7 +59,7 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                 clearTimeout(finishTimer);
             };
         }
-    }, [isIOS, step]);
+    }, [isMobile, step]);
 
     // Ambil data kelompok dari Skenario A (Auth Store) / Fallback mock untuk testing
     const groupName = user?.group?.name || mockGroupName || "KELOMPOK ARCHIMEDES";
@@ -122,7 +122,7 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
             {/* Pembungkus Video/GIF Fullscreen seutuhnya */}
             <div className="relative w-full h-full flex items-center justify-center pointer-events-none">
 
-                {/* STEP 1: Loop Box (Di iOS menggunakan GIF + mix-blend-screen; Di Desktop menggunakan MP4/WebM) */}
+                {/* STEP 1: Loop Box (Di Mobile menggunakan GIF + mix-blend-screen; Di Desktop menggunakan MP4/WebM) */}
                 {step === 'LOOP' && (
                     <div
                         className="absolute inset-0 flex items-center justify-center cursor-pointer pointer-events-auto"
@@ -131,7 +131,7 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                             handleOpenClick();
                         }}
                     >
-                        {isIOS ? (
+                        {isMobile ? (
                             <img
                                 src="/animation/loop_box.gif"
                                 alt="Loop Box"
@@ -154,7 +154,7 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                     </div>
                 )}
 
-                {/* STEP 2 & 3: Opening Animation (Di iOS menggunakan GIF + mix-blend-screen) */}
+                {/* STEP 2 & 3: Opening Animation (Di Mobile menggunakan GIF + mix-blend-screen) */}
                 {(step === 'OPENING' || step === 'FINISHED') && (
                     <div
                         className={`absolute inset-0 flex items-center justify-center ${step === 'FINISHED' ? 'pointer-events-none' : 'pointer-events-auto'
@@ -163,7 +163,7 @@ export default function BlindboxGacha({ onComplete, mockGroupName }: BlindboxGac
                             e.stopPropagation();
                         }}
                     >
-                        {isIOS ? (
+                        {isMobile ? (
                             <img
                                 src={step === 'FINISHED' ? "/animation/reveal_paper.png" : "/animation/opening.gif"}
                                 alt="Opening Animation"

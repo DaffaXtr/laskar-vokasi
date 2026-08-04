@@ -50,7 +50,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://lasvok.id"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://laskarvokasi.com"),
   title: {
     default: "Laskar Vokasi - Platform Resmi PKKMB Fakultas Vokasi UNAIR",
     template: "%s | Laskar Vokasi UNAIR",
@@ -75,9 +75,15 @@ export const metadata: Metadata = {
     telephone: false,
   },
   icons: {
-    icon: "/images/logo-emblem.png",
-    shortcut: "/images/logo-emblem.png",
-    apple: "/images/logo-emblem.png",
+    icon: [
+      { url: "/icon.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/images/logo-emblem.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [
+      { url: "/images/logo-emblem.png", sizes: "180x180", type: "image/png" },
+    ],
   },
   openGraph: {
     title: "Laskar Vokasi - Platform Resmi PKKMB Fakultas Vokasi UNAIR",
