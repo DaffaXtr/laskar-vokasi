@@ -211,23 +211,23 @@ export default function UserManagementPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-200 dark:border-gray-800 pb-4">
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-gray-200 dark:border-gray-800 pb-4">
                 <div>
                     <h1 className="text-title-sm font-bold text-gray-800 dark:text-white/90 font-cinzel tracking-wide">Kelola Pengguna Ospek</h1>
                     <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-1">Tambahkan, ubah Data, hapus, dan impor massal pengguna.</p>
                 </div>
-                <div className="flex gap-2 items-center">
+                <div className="flex flex-col sm:flex-row flex-wrap sm:flex-nowrap gap-2.5 items-stretch sm:items-center w-full lg:w-auto">
                     <input
                         type="text"
                         placeholder="Cari NIM / Nama..."
                         value={search}
                         onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                        className="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                        className="h-10 sm:h-9 w-full sm:w-48 flex-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     <select
                         value={selectedRoleId ?? ""}
                         onChange={(e) => { setSelectedRoleId(e.target.value ? Number(e.target.value) : null); setPage(1); }}
-                        className="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
+                        className="h-10 sm:h-9 w-full sm:w-36 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-25 dark:bg-gray-900 px-3 text-theme-xs text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
                     >
                         <option value="">Semua Peran</option>
                         <option value={1}>Admin</option>
@@ -245,7 +245,7 @@ export default function UserManagementPage() {
                             setCreateGroupId(null);
                             setIsCreateModalOpen(true);
                         }}
-                        className="h-9 px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-medium rounded-lg transition flex items-center gap-1.5 shrink-0"
+                        className="h-10 sm:h-9 w-full sm:w-auto px-4 bg-brand-500 hover:bg-brand-600 text-white text-theme-xs font-medium rounded-lg transition flex items-center justify-center gap-1.5 shrink-0"
                     >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -339,7 +339,7 @@ export default function UserManagementPage() {
             {/* Edit Modal */}
             {isEditModalOpen && selectedUser && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-999 flex items-center justify-center p-4">
-                    <div className="bg-gray-25 dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4">
+                    <div className="bg-gray-25 dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4 max-h-[90vh] overflow-y-auto">
                         <button
                             onClick={() => { setIsEditModalOpen(false); setSelectedUser(null); }}
                             className="absolute top-4 right-4 text-gray-400 hover:text-gray-650 dark:hover:text-gray-205"
@@ -432,7 +432,7 @@ export default function UserManagementPage() {
             {/* Create Modal */}
             {isCreateModalOpen && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-999 flex items-center justify-center p-4">
-                    <div className="bg-gray-25 dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4">
+                    <div className="bg-gray-25 dark:bg-gray-dark border border-gray-200 dark:border-gray-800 max-w-md w-full rounded-2xl p-6 relative shadow-theme-xl space-y-4 max-h-[90vh] overflow-y-auto">
                         <button
                             onClick={() => setIsCreateModalOpen(false)}
                             className="absolute top-4 right-4 text-gray-400 hover:text-gray-650 dark:hover:text-gray-205"
