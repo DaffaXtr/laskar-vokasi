@@ -108,8 +108,8 @@ export default function UserManagementPage() {
         try {
             await deleteUser(id);
             fetchUsers();
-        } catch {
-            alert("Gagal menghapus pengguna.");
+        } catch (err: any) {
+            alert("Gagal menghapus pengguna: " + (err.response?.data?.message || err.message || "Terjadi kesalahan."));
         }
     };
 
@@ -136,8 +136,8 @@ export default function UserManagementPage() {
             setIsEditModalOpen(false);
             setSelectedUser(null);
             fetchUsers();
-        } catch {
-            alert("Gagal menyimpan perubahan.");
+        } catch (err: any) {
+            alert("Gagal menyimpan perubahan: " + (err.response?.data?.message || err.message || "Terjadi kesalahan."));
         } finally {
             setEditSaving(false);
         }
@@ -157,8 +157,8 @@ export default function UserManagementPage() {
             });
             setIsCreateModalOpen(false);
             fetchUsers();
-        } catch {
-            alert("Gagal menambahkan pengguna.");
+        } catch (err: any) {
+            alert("Gagal menambahkan pengguna: " + (err.response?.data?.message || err.message || "Terjadi kesalahan."));
         } finally {
             setCreateSaving(false);
         }
