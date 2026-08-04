@@ -291,7 +291,8 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 	}
 
 	if err := database.DB.Create(&newUser).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membuat pengguna. NIM mungkin sudah digunakan."})
+		log.Printf("CreateUser DB Error: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"message": fmt.Sprintf("Gagal membuat pengguna: %v", err)})
 		return
 	}
 
