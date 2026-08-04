@@ -40,6 +40,18 @@ const cleanS3Url = (url: string) => {
     }
 };
 
+const formatToDatetimeLocal = (dateString?: string): string => {
+    if (!dateString) return "";
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return "";
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    const hours = String(d.getHours()).padStart(2, "0");
+    const minutes = String(d.getMinutes()).padStart(2, "0");
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+};
+
 export default function TaskForm({
     initialData,
     onSubmit,
@@ -48,9 +60,7 @@ export default function TaskForm({
     const [title, setTitle] = useState(initialData?.title || "");
     const [description, setDescription] = useState(initialData?.description || "");
     const [deadline, setDeadline] = useState(
-        initialData?.deadline
-            ? new Date(initialData.deadline).toISOString().slice(0, 16)
-            : ""
+        formatToDatetimeLocal(initialData?.deadline)
     );
     const [attachments, setAttachments] = useState<AttachmentItem[]>(initialData?.attachments || []);
     const [uploading, setUploading] = useState(false);
