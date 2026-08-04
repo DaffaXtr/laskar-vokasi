@@ -15,6 +15,8 @@ const STATUS_CLASS: Record<string, string> = {
 export default function SiberDashboardPage() {
     const [filter, setFilter] = useState("Pending");
     const [submissions, setSubmissions] = useState<Submission[]>([]);
+    const [total, setTotal] = useState(0);
+    const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(true);
 
     // Advanced search & filter states
@@ -25,14 +27,19 @@ export default function SiberDashboardPage() {
     const fetchSubmissions = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await getSubmissions(filter !== "All" ? { status: filter } as any : undefined);
-            setSubmissions(res.data);
+            const res = await getSubmissions({
+                page,
+                limit: 10,
+                status: filter !== "All" ? filter : undefined,
+            });
+            setSubmissions(res.data || []);
+            setTotal(res.total ?? (res.data ? res.data.length : 0));
         } catch (err) {
             console.error("Failed to fetch submissions", err);
         } finally {
             setLoading(false);
         }
-    }, [filter]);
+    }, [filter, page]);
 
     useEffect(() => {
         fetchSubmissions();
@@ -43,6 +50,7 @@ export default function SiberDashboardPage() {
         setSearchQuery("");
         setSelectedGroup("All");
         setSelectedTask("All");
+        setPage(1);
     }, [filter]);
 
     // Extract unique groups and tasks from the fetched submissions list
@@ -150,7 +158,7 @@ export default function SiberDashboardPage() {
                             type="text"
                             placeholder="Cari Nama / NIM..."
                             value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
+                            onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
                             className="bg-transparent pl-9 pr-4 py-2 w-full text-theme-xs text-gray-850 dark:text-white/80 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 placeholder-gray-400 dark:placeholder-gray-500"
                         />
                     </div>
@@ -159,7 +167,7 @@ export default function SiberDashboardPage() {
                     <div className="relative min-w-[150px] flex-1 sm:flex-initial">
                         <select
                             value={selectedGroup}
-                            onChange={(e) => setSelectedGroup(e.target.value)}
+                            onChange={(e) => { setSelectedGroup(e.target.value); setPage(1); }}
                             className="w-full bg-transparent pl-3 pr-8 py-2 text-theme-xs text-gray-805 dark:text-white/80 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 appearance-none cursor-pointer"
                         >
                             <option value="All" className="dark:bg-gray-900">Semua Kelompok</option>
@@ -180,7 +188,7 @@ export default function SiberDashboardPage() {
                     <div className="relative min-w-[180px] flex-1 sm:flex-initial">
                         <select
                             value={selectedTask}
-                            onChange={(e) => setSelectedTask(e.target.value)}
+                            onChange={(e) => { setSelectedTask(e.target.value); setPage(1); }}
                             className="w-full bg-transparent pl-3 pr-8 py-2 text-theme-xs text-gray-855 dark:text-white/80 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 appearance-none cursor-pointer"
                         >
                             <option value="All" className="dark:bg-gray-900">Semua Tugas</option>
@@ -199,6 +207,9 @@ export default function SiberDashboardPage() {
                 </div>
             </div>
 
+            {/* Total count info */}
+            <p className="text-theme-xs text-gray-500 dark:text-gray-400">{total} pengumpulan ditemukan</p>
+
             {/* Table */}
             {loading ? (
                 <div className="space-y-2">
@@ -212,6 +223,29 @@ export default function SiberDashboardPage() {
                     onGradeSubmit={handleGradeSubmit}
                     statusClasses={STATUS_CLASS}
                 />
+            )}
+
+            {/* Pagination Controls */}
+            {total > 10 && (
+                <div className="flex justify-end gap-2 pt-2">
+                    <button
+                        disabled={page <= 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        className="px-3 py-1.5 text-theme-xs font-medium border border-gray-200 dark:border-gray-700 rounded-lg disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+                    >
+                        Sebelumnya
+                    </button>
+                    <span className="px-3 py-1.5 text-theme-xs text-gray-500 dark:text-gray-400">
+                        Hal {page} / {Math.ceil(total / 10)}
+                    </span>
+                    <button
+                        disabled={page >= Math.ceil(total / 10)}
+                        onClick={() => setPage((p) => p + 1)}
+                        className="px-3 py-1.5 text-theme-xs font-medium border border-gray-200 dark:border-gray-700 rounded-lg disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+                    >
+                        Berikutnya
+                    </button>
+                </div>
             )}
         </div>
     );
