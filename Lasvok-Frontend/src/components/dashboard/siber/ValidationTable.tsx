@@ -65,41 +65,46 @@ export default function ValidationTable({
     return (
         <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-25 dark:bg-white/3 shadow-theme-xs overflow-hidden">
             <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full text-left border-collapse table-auto">
                     <thead>
                         <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50 text-theme-xs uppercase font-medium tracking-wider text-gray-400 dark:text-gray-500">
-                            <th className="py-3.5 px-5">Mahasiswa</th>
-                            <th className="py-3.5 px-5">Kelompok</th>
-                            <th className="py-3.5 px-5">Tugas</th>
-                            <th className="py-3.5 px-5">Lampiran</th>
-                            <th className="py-3.5 px-5">Status</th>
-                            <th className="py-3.5 px-5 text-center">Aksi</th>
+                            <th className="py-3.5 px-4 whitespace-nowrap">Mahasiswa</th>
+                            <th className="py-3.5 px-4 whitespace-nowrap">Kelompok</th>
+                            <th className="py-3.5 px-4 whitespace-nowrap">Tugas</th>
+                            <th className="py-3.5 px-4 whitespace-nowrap">Lampiran</th>
+                            <th className="py-3.5 px-4 whitespace-nowrap">Status</th>
+                            <th className="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 dark:divide-gray-800 text-theme-xs text-gray-700 dark:text-gray-300">
                         {submissions.map((sub) => (
                             <tr key={sub.id} className="hover:bg-gray-50 dark:hover:bg-white/2 transition">
-                                <td className="py-4 px-5">
-                                    <span className="font-medium text-gray-800 dark:text-white/90 block">
+                                <td className="py-3.5 px-4 max-w-[160px]">
+                                    <span className="font-medium text-gray-800 dark:text-white/90 block truncate" title={sub.nama}>
                                         {sub.nama}
                                     </span>
-                                    <span className="font-mono text-gray-400 dark:text-gray-500 block mt-0.5">
+                                    <span className="font-mono text-gray-400 dark:text-gray-500 block mt-0.5 text-[11px]">
                                         {sub.nim}
                                     </span>
                                 </td>
-                                <td className="py-4 px-5 font-medium">{sub.kelompok}</td>
-                                <td className="py-4 px-5 truncate max-w-xs">{sub.tugas}</td>
-                                <td className="py-4 px-5">
+                                <td className="py-3.5 px-4 font-medium max-w-[130px] truncate" title={sub.kelompok}>
+                                    {sub.kelompok}
+                                </td>
+                                <td className="py-3.5 px-4 max-w-[140px] truncate" title={sub.tugas}>
+                                    {sub.tugas}
+                                </td>
+                                <td className="py-3.5 px-4 max-w-[180px] sm:max-w-[220px]">
                                     <a
                                         href={sub.fileUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-brand-500 hover:text-brand-600 hover:underline font-medium"
+                                        title={sub.fileName}
+                                        className="text-brand-500 hover:text-brand-600 hover:underline font-medium truncate block"
                                     >
                                         {sub.fileName}
                                     </a>
                                 </td>
-                                <td className="py-4 px-5">
+                                <td className="py-3.5 px-4 whitespace-nowrap">
                                     <span
                                         className={`inline-block font-medium text-[11px] px-2.5 py-0.5 rounded-full border ${statusClasses[sub.status] ||
                                             "bg-gray-50 border-gray-200 text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400"
@@ -108,7 +113,7 @@ export default function ValidationTable({
                                         {sub.status}
                                     </span>
                                 </td>
-                                <td className="py-4 px-5 text-center">
+                                <td className="py-3.5 px-4 text-center whitespace-nowrap">
                                     <button
                                         onClick={() => handleOpenModal(sub)}
                                         className="py-1.5 px-3 bg-brand-50 dark:bg-brand-500/10 border border-brand-100 dark:border-brand-500/20 hover:bg-brand-100 text-brand-600 dark:text-brand-400 rounded-lg text-[11px] font-medium transition"

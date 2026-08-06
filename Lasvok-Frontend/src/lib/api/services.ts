@@ -221,10 +221,10 @@ export const requestAttachmentUploadUrl = async (
     return res.data;
 };
 
-// ─── Submissions ─────────────────────────────────────────────────────────────
-
 export interface GetSubmissionsParams {
     status?: string;
+    task_id?: number;
+    group_id?: number;
     page?: number;
     limit?: number;
 }
@@ -239,7 +239,6 @@ export const getSubmissions = async (
 ): Promise<GetSubmissionsResponse> => {
     try {
         const res = await apiClient.get("/siber/submissions", { params });
-        // Backend returns { data, total } or raw array
         if (Array.isArray(res.data)) {
             return { data: res.data, total: res.data.length };
         }
@@ -265,11 +264,15 @@ export const gradeSubmission = async (
 
 export const getGroupsList = async (): Promise<any[]> => {
     try {
-        const res = await apiClient.get("/admin/groups");
+        const res = await apiClient.get("/siber/groups");
         return res.data?.data ?? [];
     } catch (err) {
-        console.error("Error fetching groups list:", err);
-        return [];
+        try {
+            const fallbackRes = await apiClient.get("/admin/groups");
+            return fallbackRes.data?.data ?? [];
+        } catch {
+            return [];
+        }
     }
 };
 

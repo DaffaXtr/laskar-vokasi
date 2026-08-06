@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import ValidationTable from "@/components/dashboard/siber/ValidationTable";
-import { getSubmissions, gradeSubmission } from "@/lib/api/services";
-import type { Submission } from "@/lib/api/types";
+import { getSubmissions, gradeSubmission, getTasks, getGroupsList } from "@/lib/api/services";
+import type { Submission, Task } from "@/lib/api/types";
 
 const STATUS_CLASS: Record<string, string> = {
     Approved: "bg-success-50 border-success-200 text-success-700 dark:bg-success-500/10 dark:border-success-500/30 dark:text-success-400",
@@ -15,6 +15,8 @@ const STATUS_CLASS: Record<string, string> = {
 export default function SiberDashboardPage() {
     const [filter, setFilter] = useState("Pending");
     const [submissions, setSubmissions] = useState<Submission[]>([]);
+    const [taskList, setTaskList] = useState<Task[]>([]);
+    const [groupList, setGroupList] = useState<any[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(true);
@@ -24,13 +26,40 @@ export default function SiberDashboardPage() {
     const [selectedGroup, setSelectedGroup] = useState("All");
     const [selectedTask, setSelectedTask] = useState("All");
 
+    // Fetch master list of tasks and groups for filter options
+    useEffect(() => {
+        const fetchMasterData = async () => {
+            try {
+                const tasks = await getTasks();
+                setTaskList(tasks || []);
+            } catch (err) {
+                console.error("Failed to fetch task list", err);
+            }
+            try {
+                const groups = await getGroupsList();
+                setGroupList(groups || []);
+            } catch (err) {
+                console.error("Failed to fetch group list", err);
+            }
+        };
+        fetchMasterData();
+    }, []);
+
     const fetchSubmissions = useCallback(async () => {
         setLoading(true);
         try {
+            const foundTask = selectedTask !== "All" ? taskList.find((t) => t.title === selectedTask) : undefined;
+            const taskIdParam = foundTask ? Number(foundTask.id) : undefined;
+
+            const foundGroup = selectedGroup !== "All" ? groupList.find((g) => g.name === selectedGroup) : undefined;
+            const groupIdParam = foundGroup ? Number(foundGroup.id) : undefined;
+
             const res = await getSubmissions({
                 page,
                 limit: 10,
                 status: filter !== "All" ? filter : undefined,
+                task_id: taskIdParam,
+                group_id: groupIdParam,
             });
             setSubmissions(res.data || []);
             setTotal(res.total ?? (res.data ? res.data.length : 0));
@@ -39,7 +68,7 @@ export default function SiberDashboardPage() {
         } finally {
             setLoading(false);
         }
-    }, [filter, page]);
+    }, [filter, page, selectedTask, taskList, selectedGroup, groupList]);
 
     useEffect(() => {
         fetchSubmissions();
@@ -53,19 +82,24 @@ export default function SiberDashboardPage() {
         setPage(1);
     }, [filter]);
 
-    // Extract unique groups and tasks from the fetched submissions list
+    // Extract all unique groups combining master group list from API and submissions
     const uniqueGroups = React.useMemo(() => {
-        const groups = submissions.map((sub: any) => sub.user?.group?.name).filter(Boolean);
-        return Array.from(new Set(groups)).sort();
-    }, [submissions]);
+        const fromApi = groupList.map((g: any) => g.name).filter(Boolean);
+        const fromSubmissions = submissions.map((sub: any) => sub.user?.group?.name).filter(Boolean);
+        return Array.from(new Set([...fromApi, ...fromSubmissions])).sort();
+    }, [groupList, submissions]);
 
+    // Extract all tasks combining master task list from API and submissions
     const uniqueTasks = React.useMemo(() => {
-        const tasks = submissions.map((sub: any) => sub.task?.title).filter(Boolean);
-        return Array.from(new Set(tasks)).sort();
-    }, [submissions]);
+        const fromApi = taskList.map((t) => t.title).filter(Boolean);
+        const fromSubmissions = submissions.map((sub: any) => sub.task?.title).filter(Boolean);
+        return Array.from(new Set([...fromApi, ...fromSubmissions])).sort();
+    }, [taskList, submissions]);
 
-    // Filter submissions based on all search criteria
     const filteredSubmissions = React.useMemo(() => {
+        const selectedTaskId = selectedTask !== "All" ? taskList.find((t) => t.title === selectedTask)?.id : undefined;
+        const selectedGroupId = selectedGroup !== "All" ? groupList.find((g) => g.name === selectedGroup)?.id : undefined;
+
         return submissions.filter((sub: any) => {
             const name = sub.user?.name?.toLowerCase() ?? "";
             const nim = sub.user?.nim?.toLowerCase() ?? "";
@@ -73,14 +107,22 @@ export default function SiberDashboardPage() {
             const matchesSearch = name.includes(query) || nim.includes(query);
 
             const groupName = sub.user?.group?.name ?? "";
-            const matchesGroup = selectedGroup === "All" || groupName === selectedGroup;
+            const matchesGroup =
+                selectedGroup === "All" ||
+                groupName.trim().toLowerCase() === selectedGroup.trim().toLowerCase() ||
+                (selectedGroupId !== undefined &&
+                    (Number(sub.user?.group_id) === Number(selectedGroupId) || Number(sub.user?.group?.id) === Number(selectedGroupId)));
 
             const taskTitle = sub.task?.title ?? "";
-            const matchesTask = selectedTask === "All" || taskTitle === selectedTask;
+            const matchesTask =
+                selectedTask === "All" ||
+                taskTitle.trim().toLowerCase() === selectedTask.trim().toLowerCase() ||
+                (selectedTaskId !== undefined &&
+                    (Number(sub.task_id) === Number(selectedTaskId) || Number(sub.task?.id) === Number(selectedTaskId)));
 
             return matchesSearch && matchesGroup && matchesTask;
         });
-    }, [submissions, searchQuery, selectedGroup, selectedTask]);
+    }, [submissions, searchQuery, selectedGroup, selectedTask, taskList, groupList]);
 
     const handleGradeSubmit = async (
         id: string,

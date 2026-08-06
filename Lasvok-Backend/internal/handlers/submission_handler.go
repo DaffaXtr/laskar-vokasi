@@ -204,19 +204,24 @@ func (h *SubmissionHandler) SubmitTask(c *gin.Context) {
 func (h *SubmissionHandler) GetSubmissions(c *gin.Context) {
 	var subs []models.Submission
 	query := database.DB.Preload("User").Preload("User.Group").Preload("Task")
-
 	// Filter by Task ID
 	if taskIDStr := c.Query("task_id"); taskIDStr != "" {
 		if taskID, err := strconv.Atoi(taskIDStr); err == nil {
-			query = query.Where("task_id = ?", taskID)
+			query = query.Where("submissions.task_id = ?", taskID)
 		}
 	}
 
 	// Filter by Status
 	if status := c.Query("status"); status != "" {
-		query = query.Where("status = ?", status)
+		query = query.Where("submissions.status = ?", status)
 	}
 
+	// Filter by Group ID
+	if groupIDStr := c.Query("group_id"); groupIDStr != "" {
+		if groupID, err := strconv.Atoi(groupIDStr); err == nil {
+			query = query.Joins("JOIN users ON users.id = submissions.user_id").Where("users.group_id = ?", groupID)
+		}
+	}
 	// --- Pagination ---
 	page := 1
 	limit := 10

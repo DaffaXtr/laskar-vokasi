@@ -90,13 +90,12 @@ func SetupRoutes(r *gin.Engine) {
 		admin.DELETE("/program-studi/:id", programStudiHandler.DeleteProgramStudi)
 	}
 
-	// 5. SIBER VIEW ENDPOINTS (Siber, Admin)
 	siberSubmissions := protected.Group("/siber")
 	siberSubmissions.Use(middleware.RequireRole("Siber", "Admin"))
 	{
 		siberSubmissions.GET("/submissions", submissionHandler.GetSubmissions)
+		siberSubmissions.GET("/groups", userHandler.GetGroupsList)
 	}
-
 	// 5. SIBER GRADING ENDPOINTS (Siber only)
 	siberGrading := protected.Group("/siber")
 	siberGrading.Use(middleware.RequireRole("Siber"))
