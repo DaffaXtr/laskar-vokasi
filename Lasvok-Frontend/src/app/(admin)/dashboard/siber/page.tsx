@@ -176,10 +176,11 @@ export default function SiberDashboardPage() {
                     <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-2">Periksa berkas tugas mahasiswa baru dan berikan skor evaluasi.</p>
                 </div>
             </div>
+
             {/* Filter controls panel */}
-            <div className="flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-4 bg-gray-25 dark:bg-white/3 border-2 border-spartan-gold/25 dark:border-spartan-gold/15 p-4 rounded-2xl shadow-theme-xs">
+            <div className="flex flex-col gap-4 bg-gray-25 dark:bg-white/3 border-2 border-spartan-gold/25 dark:border-spartan-gold/15 p-4 rounded-2xl shadow-theme-xs">
                 {/* Status Tabs */}
-                <div className="flex items-center gap-1 overflow-x-auto bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit max-w-full shrink-0 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+                <div className="flex items-center gap-1 overflow-x-auto bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-full sm:w-fit max-w-full [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
                     {["Pending", "Approved", "Rejected", "Revisi", "All"].map((f) => (
                         <button
                             key={f}
@@ -196,8 +197,9 @@ export default function SiberDashboardPage() {
                 </div>
 
                 {/* Search & Filter Dropdowns Container */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full 2xl:w-auto shrink-0">
-                    <div className="relative min-w-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
+                    {/* Search Input */}
+                    <div className="relative w-full">
                         <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400 dark:text-gray-500">
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -213,7 +215,7 @@ export default function SiberDashboardPage() {
                     </div>
 
                     {/* Filter Kelompok */}
-                    <div className="relative min-w-0">
+                    <div className="relative w-full">
                         <select
                             value={selectedGroup}
                             onChange={(e) => { setSelectedGroup(e.target.value); setPage(1); }}
@@ -234,7 +236,7 @@ export default function SiberDashboardPage() {
                     </div>
 
                     {/* Filter Tugas */}
-                    <div className="relative min-w-0">
+                    <div className="relative w-full sm:col-span-2 lg:col-span-1">
                         <select
                             value={selectedTask}
                             onChange={(e) => { setSelectedTask(e.target.value); setPage(1); }}
@@ -255,7 +257,6 @@ export default function SiberDashboardPage() {
                     </div>
                 </div>
             </div>
-
             {/* Total count info */}
             <p className="text-theme-xs text-gray-500 dark:text-gray-400">{total} pengumpulan ditemukan</p>
 
