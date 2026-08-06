@@ -176,21 +176,28 @@ export default function SiberDashboardPage() {
                     <p className="text-gray-500 dark:text-gray-400 text-theme-sm mt-2">Periksa berkas tugas mahasiswa baru dan berikan skor evaluasi.</p>
                 </div>
             </div>
-
             {/* Filter controls panel */}
-            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 bg-gray-25 dark:bg-white/3 border-2 border-spartan-gold/25 dark:border-spartan-gold/15 p-4 rounded-2xl shadow-theme-xs">
+            <div className="flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-4 bg-gray-25 dark:bg-white/3 border-2 border-spartan-gold/25 dark:border-spartan-gold/15 p-4 rounded-2xl shadow-theme-xs">
                 {/* Status Tabs */}
-                <div className="flex items-center gap-1.5 overflow-x-auto bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit">
+                <div className="flex items-center gap-1 overflow-x-auto bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit max-w-full shrink-0 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
                     {["Pending", "Approved", "Rejected", "Revisi", "All"].map((f) => (
-                        <button key={f} onClick={() => setFilter(f)} className={`py-1.5 px-3 rounded-lg font-spartan text-[10px] font-bold uppercase tracking-wider transition shrink-0 ${filter === f ? "bg-brand-500 text-white shadow-theme-xs" : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"}`}>
-                            {f === "All" ? "Semua Status" : f === "Pending" ? "Pending" : f === "Approved" ? "Approved" : f === "Rejected" ? "Rejected" : "Revisi"}
+                        <button
+                            key={f}
+                            onClick={() => setFilter(f)}
+                            className={`py-1.5 px-3 rounded-lg font-spartan text-[10px] font-bold uppercase tracking-wider transition shrink-0 ${
+                                filter === f
+                                    ? "bg-brand-500 text-white shadow-theme-xs"
+                                    : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                            }`}
+                        >
+                            {f === "All" ? "Semua Status" : f}
                         </button>
                     ))}
                 </div>
 
-                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
-                    {/* Search Input */}
-                    <div className="relative min-w-[200px] flex-1 sm:flex-initial">
+                {/* Search & Filter Dropdowns Container */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full 2xl:w-auto shrink-0">
+                    <div className="relative min-w-0">
                         <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400 dark:text-gray-500">
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -206,11 +213,11 @@ export default function SiberDashboardPage() {
                     </div>
 
                     {/* Filter Kelompok */}
-                    <div className="relative min-w-[150px] flex-1 sm:flex-initial">
+                    <div className="relative min-w-0">
                         <select
                             value={selectedGroup}
                             onChange={(e) => { setSelectedGroup(e.target.value); setPage(1); }}
-                            className="w-full bg-transparent pl-3 pr-8 py-2 text-theme-xs text-gray-805 dark:text-white/80 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 appearance-none cursor-pointer"
+                            className="w-full bg-transparent pl-3 pr-8 py-2 text-theme-xs text-gray-805 dark:text-white/80 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 appearance-none cursor-pointer truncate"
                         >
                             <option value="All" className="dark:bg-gray-900">Semua Kelompok</option>
                             {uniqueGroups.map((group) => (
@@ -227,11 +234,11 @@ export default function SiberDashboardPage() {
                     </div>
 
                     {/* Filter Tugas */}
-                    <div className="relative min-w-[180px] flex-1 sm:flex-initial">
+                    <div className="relative min-w-0">
                         <select
                             value={selectedTask}
                             onChange={(e) => { setSelectedTask(e.target.value); setPage(1); }}
-                            className="w-full bg-transparent pl-3 pr-8 py-2 text-theme-xs text-gray-855 dark:text-white/80 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 appearance-none cursor-pointer"
+                            className="w-full bg-transparent pl-3 pr-8 py-2 text-theme-xs text-gray-855 dark:text-white/80 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 appearance-none cursor-pointer truncate"
                         >
                             <option value="All" className="dark:bg-gray-900">Semua Tugas</option>
                             {uniqueTasks.map((task) => (
