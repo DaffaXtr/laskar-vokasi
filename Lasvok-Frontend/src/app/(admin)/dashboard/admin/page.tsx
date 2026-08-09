@@ -36,19 +36,18 @@ export default function AdminDashboardPage() {
         fetchData();
     }, []);
 
+    const totalCollected = stats
+        ? stats.submissions.approved + stats.submissions.pending + stats.submissions.rejected + stats.submissions.revisi
+        : 0;
+
     const metricsStats = stats
         ? {
             totalStudents: stats.total_students,
             totalStudentsSubtext: `${stats.completed_profiles_count ?? 0} dari ${stats.total_students} profil lengkap`,
             activeTasks: stats.total_tasks,
             activeTasksSubtext: `${stats.tasks_ending_today ?? 0} tugas berakhir hari ini`,
-            submissionRate: stats.total_students && stats.total_tasks
-                ? (
-                    Math.min(
-                        100,
-                        (stats.submissions.approved / (stats.total_students * stats.total_tasks)) * 100
-                    )
-                ).toFixed(1) + "%"
+            submissionRate: totalCollected > 0
+                ? ((stats.submissions.approved / totalCollected) * 100).toFixed(1) + "%"
                 : "0%",
             submissionRateSubtext: `${stats.submissions.approved} submisi disetujui`,
             pendingSiber: stats.submissions.pending,

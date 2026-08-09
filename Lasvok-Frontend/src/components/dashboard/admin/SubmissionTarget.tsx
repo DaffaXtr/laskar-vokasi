@@ -104,12 +104,12 @@ export default function SubmissionTarget({
                 </div>
                 <div className="w-px bg-gray-200 h-7 dark:bg-gray-800" />
                 <div>
-                    <p className="text-theme-xs text-gray-500 dark:text-gray-400">Tugas Lengkap</p>
+                    <p className="text-theme-xs text-gray-500 dark:text-gray-400">Sudah Kumpul</p>
                     <p className="text-theme-lg font-bold text-success-500 mt-0.5">{studentsSubmitted} Mhs</p>
                 </div>
                 <div className="w-px bg-gray-200 h-7 dark:bg-gray-800" />
                 <div>
-                    <p className="text-theme-xs text-gray-500 dark:text-gray-400">Belum Lengkap</p>
+                    <p className="text-theme-xs text-gray-500 dark:text-gray-400">Belum Kumpul</p>
                     <p className="text-theme-lg font-bold text-gray-500 dark:text-gray-400 mt-0.5">{studentsPending} Mhs</p>
                 </div>
             </div>

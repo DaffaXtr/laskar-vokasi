@@ -771,26 +771,14 @@ func (h *UserHandler) GetDashboardStats(c *gin.Context) {
 		approved = append(approved, approvedMap[ymd])
 	}
 
-	// Calculate students who have completed all active tasks
-	var studentsCompletedAll int64
-	if totalTasks > 0 {
-		subQuery := database.DB.Model(&models.Submission{}).
-			Select("user_id").
-			Group("user_id").
-			Having("COUNT(DISTINCT task_id) >= ?", totalTasks)
-		database.DB.Table("(?) as completed_students", subQuery).Count(&studentsCompletedAll)
-	}
+	// Calculate unique students who have submitted (at least 1 task)
+	var studentsWithSubmissions int64
+	database.DB.Model(&models.Submission{}).Distinct("user_id").Count(&studentsWithSubmissions)
 
-	belumLengkap := totalStudents - studentsCompletedAll
-	if belumLengkap < 0 {
-		belumLengkap = 0
-	}
+	belumKumpul := totalStudents - studentsWithSubmissions
 	var submissionRatio float64
 	if totalStudents > 0 {
-		submissionRatio = (float64(studentsCompletedAll) * 100.0) / float64(totalStudents)
-		if submissionRatio > 100.0 {
-			submissionRatio = 100.0
-		}
+		submissionRatio = (float64(studentsWithSubmissions) * 100.0) / float64(totalStudents)
 	}
 
 	// 1. Count completed profiles
@@ -824,8 +812,8 @@ func (h *UserHandler) GetDashboardStats(c *gin.Context) {
 		},
 		"submission_target": gin.H{
 			"ratio":              submissionRatio,
-			"students_submitted": studentsCompletedAll,
-			"students_pending":   belumLengkap,
+			"students_submitted": studentsWithSubmissions,
+			"students_pending":   belumKumpul,
 		},
 		"generated_at": time.Now().Format(time.RFC3339),
 	}
