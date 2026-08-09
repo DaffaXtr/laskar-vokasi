@@ -42,8 +42,13 @@ export default function AdminDashboardPage() {
             totalStudentsSubtext: `${stats.completed_profiles_count ?? 0} dari ${stats.total_students} profil lengkap`,
             activeTasks: stats.total_tasks,
             activeTasksSubtext: `${stats.tasks_ending_today ?? 0} tugas berakhir hari ini`,
-            submissionRate: stats.total_students
-                ? ((stats.submissions.approved / Math.max(stats.total_students, 1)) * 100).toFixed(1) + "%"
+            submissionRate: stats.total_students && stats.total_tasks
+                ? (
+                    Math.min(
+                        100,
+                        (stats.submissions.approved / (stats.total_students * stats.total_tasks)) * 100
+                    )
+                ).toFixed(1) + "%"
                 : "0%",
             submissionRateSubtext: `${stats.submissions.approved} submisi disetujui`,
             pendingSiber: stats.submissions.pending,
