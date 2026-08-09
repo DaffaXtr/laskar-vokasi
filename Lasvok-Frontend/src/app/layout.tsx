@@ -7,6 +7,7 @@ import { SidebarProvider } from "@/context/SidebarContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { AudioProvider } from "@/context/AudioContext";
 import LoadingScreen from "@/components/common/LoadingScreen";
+import ConsoleWatermark from "@/components/common/ConsoleWatermark";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -69,8 +70,13 @@ export const metadata: Metadata = {
     "Universitas Airlangga",
     "Ospek Vokasi UNAIR",
   ],
-  authors: [{ name: "Laskar Vokasi UNAIR" }],
-  creator: "Tim Siber Laskar Vokasi",
+  authors: [
+    { name: "Stevano Neovan", url: "https://www.linkedin.com/in/stevano-neovan-694472316" },
+    { name: "Daffa Eka Sujianto", url: "https://www.linkedin.com/in/daffa-eka-sujianto-ba488b323" },
+    { name: "Tim Pengembang Laskar Vokasi" },
+    { name: "Laskar Vokasi UNAIR" },
+  ],
+  creator: "Stevano Neovan & Daffa Eka Sujianto",
   publisher: "Fakultas Vokasi Universitas Airlangga",
   formatDetection: {
     telephone: false,
@@ -134,6 +140,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <ThemeProvider>
+          <ConsoleWatermark />
           <LoadingScreen />
           <SidebarProvider>
             <AuthProvider>
